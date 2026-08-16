@@ -1,0 +1,188 @@
+"use client";
+
+import * as React from "react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+export type TextInputFieldType = "text" | "textarea" | "email" | "number";
+export type TextInputFieldValue = string | number | undefined | null;
+
+interface TextInputFieldBaseProps {
+  /** Field label shown above the box. */
+  title: string;
+  /** Optional line under the title, above the box. */
+  subtitle?: string;
+  /** Falls back to a sensible default per `type` if not provided. */
+  placeholder?: string;
+  /** Shows a red "*" after the title when true. Default false. */
+  required?: boolean;
+  /** Optional helper/hint text shown under the box. */
+  tip?: string;
+  /** text (default) | textarea | email | number */
+  type?: TextInputFieldType;
+  /** Only used when type="textarea". Default 4. */
+  rows?: number;
+  /** Accepts string, number, undefined, or null — all normalized for display. */
+  value?: TextInputFieldValue;
+  /** Receives a clean string/number, or undefined when the field is empty. */
+  onChange?: (value: string | number | undefined) => void;
+  id?: string;
+  name?: string;
+  disabled?: boolean;
+  /** Classes applied to the outer wrapper div. */
+  className?: string;
+  /** Classes applied to the actual input/textarea element (merged with base field styles). */
+  inputClassName?: string;
+}
+
+const DEFAULT_PLACEHOLDERS: Record<TextInputFieldType, string> = {
+  text: "Enter text",
+  textarea: "Enter details",
+  email: "name@example.com",
+  number: "0",
+};
+
+const ALLOWED_NUMERIC_KEYS = new Set([
+  "Backspace",
+  "Delete",
+  "Tab",
+  "Escape",
+  "Enter",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+]);
+
+function normalizeValue(value: TextInputFieldValue): string {
+  if (value === undefined || value === null) return "";
+  return String(value);
+}
+
+export function TextInputField({
+  title,
+  subtitle,
+  placeholder,
+  required = false,
+  tip,
+  type = "text",
+  rows = 4,
+  value,
+  onChange,
+  id,
+  name,
+  disabled,
+  className,
+  inputClassName,
+}: TextInputFieldBaseProps) {
+  const generatedId = React.useId();
+  const inputId = id ?? generatedId;
+  const tipId = tip ? `${inputId}-tip` : undefined;
+  const resolvedPlaceholder = placeholder ?? DEFAULT_PLACEHOLDERS[type];
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    if (!onChange) return;
+    const raw = e.target.value;
+
+    if (type === "number") {
+      if (raw === "" || raw === "-") {
+        onChange(undefined);
+        return;
+      }
+      const parsed = Number(raw);
+      onChange(Number.isNaN(parsed) ? undefined : parsed);
+      return;
+    }
+
+    onChange(raw === "" ? undefined : raw);
+  };
+
+  // Number fields: block any keystroke that isn't a digit, a single
+  // leading "-", a single ".", or a navigation/edit key.
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (type !== "number") return;
+    if (ALLOWED_NUMERIC_KEYS.has(e.key)) return;
+    if ((e.ctrlKey || e.metaKey) && ["a", "c", "v", "x", "z"].includes(e.key.toLowerCase())) {
+      return;
+    }
+
+    const current = e.currentTarget;
+    const isDigit = /^[0-9]$/.test(e.key);
+    const isMinus =
+      e.key === "-" && !current.value.includes("-") && current.selectionStart === 0;
+    const isDecimal = e.key === "." && !current.value.includes(".");
+
+    if (!isDigit && !isMinus && !isDecimal) {
+      e.preventDefault();
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    if (type !== "number") return;
+    const pasted = e.clipboardData.getData("text");
+    if (!/^-?\d*\.?\d*$/.test(pasted)) {
+      e.preventDefault();
+    }
+  };
+
+  const fieldClassName = cn(
+    "border-base hover:border-hover focus-visible:border-hover",
+    inputClassName
+  );
+
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <div className="flex flex-col gap-0.5">
+        <label htmlFor={inputId} className="text-sm font-medium text-ink">
+          {title}
+          {required && <span className="text-destructive"> *</span>}
+        </label>
+        {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+      </div>
+
+      {type === "textarea" ? (
+        <Textarea
+          id={inputId}
+          name={name}
+          rows={rows}
+          placeholder={resolvedPlaceholder}
+          required={required}
+          disabled={disabled}
+          value={normalizeValue(value)}
+          onChange={handleChange}
+          aria-required={required}
+          aria-describedby={tipId}
+          className={fieldClassName}
+        />
+      ) : (
+        <Input
+          id={inputId}
+          name={name}
+          type={type === "number" ? "text" : type}
+          inputMode={type === "number" ? "numeric" : undefined}
+          placeholder={resolvedPlaceholder}
+          required={required}
+          disabled={disabled}
+          value={normalizeValue(value)}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+          aria-required={required}
+          aria-describedby={tipId}
+          className={fieldClassName}
+        />
+      )}
+
+      {tip && (
+        <span id={tipId} className="text-xs text-muted">
+          {tip}
+        </span>
+      )}
+    </div>
+  );
+}
