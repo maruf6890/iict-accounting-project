@@ -10,6 +10,7 @@ import type {
   Voucher,
   VoucherConfiguration,
 } from "@/lib/types";
+import { VoucherPosting } from "../types/voucher-posting";
 
 // In-memory mock database, seeded with data from the project screenshots.
 // Swap this module for real DB/ORM calls (see schema.sql) when wiring a backend.
@@ -23,7 +24,7 @@ export const fundControls: FundControl[] = [
   {
     fundControlId: 1,
     code: "78754",
-    fundControlName: "Further Development of SUST (January 2017 to June 2020)",
+    fundControlName: "Further Development of SUST",
     remarks: "UGC ADP-funded development project, includes IICT Building Extension (4th-9th Floor).",
     isPlanningAndDevelopment: true,
     costCenterMode: "NONE",
@@ -64,11 +65,11 @@ export const accountingPeriods: AccountingPeriod[] = [
 ];
 
 export const banks: Bank[] = [
-  { bankId: 1, bankName: "Sonali Bank", bankCode: "1005",  status: "ACTIVE" },
-  { bankId: 2, bankName: "Pubali Bank", bankCode: "1010",  status: "ACTIVE" },
-  { bankId: 3, bankName: "Dutch-Bangla Bank Ltd. (DBBL)", bankCode: "1090",  status: "INACTIVE" },
-  { bankId: 4, bankName: "Janata Bank", bankCode: "1001",  status: "ACTIVE" },
-  { bankId: 5, bankName: "Agrani Bank", bankCode: "1002",  status: "ACTIVE" },
+  { bankId: 1, bankName: "Sonali Bank", bankCode: "1005", status: "ACTIVE" },
+  { bankId: 2, bankName: "Pubali Bank", bankCode: "1010", status: "ACTIVE" },
+  { bankId: 3, bankName: "Dutch-Bangla Bank Ltd. (DBBL)", bankCode: "1090", status: "INACTIVE" },
+  { bankId: 4, bankName: "Janata Bank", bankCode: "1001", status: "ACTIVE" },
+  { bankId: 5, bankName: "Agrani Bank", bankCode: "1002", status: "ACTIVE" },
 ];
 
 export const bankBranches: BankBranch[] = [
@@ -91,7 +92,7 @@ export const bankAccounts: BankAccount[] = [
 export const voucherConfigurations: VoucherConfiguration[] = [
   { voucherConfigId: 1, fundControlId: 1, periodId: 3, transactionType: "RECEIVE", voucherType: "Credit", startingNo: 1, numberLength: 5, prefix: "RV", separator: "#", autoNumbering: true, newNoEveryYear: true, commonDescription: true, eachAmountDescription: true, preparedByInfo: true, useFinancialYearSuffix: true },
   { voucherConfigId: 2, fundControlId: 1, periodId: 3, transactionType: "PAYMENT", voucherType: "Debit", startingNo: 1, numberLength: 5, prefix: "PV", separator: "#", autoNumbering: true, newNoEveryYear: true, commonDescription: true, eachAmountDescription: true, preparedByInfo: true, useFinancialYearSuffix: true },
-  { voucherConfigId: 3, fundControlId: 1, periodId: 3, transactionType: "ADJUSTMENT", voucherType: "Journal", startingNo: 1, numberLength: 5, prefix: "JV", separator: "#", autoNumbering: true, newNoEveryYear: true, commonDescription: true, eachAmountDescription: true, preparedByInfo: true, useFinancialYearSuffix: true },
+  { voucherConfigId: 3, fundControlId: 1, periodId: 3, transactionType: "ADJUSTMENT", voucherType: "Journal", startingNo: 1, numberLength: 5, prefix: "JV", separator: "#", autoNumbering: false, newNoEveryYear: true, commonDescription: true, eachAmountDescription: true, preparedByInfo: true, useFinancialYearSuffix: true },
   { voucherConfigId: 4, fundControlId: 1, periodId: 3, transactionType: "TRANSFER", voucherType: "Transfer", startingNo: 1, numberLength: 5, prefix: "TR", separator: "#", autoNumbering: true, newNoEveryYear: true, commonDescription: true, eachAmountDescription: true, preparedByInfo: true, useFinancialYearSuffix: true },
 ];
 
@@ -123,6 +124,7 @@ export const vouchers: Voucher[] = [
       { lineNo: 2, accountId: 6, debitAmount: 0, creditAmount: 198450000, description: "UGC ADP Grant" },
     ],
   },
+
   {
     voucherId: 2,
     fundControlId: 1,
@@ -133,7 +135,7 @@ export const vouchers: Voucher[] = [
     voucherNo: "PV No. 11",
     voucherDate: "2023-08-17",
     postingDate: "2023-08-17",
-    description: "IICT Building Extension (4th-9th Floor) construction work",
+    description: "IICT Building Extension construction work",
     payTo: "M/S Sabera & Bros",
     transactionMode: "Bank",
     bankAccountId: 1,
@@ -141,7 +143,7 @@ export const vouchers: Voucher[] = [
     totalAmount: 25000000,
     totalDebit: 25000000,
     totalCredit: 25000000,
-    isPosted: true,
+    isPosted: false,
     preparedByUserId: 1,
     createdAt: "2023-08-17",
     details: [
@@ -149,6 +151,7 @@ export const vouchers: Voucher[] = [
       { lineNo: 2, accountId: 3, debitAmount: 0, creditAmount: 25000000, description: "Sonali Bank a/c 5632502000265" },
     ],
   },
+
   {
     voucherId: 3,
     fundControlId: 1,
@@ -159,7 +162,7 @@ export const vouchers: Voucher[] = [
     voucherNo: "PV No. 126",
     voucherDate: "2024-06-30",
     postingDate: "2024-06-30",
-    description: "VAT June'2024 (2023-2024)",
+    description: "VAT June 2024",
     payTo: "Govt. Treasury Account",
     transactionMode: "Bank",
     bankAccountId: 1,
@@ -167,15 +170,66 @@ export const vouchers: Voucher[] = [
     totalAmount: 1250000,
     totalDebit: 1250000,
     totalCredit: 1250000,
-    isPosted: true,
+    isPosted: false,
     preparedByUserId: 1,
     createdAt: "2024-06-30",
     details: [
-      { lineNo: 1, accountId: 10, debitAmount: 1250000, creditAmount: 0, description: "VAT June'2024" },
+      { lineNo: 1, accountId: 10, debitAmount: 1250000, creditAmount: 0, description: "VAT June 2024" },
       { lineNo: 2, accountId: 3, debitAmount: 0, creditAmount: 1250000, description: "Sonali Bank a/c 5632502000265" },
     ],
   },
+
+  {
+    voucherId: 4,
+    fundControlId: 1,
+    periodId: 3,
+    voucherConfigId: 3,
+    costCentreId: null,
+    transactionType: "ADJUSTMENT",
+    voucherNo: "JV No. 5",
+    voucherDate: "2024-07-15",
+    postingDate: "2024-07-15",
+    description: "Year-end account adjustment",
+    payTo: "IICT Accounting",
+    transactionMode: "Cash",
+    bankAccountId: null,
+    isInstitute: true,
+    totalAmount: 500000,
+    totalDebit: 500000,
+    totalCredit: 500000,
+    isPosted: false,
+    preparedByUserId: 1,
+    createdAt: "2024-07-15",
+    details: [
+      { lineNo: 1, accountId: 10, debitAmount: 500000, creditAmount: 0, description: "Adjustment expense" },
+      { lineNo: 2, accountId: 6, debitAmount: 0, creditAmount: 500000, description: "Adjustment income" },
+    ],
+  },
 ];
+
+export const voucherPostings: VoucherPosting[] = vouchers.map((v) => {
+  const fc = fundControls.find((f) => f.fundControlId === v.fundControlId);
+  const cfg = voucherConfigurations.find(
+    (c) => c.voucherConfigId === v.voucherConfigId
+  );
+
+  return {
+    voucherId: v.voucherId,
+    fundControlId: v.fundControlId,
+    fundControlName: fc?.fundControlName ?? "—",
+    transactionType: v.transactionType,
+    voucherType: cfg?.voucherType ?? v.transactionType,
+    voucherNo: v.voucherNo,
+    voucherDate: v.voucherDate,
+    postingDate: v.postingDate,
+    description: v.description,
+    payTo: v.payTo,
+    transactionMode: v.transactionMode,
+    entryMode: cfg?.autoNumbering ? "Auto" : "Manual",
+    voucherAmount: v.totalAmount,
+    isPosted: v.isPosted,
+  };
+});
 
 let nextId = {
   fundControl: fundControls.length + 1,

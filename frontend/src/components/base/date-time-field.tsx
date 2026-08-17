@@ -39,7 +39,8 @@ function toTimeInputValue(d: Date): string {
 }
 
 function formatDate(d: Date) {
-  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
 function formatTime(d: Date) {
@@ -88,6 +89,9 @@ export function DateTimeField({
     if (disabledDates?.length) matchers.push(...disabledDates);
     return matchers;
   }, [minDate, maxDate, disabledDates]);
+
+  const startMonth = React.useMemo(() => minDate || new Date(new Date().getFullYear() - 10, 0), [minDate]);
+  const endMonth = React.useMemo(() => maxDate || new Date(new Date().getFullYear() + 10, 11), [maxDate]);
 
   const resolvedPlaceholder =
     placeholder ?? (mode === "time" ? "Select time" : mode === "date" ? "Select date" : "Select date & time");
@@ -181,8 +185,11 @@ export function DateTimeField({
             mode="single"
             selected={pendingDate}
             onSelect={handleDaySelect}
-            disabled={disabledMatcher as never}
-            initialFocus
+            disabled={disabledMatcher as any}
+            autoFocus
+            captionLayout="dropdown"
+            startMonth={startMonth}
+            endMonth={endMonth}
           />
           {mode === "both" && (
             <div className="flex items-center gap-2 border-t border-base pt-3">
