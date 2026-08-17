@@ -16,6 +16,7 @@ export function BankBranchForm({
   onOpenChange,
   initial,
   banks,
+  initialBankId,
   onSubmit,
   submitting,
 }: {
@@ -23,16 +24,18 @@ export function BankBranchForm({
   onOpenChange: (open: boolean) => void;
   initial?: BankBranch;
   banks: Bank[];
+  initialBankId?: number;
   onSubmit: (values: BankBranchFormValues) => void;
   submitting?: boolean;
 }) {
+  const defaultValues = initial ?? { ...DEFAULTS, bankId: initialBankId ?? 0 };
   const { handleSubmit, control, reset, formState: { errors } } = useForm<BankBranchFormValues>({
     resolver: zodResolver(bankBranchSchema),
-    defaultValues: initial ?? DEFAULTS,
+    defaultValues,
   });
   React.useEffect(() => {
-    if (open) reset(initial ?? DEFAULTS);
-  }, [open, initial, reset]);
+    if (open) reset(initial ?? { ...DEFAULTS, bankId: initialBankId ?? 0 });
+  }, [open, initial, initialBankId, reset]);
 
   return (
     <Modal

@@ -2,6 +2,7 @@ export interface Bank {
   bankId: number;
   bankName: string;
   bankCode: string;
+  status: "ACTIVE" | "INACTIVE";
 }
 export type BankInput = Omit<Bank, "bankId">;
 

@@ -64,18 +64,28 @@ export const accountingPeriods: AccountingPeriod[] = [
 ];
 
 export const banks: Bank[] = [
-  { bankId: 1, bankName: "Sonali Bank", bankCode: "1005" },
-  { bankId: 2, bankName: "Pubali Bank", bankCode: "1010" },
-  { bankId: 3, bankName: "Dutch-Bangla Bank Ltd. (DBBL)", bankCode: "1090" },
+  { bankId: 1, bankName: "Sonali Bank", bankCode: "1005",  status: "ACTIVE" },
+  { bankId: 2, bankName: "Pubali Bank", bankCode: "1010",  status: "ACTIVE" },
+  { bankId: 3, bankName: "Dutch-Bangla Bank Ltd. (DBBL)", bankCode: "1090",  status: "INACTIVE" },
+  { bankId: 4, bankName: "Janata Bank", bankCode: "1001",  status: "ACTIVE" },
+  { bankId: 5, bankName: "Agrani Bank", bankCode: "1002",  status: "ACTIVE" },
 ];
 
 export const bankBranches: BankBranch[] = [
-  { branchId: 1, bankId: 1, branchName: "SUST", address: "Shahjalal University of Science & Technology, Sylhet", contact: "0821-713100" },
-  { branchId: 2, bankId: 2, branchName: "SUST", address: "Shahjalal University of Science & Technology, Sylhet" },
+  { branchId: 1, bankId: 1, branchName: "SUST", address: "Shahjalal University of Science & Technology, Sylhet", contact: "0821-713100", email: "sust@sonalibank.com" },
+  { branchId: 2, bankId: 1, branchName: "Sylhet Main", address: "Zindabazar, Sylhet", contact: "0821-713101", email: "sylhet@sonalibank.com" },
+  { branchId: 3, bankId: 2, branchName: "SURMA", address: "Surma, Sylhet", contact: "0821-713102", email: "surma@pubalibank.com" },
+  { branchId: 4, bankId: 2, branchName: "Sylhet Branch", address: "Ambarkhana, Sylhet", contact: "0821-713103", email: "sylhet@pubalibank.com" },
+  { branchId: 5, bankId: 3, branchName: "SUST", address: "Shahjalal University of Science & Technology, Sylhet", contact: "0821-713104", email: "sust@dbbl.com" },
 ];
 
 export const bankAccounts: BankAccount[] = [
-  { bankAccountId: 1, branchId: 1, fundControlId: 1, chartOfAccountId: 3, accountName: "SUST", accountNumber: "5632502000265", accountDescription: "Further Development of SUST fund account" },
+  { bankAccountId: 1, branchId: 1, fundControlId: 1, chartOfAccountId: 3, accountName: "SUST Operating Account", accountNumber: "5632502000265", accountDescription: "Further Development of SUST fund account" },
+  { bankAccountId: 2, branchId: 1, fundControlId: 1, chartOfAccountId: 4, accountName: "SUST Development Account", accountNumber: "5632502000266", accountDescription: "Development and infrastructure fund account" },
+  { bankAccountId: 3, branchId: 2, fundControlId: 2, chartOfAccountId: 5, accountName: "Sylhet Main Operating Account", accountNumber: "5632502000267", accountDescription: "General operating fund account" },
+  { bankAccountId: 4, branchId: 3, fundControlId: 3, chartOfAccountId: 6, accountName: "Surma Operating Account", accountNumber: "5632502000268", accountDescription: "General banking and operating account" },
+  { bankAccountId: 5, branchId: 4, fundControlId: 3, chartOfAccountId: 7, accountName: "Sylhet Branch Savings Account", accountNumber: "5632502000269", accountDescription: "Savings and reserve fund account" },
+  { bankAccountId: 6, branchId: 5, fundControlId: 4, chartOfAccountId: 8, accountName: "SUST Current Account", accountNumber: "5632502000270", accountDescription: "Current account for institutional transactions" },
 ];
 
 export const voucherConfigurations: VoucherConfiguration[] = [

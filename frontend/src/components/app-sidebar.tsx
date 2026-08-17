@@ -13,10 +13,6 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { TooltipProvider } from "./ui/tooltip"
-
-
-
-
 import {
   LandmarkIcon,
   WalletIcon,
@@ -94,20 +90,29 @@ export const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
-  <TooltipProvider>
-    <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
-       <h1 className="text-lg font-semibold text-ink">IICT Accounting</h1>
-      </SidebarHeader>
-      <SidebarContent>
-        <NavMain items={data.navMain} />
-        
-      </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={data.user} />
-      </SidebarFooter>
-      <SidebarRail />
-    </Sidebar>
+    <TooltipProvider>
+      <Sidebar collapsible="icon" {...props}>
+        <SidebarHeader className="group-data-[collapsible=icon]:items-center">
+          <div className="flex items-center gap-2">
+            <img
+              src="/sust-logo.png"
+              alt="SUST Logo"
+              className="h-10 w-10 object-contain"
+            />
+
+            <h1 className="truncate text-lg font-semibold text-ink group-data-[collapsible=icon]:hidden">
+              IICT Accounting
+            </h1>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <NavMain items={data.navMain} />
+        </SidebarContent>
+        <SidebarFooter>
+          <NavUser user={data.user} />
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
     </TooltipProvider>
-  )
+  );
 }

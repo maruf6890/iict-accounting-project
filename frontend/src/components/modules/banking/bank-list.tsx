@@ -1,5 +1,7 @@
 "use client";
 import { DataTable } from "@/components/base/data-table";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 import type { Bank } from "@/lib/types";
 
 export function BankList({
@@ -22,8 +24,19 @@ export function BankList({
       onDelete={onDelete}
       emptyMessage="No banks yet."
       columns={[
-        { header: "Bank Name", accessor: (r) => <span className="font-medium">{r.bankName}</span> },
+        {
+          header: "Bank Name",
+          accessor: (r) => (
+            <Link href={`/banking/${r.bankId}`} className="font-medium text-primary hover:underline">
+              {r.bankName}
+            </Link>
+          ),
+        },
         { header: "Bank Code", accessor: (r) => r.bankCode },
+        {
+          header: "Status",
+          accessor: (r) => (r.status === "ACTIVE" ? <Badge>Active</Badge> : <Badge variant="secondary">Inactive</Badge>),
+        },
       ]}
     />
   );

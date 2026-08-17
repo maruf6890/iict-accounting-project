@@ -22,6 +22,7 @@ export function BankAccountForm({
   open,
   onOpenChange,
   initial,
+  initialBranchId,
   branches,
   fundControls,
   chartOfAccounts,
@@ -31,19 +32,21 @@ export function BankAccountForm({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initial?: BankAccount;
+  initialBranchId?: number;
   branches: BankBranch[];
   fundControls: FundControl[];
   chartOfAccounts: ChartOfAccount[];
   onSubmit: (values: BankAccountFormValues) => void;
   submitting?: boolean;
 }) {
+  const defaultValues = initial ?? { ...DEFAULTS, branchId: initialBranchId ?? 0 };
   const { handleSubmit, control, reset, watch, formState: { errors } } = useForm<BankAccountFormValues>({
     resolver: zodResolver(bankAccountSchema),
-    defaultValues: initial ?? DEFAULTS,
+    defaultValues,
   });
   React.useEffect(() => {
-    if (open) reset(initial ?? DEFAULTS);
-  }, [open, initial, reset]);
+    if (open) reset(initial ?? { ...DEFAULTS, branchId: initialBranchId ?? 0 });
+  }, [open, initial, initialBranchId, reset]);
 
   const fundControlId = watch("fundControlId");
 

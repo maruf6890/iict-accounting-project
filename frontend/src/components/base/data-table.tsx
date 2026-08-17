@@ -30,7 +30,7 @@ export function DataTable<T>({ columns, rows, getRowId, onEdit, onDelete, emptyM
         <thead>
           <tr className="border-b border-base bg-section text-left">
             {columns.map((col, i) => (
-              <th key={i} className={cn("px-4 py-2.5 font-medium text-muted whitespace-nowrap", col.className)}>
+              <th key={i} className={cn("px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink whitespace-nowrap", col.className)}>
                 {col.header}
               </th>
             ))}

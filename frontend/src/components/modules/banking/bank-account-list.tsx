@@ -4,7 +4,6 @@ import type { BankAccount, BankBranch, ChartOfAccount, FundControl } from "@/lib
 
 export function BankAccountList({
   rows,
-  branches,
   fundControls,
   chartOfAccounts,
   onEdit,
@@ -12,11 +11,10 @@ export function BankAccountList({
   loading,
 }: {
   rows: BankAccount[];
-  branches: BankBranch[];
   fundControls: FundControl[];
   chartOfAccounts: ChartOfAccount[];
-  onEdit: (row: BankAccount) => void;
-  onDelete: (row: BankAccount) => void;
+  onEdit?: (row: BankAccount) => void;
+  onDelete?: (row: BankAccount) => void;
   loading?: boolean;
 }) {
   return (
@@ -30,7 +28,6 @@ export function BankAccountList({
       columns={[
         { header: "Account Name", accessor: (r) => <span className="font-medium">{r.accountName}</span> },
         { header: "Account Number", accessor: (r) => r.accountNumber },
-        { header: "Branch", accessor: (r) => branches.find((b) => b.branchId === r.branchId)?.branchName ?? "—" },
         { header: "Fund Control", accessor: (r) => fundControls.find((f) => f.fundControlId === r.fundControlId)?.fundControlName ?? "—" },
         {
           header: "Chart Of Account",
