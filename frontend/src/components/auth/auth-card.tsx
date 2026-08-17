@@ -9,26 +9,46 @@ interface AuthCardProps {
 
 export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground">
-            IS
-          </div>
-          <span className="text-xs font-medium uppercase tracking-wide text-muted">
-            IICT, SUST — Accounts
-          </span>
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-6">
+
+        {/* Brand / Logo Header */}
+        <div className="flex items-center justify-center space-y-3 text-center">
+          <img
+            src="/iict.png"
+            alt="SUST Logo"
+            className="h-20 w-20 object-contain"
+          />
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-ict">
+            ACCOUNTS AND BUDGET PORTAL
+          </h2>
+
         </div>
 
-        <div className="rounded-xl border border-base bg-surface p-6 shadow-sm sm:p-8">
-          <div className="mb-6 flex flex-col gap-1">
-            <h1 className="text-lg font-semibold text-ink">{title}</h1>
-            {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
+        {/* Main Card Container */}
+        <div className="rounded-2xl border border-base bg-surface p-8 shadow-xl shadow-black/[0.03] backdrop-blur-xl sm:p-10">
+          <div className="mb-8 space-y-1.5">
+            <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="text-sm text-ink leading-relaxed">
+                {subtitle}
+              </p>
+            )}
           </div>
-          {children}
+
+          <div className="space-y-5">
+            {children}
+          </div>
         </div>
 
-        {footer && <div className="mt-6 text-center text-sm text-muted">{footer}</div>}
+        {/* Footer */}
+        {footer && (
+          <div className="text-center text-xs text-muted">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

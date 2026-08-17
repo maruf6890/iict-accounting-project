@@ -128,7 +128,7 @@ export default function VoucherPostingPage() {
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted">{selected.length} selected</p>
+        <p className="text-sm text-muted-foreground">{selected.length} selected</p>
         <div className="flex gap-2">
           <Button variant="outline" disabled={!canUnpost || posting} onClick={() => handlePost("UNPOST")}>Unpost</Button>
           <Button disabled={!canPost || posting} onClick={() => handlePost("POST")}>{posting ? "Posting…" : "Post Selected"}</Button>

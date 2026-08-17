@@ -11,6 +11,7 @@ import type {
   VoucherConfiguration,
 } from "@/lib/types";
 import { VoucherPosting } from "../types/voucher-posting";
+import { LedgerEntry, LedgerFilters, LedgerReport } from "../types/report-ledger";
 
 // In-memory mock database, seeded with data from the project screenshots.
 // Swap this module for real DB/ORM calls (see schema.sql) when wiring a backend.
@@ -230,6 +231,134 @@ export const voucherPostings: VoucherPosting[] = vouchers.map((v) => {
     isPosted: v.isPosted,
   };
 });
+
+// Reports — Ledger
+// Derived straight from `vouchers[].details`, `chartOfAccounts`, and
+// `fundControls` — no separate ledger dataset to keep in sync.
+// ============================================================================
+
+function formatLedgerDate(iso: string | Date): string {
+  const d = typeof iso === "string" ? new Date(iso) : iso;
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" });
+}
+
+export function getFinancialYearOptions() {
+  return accountingPeriods.map((p) => ({ label: p.yearName, value: String(p.periodId) }));
+}
+
+export function getFundControlOptions() {
+  return fundControls
+    .filter((fc) => fc.isActive)
+    .map((fc) => ({ label: fc.fundControlName, value: String(fc.fundControlId) }));
+}
+
+/** Only leaf account heads (isControlHead: false) can actually receive postings. */
+export function getAccountHeadOptions(fundControlId?: number) {
+  return chartOfAccounts
+    .filter((a) => (!fundControlId ? true : a.fundControlId === fundControlId) && !a.isControlHead)
+    .map((a) => ({ label: a.accountHead, value: String(a.accountId) }));
+}
+
+/**
+ * Builds the printed ledger for one Fund Control + Account Head over a date
+ * range: Opening Balance, each posted voucher line touching that account
+ * (sorted by posting date), then Closing Balance — matching the University
+ * Automation Software ledger report layout.
+ */
+export function getLedgerReport(filters: LedgerFilters): LedgerReport | null {
+  const fundControl = fundControls.find((fc) => fc.fundControlId === filters.fundControlId);
+  const account = chartOfAccounts.find(
+    (a) => a.accountId === filters.accountId && a.fundControlId === filters.fundControlId
+  );
+  if (!fundControl || !account) return null;
+
+  // Flatten every posted voucher line that hits this account into one list.
+  const lines = vouchers
+    .filter((v) => v.fundControlId === fundControl.fundControlId && v.isPosted)
+    .flatMap((v) =>
+      v.details
+        .filter((d) => d.accountId === account.accountId)
+        .map((d) => ({
+          date: v.postingDate,
+          voucherNo: v.voucherNo,
+          particulars: d.description || v.description || v.payTo || "",
+          debit: d.debitAmount,
+          credit: d.creditAmount,
+        }))
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const priorLines = lines.filter((l) => new Date(l.date) < filters.dateFrom);
+  const openingBalance = priorLines.reduce(
+    (balance, l) => balance + l.debit - l.credit,
+    account.openingBalance
+  );
+
+  const inRangeLines = lines.filter((l) => {
+    const d = new Date(l.date);
+    return d >= filters.dateFrom && d <= filters.dateTo;
+  });
+
+  const entries: LedgerEntry[] = [
+    {
+      id: "opening",
+      slNo: 0,
+      date: "",
+      voucherNo: "",
+      particulars: "Opening Balance",
+      debit: 0,
+      credit: 0,
+      balance: openingBalance,
+      rowType: "opening",
+    },
+  ];
+
+  let runningBalance = openingBalance;
+  let totalDebit = 0;
+  let totalCredit = 0;
+
+  inRangeLines.forEach((l, index) => {
+    runningBalance += l.debit - l.credit;
+    totalDebit += l.debit;
+    totalCredit += l.credit;
+    entries.push({
+      id: `${l.voucherNo}-${index}`,
+      slNo: index + 1,
+      date: formatLedgerDate(l.date),
+      voucherNo: l.voucherNo,
+      particulars: l.particulars,
+      debit: l.debit,
+      credit: l.credit,
+      balance: runningBalance,
+      rowType: "transaction",
+    });
+  });
+
+  entries.push({
+    id: "closing",
+    slNo: 0,
+    date: "",
+    voucherNo: "",
+    particulars: "Closing Balance",
+    debit: totalDebit,
+    credit: totalCredit,
+    balance: runningBalance,
+    rowType: "closing",
+  });
+
+  return {
+    fundControlName: fundControl.fundControlName,
+    accountCode: account.accountCode,
+    accountHeadName: account.accountHead,
+    dateFromLabel: formatLedgerDate(filters.dateFrom),
+    dateToLabel: formatLedgerDate(filters.dateTo),
+    entries,
+    openingBalance,
+    closingBalance: runningBalance,
+    totalDebit,
+    totalCredit,
+  };
+}
 
 let nextId = {
   fundControl: fundControls.length + 1,

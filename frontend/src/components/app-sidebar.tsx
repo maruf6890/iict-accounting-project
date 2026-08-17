@@ -95,13 +95,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarHeader className="group-data-[collapsible=icon]:items-center">
           <div className="flex items-center gap-2">
             <img
-              src="/sust-logo.png"
+              src="/iict.png"
               alt="SUST Logo"
               className="h-10 w-10 object-contain"
             />
 
             <h1 className="truncate text-lg font-semibold text-ink group-data-[collapsible=icon]:hidden">
-              IICT Accounting
+              Accounting
             </h1>
           </div>
         </SidebarHeader>

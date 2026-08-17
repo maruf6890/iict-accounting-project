@@ -40,14 +40,14 @@ export function DataTable<T>({ columns, rows, getRowId, onEdit, onDelete, emptyM
         <tbody>
           {loading && (
             <tr>
-              <td colSpan={columns.length + (showActions ? 1 : 0)} className="px-4 py-8 text-center text-muted">
+              <td colSpan={columns.length + (showActions ? 1 : 0)} className="px-4 py-8 text-center text-muted-foreground font-medium">
                 Loading…
               </td>
             </tr>
           )}
           {!loading && rows.length === 0 && (
             <tr>
-              <td colSpan={columns.length + (showActions ? 1 : 0)} className="px-4 py-8 text-center text-muted">
+              <td colSpan={columns.length + (showActions ? 1 : 0)} className="px-4 py-8 text-center text-muted-foreground font-medium">
                 {emptyMessage}
               </td>
             </tr>
