@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Modal } from "@/components/base/modal";
 import { TextInputField } from "@/components/base/text-input-field";
@@ -43,7 +43,7 @@ export function ChartOfAccountsForm({
   submitting?: boolean;
 }) {
   const { handleSubmit, control, reset, watch, formState: { errors } } = useForm<ChartOfAccountFormValues>({
-    resolver: zodResolver(chartOfAccountSchema),
+    resolver: zodResolver(chartOfAccountSchema) as Resolver<ChartOfAccountFormValues>,
     defaultValues: initial ?? DEFAULTS,
   });
 

@@ -56,7 +56,7 @@ export function DataTable<T>({ columns, rows, getRowId, onEdit, onDelete, emptyM
             rows.map((row) => (
               <tr key={getRowId(row)} className="border-b border-base last:border-0 hover:bg-section/60">
                 {columns.map((col, i) => (
-                  <td key={i} className={cn("px-4 py-2.5 text-ink whitespace-nowrap", col.className)}>
+                  <td key={i} className={cn("px-4 py-2.5 text-left text-ink whitespace-nowrap", col.className)}>
                     {col.accessor(row)}
                   </td>
                 ))}

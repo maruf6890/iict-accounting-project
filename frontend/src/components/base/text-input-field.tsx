@@ -142,7 +142,7 @@ export function TextInputField({
           {title}
           {required && <span className="text-destructive"> *</span>}
         </label>
-        {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+        {subtitle && <span className="text-xs text-ink">{subtitle}</span>}
       </div>
 
       {type === "textarea" ? (
@@ -179,7 +179,7 @@ export function TextInputField({
       )}
 
       {tip && (
-        <span id={tipId} className="text-xs text-muted">
+        <span id={tipId} className="text-xs text-ink">
           {tip}
         </span>
       )}

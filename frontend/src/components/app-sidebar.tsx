@@ -97,7 +97,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <img
               src="/iict.png"
               alt="SUST Logo"
-              className="h-10 w-10 object-contain"
+              className="h-16 w-16 object-contain"
             />
 
             <h1 className="truncate text-lg font-semibold text-ink group-data-[collapsible=icon]:hidden">

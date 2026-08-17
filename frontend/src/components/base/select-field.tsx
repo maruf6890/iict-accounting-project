@@ -97,7 +97,7 @@ export function SelectField({
           {title}
           {required && <span className="text-destructive"> *</span>}
         </label>
-        {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+        {subtitle && <span className="text-xs text-ink">{subtitle}</span>}
       </div>
 
       {useCombobox ? (
@@ -134,10 +134,10 @@ export function SelectField({
                 ) : !multiple && singleValue ? (
                   <span>{options.find((o) => o.value === singleValue)?.label ?? singleValue}</span>
                 ) : (
-                  <span className="text-muted">{resolvedPlaceholder}</span>
+                  <span className="text-ink">{resolvedPlaceholder}</span>
                 )}
               </div>
-              <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted" />
+              <ChevronsUpDown className="h-4 w-4 shrink-0 text-ink" />
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-[--radix-popover-trigger-width] border-base bg-overlay p-0">
@@ -182,7 +182,7 @@ export function SelectField({
         </Select>
       )}
 
-      {tip && <span className="text-xs text-muted">{tip}</span>}
+      {tip && <span className="text-xs text-ink">{tip}</span>}
     </div>
   );
 }

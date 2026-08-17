@@ -28,7 +28,7 @@ export function ChartOfAccountsList({
         {
           header: "Account Head",
           accessor: (r) => (
-            <span style={{ paddingLeft: `${(r.accountLevel - 1) * 16}px` }} className="font-medium">
+            <span className="font-medium">
               {r.accountHead}
             </span>
           ),
@@ -37,7 +37,7 @@ export function ChartOfAccountsList({
         { header: "UGC Code", accessor: (r) => r.ugcCode ?? "—" },
         {
           header: "Control Head",
-          accessor: (r) => (r.isControlHead ? <Badge variant="outline">Control</Badge> : "—"),
+          accessor: (r) => (r.isControlHead ? <span className="font-medium text-gray-500">Control</span> : "—"),
         },
         {
           header: "Opening Balance",

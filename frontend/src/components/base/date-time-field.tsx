@@ -105,10 +105,10 @@ export function DateTimeField({
             {title}
             {required && <span className="text-destructive"> *</span>}
           </label>
-          {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+          {subtitle && <span className="text-xs text-ink">{subtitle}</span>}
         </div>
         <div className="relative">
-          <Clock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <Clock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink" />
           <input
             id={inputId}
             name={name}
@@ -120,7 +120,7 @@ export function DateTimeField({
             className="flex h-9 w-full rounded-md border border-base bg-surface py-2 pl-9 pr-3 text-sm text-ink hover:border-hover focus-visible:border-hover focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           />
         </div>
-        {tip && <span className="text-xs text-muted">{tip}</span>}
+        {tip && <span className="text-xs text-ink">{tip}</span>}
       </div>
     );
   }
@@ -164,7 +164,7 @@ export function DateTimeField({
           {title}
           {required && <span className="text-destructive"> *</span>}
         </label>
-        {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+        {subtitle && <span className="text-xs text-ink">{subtitle}</span>}
       </div>
 
       <Popover open={open} onOpenChange={setOpen}>
@@ -176,8 +176,8 @@ export function DateTimeField({
             disabled={disabled}
             className="flex h-9 w-full items-center gap-2 rounded-md border border-base bg-surface px-3 py-2 text-left text-sm text-ink hover:border-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <CalendarIcon className="h-4 w-4 shrink-0 text-muted" />
-            <span className={cn(!displayText && "text-muted")}>{displayText ?? resolvedPlaceholder}</span>
+            <CalendarIcon className="h-4 w-4 shrink-0 text-ink" />
+            <span className={cn(!displayText && "text-ink")}>{displayText ?? resolvedPlaceholder}</span>
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-auto space-y-3 border-base bg-overlay p-3">
@@ -193,7 +193,7 @@ export function DateTimeField({
           />
           {mode === "both" && (
             <div className="flex items-center gap-2 border-t border-base pt-3">
-              <Clock className="h-4 w-4 shrink-0 text-muted" />
+              <Clock className="h-4 w-4 shrink-0 text-ink" />
               <input
                 type="time"
                 value={pendingTime}
@@ -212,7 +212,7 @@ export function DateTimeField({
         </PopoverContent>
       </Popover>
 
-      {tip && <span className="text-xs text-muted">{tip}</span>}
+      {tip && <span className="text-xs text-ink">{tip}</span>}
     </div>
   );
 }
