@@ -8,12 +8,12 @@ import type { IncomeHeadConfig } from "@/lib/types/budget";
 export const incomeHeadsConfig: IncomeHeadConfig[] = [
   {
     code: "101-200",
-    name: "Fees from students",
+    name: "Fees from students/ছাত্র-ছাত্রীদের নিকট থেকে ফিস",
     nameBn: "ছাত্র-ছাত্রীদের নিকট থেকে ফিস",
     subheads: [
       {
         code: "101",
-        name: "Admission application fee",
+        name: "Admission application fee/আবেদন ফি",
         nameBn: "ভর্তি আবেদন ফি",
         calculationType: "quantity_rate",
         subsectionMode: "predefined",
@@ -29,7 +29,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "102",
-        name: "Admission / re-admission / course fee",
+        name: "Admission / re-admission / course fee/ভর্তি/পুনঃ ভর্তি ফি/কোর্স",
         nameBn: "ভর্তি/পুনঃ ভর্তি ফি/কোর্স",
         calculationType: "quantity_rate",
         subsectionMode: "predefined",
@@ -47,7 +47,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "103",
-        name: "Undergraduate departmental admission fees",
+        name: "Undergraduate departmental admission fees/স্নাতক (অনার্স) এর বিভাগীয় ভর্তি ফি",
         nameBn: "স্নাতক (অনার্স) এর বিভাগীয় ভর্তি ফি",
         calculationType: "quantity_rate",
         subsectionMode: "predefined",
@@ -58,7 +58,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "104",
-        name: "Undergraduate course resource fees",
+        name: "Undergraduate course resource fees/স্নাতক (অনার্স) এর রিসোর্স ফি",
         nameBn: "স্নাতক (অনার্স) এর রিসোর্স ফি",
         calculationType: "quantity_rate",
         // Source describes batch-wise cohorts across several academic
@@ -72,7 +72,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "105",
-        name: "Registration fees",
+        name: "Registration fees/রেজিস্ট্রেশন ফি",
         nameBn: "রেজিস্ট্রেশন ফি",
         calculationType: "quantity_rate",
         subsectionMode: "predefined",
@@ -83,7 +83,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "106",
-        name: "Fines and penalties",
+        name: "Fines and penalties/জরিমানা ও দণ্ড",
         nameBn: "জরিমানা ও দণ্ড",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -91,7 +91,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "107",
-        name: "Other fees",
+        name: "Other fees/অন্যান্য ফি",
         nameBn: "অন্যান্য ফি",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -101,12 +101,12 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
   },
   {
     code: "201-300",
-    name: "Capital income",
+    name: "Capital income/মূলধনী আয়",
     nameBn: "খ) মূলধনী আয়",
     subheads: [
       {
         code: "201",
-        name: "Rent realization",
+        name: "Rent realization/ভাড়া আদায়",
         nameBn: "ভাড়া আদায়",
         calculationType: "quantity_rate",
         subsectionMode: "predefined",
@@ -117,7 +117,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "202",
-        name: "Income from IICT FDR dividend",
+        name: "Income from IICT FDR dividend/আইআইসিটি-এর এফডিআর লভ্যাংশ",
         nameBn: "আইআইসিটি-এর এফডিআর লভ্যাংশ",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -125,7 +125,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "203",
-        name: "Bank interest",
+        name: "Bank interest/ব্যাংক সুদ",
         nameBn: "ব্যাংক সুদ",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -135,12 +135,12 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
   },
   {
     code: "301-400",
-    name: "Other income",
+    name: "Other income/অন্যান্য আয়",
     nameBn: "গ) অন্যান্য আয়",
     subheads: [
       {
         code: "301",
-        name: "Certificate / transcript / testimonial fee",
+        name: "Certificate / transcript / testimonial fee/সার্টিফিকেট/মার্কসিট/প্রত্যয়ন পত্র প্রদান ফি",
         nameBn: "সার্টিফিকেট/মার্কসিট/প্রত্যয়ন পত্র প্রদান ফি",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -148,7 +148,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "302",
-        name: "Other income",
+        name: "Other income/অন্যান্য আয়",
         nameBn: "অন্যান্য আয়",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -158,12 +158,12 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
   },
   {
     code: "401-500",
-    name: "University central revenue fund / grants",
+    name: "University central revenue fund / grants/বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল/অনুদান",
     nameBn: "ঘ) বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল/অনুদান",
     subheads: [
       {
         code: "401",
-        name: "Grants from university central revenue fund",
+        name: "Grants from university central revenue fund/বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল থেকে প্রাপ্ত অর্থ",
         nameBn: "বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল থেকে প্রাপ্ত অর্থ",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -171,7 +171,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "402",
-        name: "Grants for feedback & study tour",
+        name: "Grants for feedback & study tour/বিশ্ববিদ্যালয় হতে অনুদান প্রাপ্তি (ফিডব্যাক ও শিক্ষা সফর)",
         nameBn: "বিশ্ববিদ্যালয় হতে অনুদান প্রাপ্তি (ফিডব্যাক ও শিক্ষা সফর)",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -179,7 +179,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "403",
-        name: "Grants for sports equipment purchase",
+        name: "Grants for sports equipment purchase/বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল হতে খেলাধুলা সামগ্রী ক্রয় বাবদ প্রাপ্ত অর্থ",
         nameBn: "বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল হতে খেলাধুলা সামগ্রী ক্রয় বাবদ প্রাপ্ত অর্থ",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -187,7 +187,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
       },
       {
         code: "404",
-        name: "Software students internship grant",
+        name: "Software students internship grant/বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল সফটওয়্যার ছাত্রের ইন্টার্নশীপ",
         nameBn: "বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল সফটওয়্যার ছাত্রের ইন্টার্নশীপ",
         calculationType: "lump_sum",
         subsectionMode: "none",
@@ -202,7 +202,7 @@ export const incomeHeadsConfig: IncomeHeadConfig[] = [
     subheads: [
       {
         code: "501",
-        name: "Income from sale of unused goods",
+        name: "Income from sale of unused goods/অব্যবহৃত দ্রব্যাদি বিক্রয় আয়",
         nameBn: "অব্যবহৃত দ্রব্যাদি বিক্রয় আয়",
         calculationType: "lump_sum",
         subsectionMode: "predefined",

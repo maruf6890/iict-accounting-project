@@ -19,10 +19,10 @@ export const BUDGET_CATEGORIES = [
 export type BudgetCategory = (typeof BUDGET_CATEGORIES)[number];
 
 export const BUDGET_CATEGORY_LABELS: Record<BudgetCategory, string> = {
-  approved: "Approved budget 2025-2026",
-  actual: "Actual 2025-2026",
-  revised: "Revised budget 2025-2026",
-  proposed: "Proposed main budget 2026-2027",
+  approved: "Approved budget/অনুমোদিত বাজেট",
+  actual: "Actual/প্রকৃত আয়/ব্যয়",
+  revised: "Revised budget/সংশোধিত বাজেট",
+  proposed: "Proposed main budget/প্রস্তাবিত মূল বাজেট",
 };
 
 export type BudgetStatus = "draft" | "finalized";
