@@ -31,7 +31,7 @@ export function BudgetListView({ module, items }: BudgetListViewProps) {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-medium">
-          {module === "income" ? "Income" : "Expense"} budgets
+          {module === "income" ? "IICT Income" : "Expense"} budgets
         </h1>
         <AddBudgetModal module={module} onCreate={handleCreate} />
       </div>

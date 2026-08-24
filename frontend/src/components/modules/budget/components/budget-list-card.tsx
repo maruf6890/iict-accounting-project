@@ -13,7 +13,8 @@ interface BudgetListCardProps {
 }
 
 export function BudgetListCard({ item, onDownload }: BudgetListCardProps) {
-  const workspaceHref = `/admin/budget/${item.module}/${item.id}`;
+
+  const workspaceHref = `/budget/${item.module}/${item.id}`;
 
   return (
     <Card>
