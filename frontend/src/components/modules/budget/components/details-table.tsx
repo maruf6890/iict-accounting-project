@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   BUDGET_CATEGORIES,
-  BUDGET_CATEGORY_LABELS,
+  getBudgetCategoryLabels,
   type BudgetCategory,
   type DetailRow,
   type SubheadConfig,
@@ -22,6 +22,7 @@ interface DetailsTableProps {
   subhead: SubheadConfig;
   rows: DetailRow[];
   onChange: (rows: DetailRow[]) => void;
+  financialYear?: string;
 }
 
 // Category group header tint — purely visual grouping, mirrors the source
@@ -33,7 +34,13 @@ const CATEGORY_HEADER_CLASS: Record<BudgetCategory, string> = {
   proposed: "bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100",
 };
 
-export function DetailsTable({ subhead, rows, onChange }: DetailsTableProps) {
+export function DetailsTable({
+  subhead,
+  rows,
+  onChange,
+  financialYear,
+}: DetailsTableProps) {
+  const labels = getBudgetCategoryLabels(financialYear);
   const rowSchema = getRowSchema(subhead.calculationType);
   const formSchema = z.object({ rows: z.array(rowSchema) });
 
@@ -45,37 +52,44 @@ export function DetailsTable({ subhead, rows, onChange }: DetailsTableProps) {
     mode: "onBlur",
   });
 
-  const { fields, append, remove, replace } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: "rows",
   });
 
-  // Re-derive rows whenever the selected sub-head changes: "none" always
-  // collapses to one row, "predefined" always shows every fixed
-  // subsection, "freeform" passes through what's stored.
-  useEffect(() => {
-    replace(buildInitialRows(subhead, rows));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [subhead.code]);
-
+  // Track values to watch for parent onChange callbacks
   const watchedRows = watch("rows");
-  const canAddRemove = subhead.subsectionMode === "freeform";
-  const showSubsectionColumn = subhead.subsectionMode !== "none";
 
+  // Keep internal form in sync if external rows change (e.g. workspace tabs switch)
+  useEffect(() => {
+    reset({ rows: buildInitialRows(subhead, rows) });
+  }, [rows, subhead, reset]);
+
+  // Handle committing changes back to the workspace parent
   function handleBlurCommit() {
     onChange(watchedRows);
   }
 
+  const showSubsectionColumn = subhead.subsectionMode !== "none";
+  const canAddRemove = subhead.subsectionMode === "freeform";
+
   const subheadTotal = (category: BudgetCategory) =>
     sumRowsForCategory(watchedRows, category);
 
-  const universityShare = (category: BudgetCategory) =>
-    subhead.hasUniversityShare
-      ? subheadTotal(category) * (subhead.universityShareRate ?? 0.2)
-      : null;
+  const universityShare = (category: BudgetCategory) => {
+    if (!subhead.hasUniversityShare) return 0;
+    const shareRate = subhead.universityShareRate ?? 0.2;
+    return subheadTotal(category) * shareRate;
+  };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="space-y-4">
+      {subhead.notes && (
+        <div className="text-xs text-muted-foreground bg-muted/50 rounded p-3 border">
+          <strong>Notes:</strong> {subhead.notes}
+        </div>
+      )}
+
       {subhead.subsectionMode === "freeform" && (
         <p className="text-xs text-muted-foreground">
           This sub-head's subsections weren't given as a fixed list in the
@@ -98,7 +112,7 @@ export function DetailsTable({ subhead, rows, onChange }: DetailsTableProps) {
                   colSpan={columnCountFor(subhead)}
                   className={`border-b border-l p-2 text-left text-xs font-medium ${CATEGORY_HEADER_CLASS[category]}`}
                 >
-                  {BUDGET_CATEGORY_LABELS[category]}
+                  {labels[category]}
                 </th>
               ))}
               {canAddRemove && <th className="border-b bg-background p-2" />}

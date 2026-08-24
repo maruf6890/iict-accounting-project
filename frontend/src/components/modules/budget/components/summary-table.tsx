@@ -80,7 +80,7 @@ import {
 } from "@/components/ui/table";
 import {
   BUDGET_CATEGORIES,
-  BUDGET_CATEGORY_LABELS,
+  getBudgetCategoryLabels,
   type DetailRow,
   type HeadConfig,
 } from "@/lib/types/budget";
@@ -91,9 +91,11 @@ import { Fragment } from "react";
 interface SummaryTableProps {
   heads: HeadConfig[];
   detailsBySubhead: Record<string, DetailRow[]>;
+  financialYear?: string;
 }
 
-export function SummaryTable({ heads, detailsBySubhead }: SummaryTableProps) {
+export function SummaryTable({ heads, detailsBySubhead, financialYear }: SummaryTableProps) {
+  const labels = getBudgetCategoryLabels(financialYear);
   // If you need grand totals across all subheads
   const grandTotal = computeGrandTotal(heads, detailsBySubhead);
 
@@ -120,7 +122,7 @@ export function SummaryTable({ heads, detailsBySubhead }: SummaryTableProps) {
             <TableHead className="min-w-[250px]" rowSpan={2}>Income Head / Subhead</TableHead>
             {BUDGET_CATEGORIES.map((category) => (
               <TableHead key={category} colSpan={2} className="text-center border-x">
-                {BUDGET_CATEGORY_LABELS[category]}
+                {labels[category]}
               </TableHead>
             ))}
           </TableRow>
@@ -128,7 +130,7 @@ export function SummaryTable({ heads, detailsBySubhead }: SummaryTableProps) {
             {BUDGET_CATEGORIES.map((category) => (
               <Fragment key={category}>
                 <TableHead className="text-right">টাকা</TableHead>
-                <TableHead className="text-right border-r">বিশ্ববিদ্যালয়কে পরিশোধ</TableHead>
+                <TableHead className="text-right border-r">বিশ্ববিদ্যালয়কে পরিশোধ যোগ্য ২০ %</TableHead>
               </Fragment>
             ))}
           </TableRow>

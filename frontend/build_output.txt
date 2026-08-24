@@ -1,0 +1,195 @@
+
+> iict-accounting@0.1.0 build
+> next build
+
+▲ Next.js 16.3.0 (Turbopack)
+✓ Running next.config.ts took 16ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 788ms
+  Running TypeScript ...
+.next/dev/types/validator.ts(252,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/accounting-periods/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/accounting-periods/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<AccountingPeriod>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(270,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/bank-accounts/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/bank-accounts/[id]">'.
+  Types of property 'PUT' are incompatible.
+    Type '(req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<BankAccount>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(288,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/bank-branches/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/bank-branches/[id]">'.
+  Types of property 'PUT' are incompatible.
+    Type '(req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<BankBranch>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(306,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/banks/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/banks/[id]">'.
+  Types of property 'PUT' are incompatible.
+    Type '(req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<Bank>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(324,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/chart-of-accounts/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/chart-of-accounts/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<ChartOfAccount>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(342,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/cost-centres/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/cost-centres/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<CostCentre>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(360,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/fund-control/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/fund-control/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<FundControl>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(387,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/voucher-configuration/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/voucher-configuration/[id]">'.
+  Types of property 'PUT' are incompatible.
+    Type '(req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<VoucherConfiguration>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(405,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/vouchers/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/vouchers/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<Voucher>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(252,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/accounting-periods/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/accounting-periods/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<AccountingPeriod>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(270,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/bank-accounts/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/bank-accounts/[id]">'.
+  Types of property 'PUT' are incompatible.
+    Type '(req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<BankAccount>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(288,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/bank-branches/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/bank-branches/[id]">'.
+  Types of property 'PUT' are incompatible.
+    Type '(req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<BankBranch>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(306,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/banks/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/banks/[id]">'.
+  Types of property 'PUT' are incompatible.
+    Type '(req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<Bank>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(324,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/chart-of-accounts/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/chart-of-accounts/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<ChartOfAccount>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(342,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/cost-centres/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/cost-centres/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<CostCentre>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(360,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/fund-control/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/fund-control/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<FundControl>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(387,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/voucher-configuration/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/voucher-configuration/[id]">'.
+  Types of property 'PUT' are incompatible.
+    Type '(req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<VoucherConfiguration>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(405,31): error TS2344: Type 'typeof import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/src/app/(admin)/api/vouchers/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/vouchers/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(_req: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<{ message: string; }> | NextResponse<Voucher>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+src/components/auth/forgot-password-form.tsx(69,9): error TS2322: Type '{ title: string; required: true; type: "email"; subtitle: string; value: string; error: string | undefined; onChange: (v: string | number | undefined) => void; }' is not assignable to type 'IntrinsicAttributes & TextInputFieldBaseProps'.
+  Property 'error' does not exist on type 'IntrinsicAttributes & TextInputFieldBaseProps'.
+src/components/auth/login-form.tsx(54,9): error TS2322: Type '{ title: string; required: true; type: "email"; value: string; error: string | undefined; onChange: (v: string | number | undefined) => void; }' is not assignable to type 'IntrinsicAttributes & TextInputFieldBaseProps'.
+  Property 'error' does not exist on type 'IntrinsicAttributes & TextInputFieldBaseProps'.
+src/components/auth/login-form.tsx(61,9): error TS2322: Type '"password"' is not assignable to type 'TextInputFieldType | undefined'.
+src/components/auth/reset-password-form.tsx(70,9): error TS2322: Type '"password"' is not assignable to type 'TextInputFieldType | undefined'.
+src/components/auth/reset-password-form.tsx(80,9): error TS2322: Type '"password"' is not assignable to type 'TextInputFieldType | undefined'.
+src/components/modules/accounting-periods/accounting-period-form.tsx(29,5): error TS2322: Type 'Resolver<{ yearName: string; periodStart: string; periodEnd: string; isClosed?: boolean | undefined; }, any, { yearName: string; periodStart: string; periodEnd: string; isClosed: boolean; }>' is not assignable to type 'Resolver<{ yearName: string; periodStart: string; periodEnd: string; isClosed: boolean; }, any, { yearName: string; periodStart: string; periodEnd: string; isClosed: boolean; }>'.
+  Types of parameters 'options' and 'options' are incompatible.
+    Type 'ResolverOptions<{ yearName: string; periodStart: string; periodEnd: string; isClosed: boolean; }>' is not assignable to type 'ResolverOptions<{ yearName: string; periodStart: string; periodEnd: string; isClosed?: boolean | undefined; }>'.
+      Type 'boolean | undefined' is not assignable to type 'boolean'.
+        Type 'undefined' is not assignable to type 'boolean'.
+src/components/modules/accounting-periods/accounting-period-form.tsx(54,53): error TS2345: Argument of type '(values: { yearName: string; periodStart: string; periodEnd: string; isClosed: boolean; }) => void' is not assignable to parameter of type 'SubmitHandler<TFieldValues, void>'.
+  Types of parameters 'values' and 'data' are incompatible.
+    Type 'TFieldValues' is not assignable to type '{ yearName: string; periodStart: string; periodEnd: string; isClosed: boolean; }'.
+      Type 'FieldValues' is missing the following properties from type '{ yearName: string; periodStart: string; periodEnd: string; isClosed: boolean; }': yearName, periodStart, periodEnd, isClosed
+src/components/modules/cost-centres/cost-centre-form.tsx(28,5): error TS2322: Type 'Resolver<{ code: string; name: string; isInstitute?: boolean | undefined; paAmount?: number | undefined; remarks?: string | undefined; }, any, { code: string; name: string; isInstitute: boolean; paAmount: number; remarks?: string | undefined; }>' is not assignable to type 'Resolver<{ code: string; name: string; isInstitute: boolean; paAmount: number; remarks?: string | undefined; }, any, { code: string; name: string; isInstitute: boolean; paAmount: number; remarks?: string | undefined; }>'.
+  Types of parameters 'options' and 'options' are incompatible.
+    Type 'ResolverOptions<{ code: string; name: string; isInstitute: boolean; paAmount: number; remarks?: string | undefined; }>' is not assignable to type 'ResolverOptions<{ code: string; name: string; isInstitute?: boolean | undefined; paAmount?: number | undefined; remarks?: string | undefined; }>'.
+      Type 'boolean | undefined' is not assignable to type 'boolean'.
+        Type 'undefined' is not assignable to type 'boolean'.
+src/components/modules/cost-centres/cost-centre-form.tsx(53,58): error TS2345: Argument of type '(values: { code: string; name: string; isInstitute: boolean; paAmount: number; remarks?: string | undefined; }) => void' is not assignable to parameter of type 'SubmitHandler<TFieldValues, void>'.
+  Types of parameters 'values' and 'data' are incompatible.
+    Type 'TFieldValues' is not assignable to type '{ code: string; name: string; isInstitute: boolean; paAmount: number; remarks?: string | undefined; }'.
+      Type 'FieldValues' is missing the following properties from type '{ code: string; name: string; isInstitute: boolean; paAmount: number; remarks?: string | undefined; }': code, name, isInstitute, paAmount
+src/components/modules/fund-control/fund-control-form.tsx(34,5): error TS2322: Type 'Resolver<{ code: string; fundControlName: string; remarks?: string | undefined; isPlanningAndDevelopment?: boolean | undefined; costCenterMode?: "ALLOCATION" | "NONE" | undefined; isActive?: boolean | undefined; assignedEmployeeIds?: number[] | undefined; }, any, { ...; }>' is not assignable to type 'Resolver<{ code: string; fundControlName: string; isPlanningAndDevelopment: boolean; costCenterMode: "ALLOCATION" | "NONE"; isActive: boolean; assignedEmployeeIds: number[]; remarks?: string | undefined; }, any, { ...; }>'.
+  Types of parameters 'options' and 'options' are incompatible.
+    Type 'ResolverOptions<{ code: string; fundControlName: string; isPlanningAndDevelopment: boolean; costCenterMode: "ALLOCATION" | "NONE"; isActive: boolean; assignedEmployeeIds: number[]; remarks?: string | undefined; }>' is not assignable to type 'ResolverOptions<{ code: string; fundControlName: string; remarks?: string | undefined; isPlanningAndDevelopment?: boolean | undefined; costCenterMode?: "ALLOCATION" | "NONE" | undefined; isActive?: boolean | undefined; assignedEmployeeIds?: number[] | undefined; }>'.
+      Type 'boolean | undefined' is not assignable to type 'boolean'.
+        Type 'undefined' is not assignable to type 'boolean'.
+src/components/modules/fund-control/fund-control-form.tsx(80,59): error TS2345: Argument of type '(values: { code: string; fundControlName: string; isPlanningAndDevelopment: boolean; costCenterMode: "ALLOCATION" | "NONE"; isActive: boolean; assignedEmployeeIds: number[]; remarks?: string | undefined; }) => void' is not assignable to parameter of type 'SubmitHandler<TFieldValues, void>'.
+  Types of parameters 'values' and 'data' are incompatible.
+    Type 'TFieldValues' is not assignable to type '{ code: string; fundControlName: string; isPlanningAndDevelopment: boolean; costCenterMode: "ALLOCATION" | "NONE"; isActive: boolean; assignedEmployeeIds: number[]; remarks?: string | undefined; }'.
+      Type 'FieldValues' is missing the following properties from type '{ code: string; fundControlName: string; isPlanningAndDevelopment: boolean; costCenterMode: "ALLOCATION" | "NONE"; isActive: boolean; assignedEmployeeIds: number[]; remarks?: string | undefined; }': code, fundControlName, isPlanningAndDevelopment, costCenterMode, and 2 more.
+src/components/modules/voucher-configuration/voucher-configuration-form.tsx(49,5): error TS2322: Type 'Resolver<{ fundControlId: number; periodId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherType: "Debit" | "Credit" | "Journal" | "Transfer"; startingNo?: number | undefined; ... 9 more ...; useFinancialYearSuffix?: boolean | undefined; }, any, { ...; }>' is not assignable to type 'Resolver<{ fundControlId: number; periodId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherType: "Debit" | "Credit" | "Journal" | "Transfer"; startingNo: number; ... 9 more ...; suffix?: string | undefined; }, any, { ...; }>'.
+  Types of parameters 'options' and 'options' are incompatible.
+    Type 'ResolverOptions<{ fundControlId: number; periodId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherType: "Debit" | "Credit" | "Journal" | "Transfer"; startingNo: number; ... 9 more ...; suffix?: string | undefined; }>' is not assignable to type 'ResolverOptions<{ fundControlId: number; periodId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherType: "Debit" | "Credit" | "Journal" | "Transfer"; startingNo?: number | undefined; ... 9 more ...; useFinancialYearSuffix?: boolean | undefined; }>'.
+      Type 'number | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+src/components/modules/voucher-configuration/voucher-configuration-form.tsx(73,61): error TS2345: Argument of type '(values: { fundControlId: number; periodId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherType: "Debit" | "Credit" | "Journal" | "Transfer"; startingNo: number; ... 9 more ...; suffix?: string | undefined; }) => void' is not assignable to parameter of type 'SubmitHandler<TFieldValues, void>'.
+  Types of parameters 'values' and 'data' are incompatible.
+    Type 'TFieldValues' is not assignable to type '{ fundControlId: number; periodId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherType: "Debit" | "Credit" | "Journal" | "Transfer"; startingNo: number; ... 9 more ...; suffix?: string | undefined; }'.
+      Type 'FieldValues' is missing the following properties from type '{ fundControlId: number; periodId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherType: "Debit" | "Credit" | "Journal" | "Transfer"; startingNo: number; ... 9 more ...; suffix?: string | undefined; }': fundControlId, periodId, transactionType, voucherType, and 9 more.
+src/components/modules/vouchers/voucher-form.tsx(78,5): error TS2719: Type 'import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/node_modules/react-hook-form/dist/types/resolvers").Resolver<{ fundControlId: number; periodId: number; voucherConfigId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherNo: string; voucherDate: string; postingDat...' is not assignable to type 'import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/node_modules/react-hook-form/dist/types/resolvers").Resolver<{ fundControlId: number; periodId: number; voucherConfigId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherNo: string; voucherDate: string; postingDat...'. Two different types with this name exist, but they are unrelated.
+  Types of parameters 'options' and 'options' are incompatible.
+    Type 'import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/node_modules/react-hook-form/dist/types/resolvers").ResolverOptions<{ fundControlId: number; periodId: number; voucherConfigId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherNo: string; voucherDate: string; pos...' is not assignable to type 'import("/Users/sumaiyarahman/Desktop/iict-accounting-project/frontend/node_modules/react-hook-form/dist/types/resolvers").ResolverOptions<{ fundControlId: number; periodId: number; voucherConfigId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherNo: string; voucherDate: string; pos...'. Two different types with this name exist, but they are unrelated.
+      Type '"Bank" | "Cash" | undefined' is not assignable to type '"Bank" | "Cash"'.
+        Type 'undefined' is not assignable to type '"Bank" | "Cash"'.
+src/components/modules/vouchers/voucher-form.tsx(94,34): error TS2345: Argument of type '(values: { fundControlId: number; periodId: number; voucherConfigId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherNo: string; voucherDate: string; postingDate: string; ... 13 more ...; preparedByUserId?: number | ... 1 more ... | undefined; }) => void' is not assignable to parameter of type 'SubmitHandler<TFieldValues, void>'.
+  Types of parameters 'values' and 'data' are incompatible.
+    Type 'TFieldValues' is not assignable to type '{ fundControlId: number; periodId: number; voucherConfigId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherNo: string; voucherDate: string; postingDate: string; ... 13 more ...; preparedByUserId?: number | ... 1 more ... | undefined; }'.
+      Type 'FieldValues' is missing the following properties from type '{ fundControlId: number; periodId: number; voucherConfigId: number; transactionType: "PAYMENT" | "RECEIVE" | "ADJUSTMENT" | "TRANSFER"; voucherNo: string; voucherDate: string; postingDate: string; ... 13 more ...; preparedByUserId?: number | ... 1 more ... | undefined; }': fundControlId, periodId, voucherConfigId, transactionType, and 8 more.
+src/lib/schemas/chart-of-accounts.ts(4,29): error TS2353: Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidType<unknown>> | undefined; message?: string | undefined; }'.
+src/lib/schemas/voucher-configuration.ts(4,29): error TS2353: Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidType<unknown>> | undefined; message?: string | undefined; }'.
+src/lib/schemas/voucher-configuration.ts(5,24): error TS2353: Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidType<unknown>> | undefined; message?: string | undefined; }'.
+src/lib/schemas/voucher.ts(5,25): error TS2353: Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidType<unknown>> | undefined; message?: string | undefined; }'.
+src/lib/schemas/voucher.ts(13,31): error TS2353: Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidType<unknown>> | undefined; message?: string | undefined; }'.
+src/lib/schemas/voucher.ts(14,26): error TS2353: Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidType<unknown>> | undefined; message?: string | undefined; }'.
+src/lib/schemas/voucher.ts(15,33): error TS2353: Object literal may only specify known properties, and 'required_error' does not exist in type '{ error?: string | $ZodErrorMap<$ZodIssueInvalidType<unknown>> | undefined; message?: string | undefined; }'.

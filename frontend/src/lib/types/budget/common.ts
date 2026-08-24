@@ -22,8 +22,46 @@ export const BUDGET_CATEGORY_LABELS: Record<BudgetCategory, string> = {
   approved: "Approved budget/অনুমোদিত বাজেট",
   actual: "Actual/প্রকৃত আয়/ব্যয়",
   revised: "Revised budget/সংশোধিত বাজেট",
-  proposed: "Proposed main budget/প্রস্তাবিত মূল বাজেট",
+  proposed: "Proposed main budget/প্রস্তাবিত মূল বাজেট ",
 };
+
+export function getBudgetCategoryLabels(financialYear?: string): Record<BudgetCategory, string> {
+  if (!financialYear) {
+    return BUDGET_CATEGORY_LABELS;
+  }
+  const match = financialYear.match(/^(\d{4})-(\d{4})$/);
+  if (!match) {
+    return BUDGET_CATEGORY_LABELS;
+  }
+
+  const [_, startYearStr, endYearStr] = match;
+  const startYear = parseInt(startYearStr, 10);
+  const endYear = parseInt(endYearStr, 10);
+
+  const nextStartYear = startYear + 1;
+  const nextEndYear = endYear + 1;
+
+  const toBn = (str: string) => {
+    const bn = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+    return str
+      .split("")
+      .map((c) => bn[parseInt(c, 10)] ?? c)
+      .join("");
+  };
+
+  const currentBn = `${toBn(startYearStr)}-${toBn(endYearStr)}`;
+  const nextBn = `${toBn(String(nextStartYear))}-${toBn(String(nextEndYear))}`;
+
+  const currentEn = `${startYear}-${endYear}`;
+  const nextEn = `${nextStartYear}-${nextEndYear}`;
+
+  return {
+    approved: `Approved budget /অনুমোদিত বাজেট (${currentBn})`,
+    actual: `Actual /প্রকৃত আয়/ব্যয় (${currentBn})`,
+    revised: `Revised budget/সংশোধিত বাজেট (${currentBn})`,
+    proposed: `Proposed main budget /প্রস্তাবিত মূল বাজেট (${nextBn})`,
+  };
+}
 
 export type BudgetStatus = "draft" | "finalized";
 

@@ -109,7 +109,11 @@ export function BudgetWorkspaceView({
         </TabsList>
 
         <TabsContent value="summary" className="pt-4">
-          <SummaryTable heads={heads} detailsBySubhead={document.details} />
+          <SummaryTable
+            heads={heads}
+            detailsBySubhead={document.details}
+            financialYear={document.financialYear}
+          />
         </TabsContent>
 
         <TabsContent value="details" className="flex flex-col gap-6 pt-4">
@@ -146,6 +150,7 @@ export function BudgetWorkspaceView({
                     subhead={currentSubhead}
                     rows={document.details[currentSubhead.code] ?? []}
                     onChange={(rows) => handleDetailsChange(currentSubhead.code, rows)}
+                    financialYear={document.financialYear}
                   />
                 ) : (
                   <p className="text-sm text-muted-foreground">
