@@ -15,7 +15,7 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
         {/* Brand / Logo Header */}
         <div className="flex items-center justify-center space-y-3 text-center">
           <img
-            src="/iict.png"
+            src="/iict2.png"
             alt="SUST Logo"
             className="h-20 w-20 object-contain"
           />

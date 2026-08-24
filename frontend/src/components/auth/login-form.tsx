@@ -67,7 +67,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
       <div className="flex items-center justify-between gap-4">
         <SwitchField
           title="Remember me"
-          className="flex-1"
+          className="flex-1 ml-1"
           checked={values.rememberMe ?? false}
           onChange={(v) => setField("rememberMe", v)}
         />

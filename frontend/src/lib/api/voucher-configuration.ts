@@ -8,4 +8,5 @@ export const voucherConfigurationApi = {
   update: (id: number, data: VoucherConfigurationInput) =>
     apiClient.put<VoucherConfiguration>(`/voucher-configuration/${id}`, data),
   remove: (id: number) => apiClient.delete<void>(`/voucher-configuration/${id}`),
+
 };

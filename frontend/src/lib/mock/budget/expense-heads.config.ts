@@ -1,0 +1,178 @@
+// src/mock/budget/expense-heads.config.ts
+// Static structural metadata for Expense heads/sub-heads, transcribed from
+// the source budget workbook.
+import type { ExpenseHeadConfig } from "@/lib/types/budget";
+
+export const expenseHeadsConfig: ExpenseHeadConfig[] = [
+  {
+    code: "ACADEMIC_REVENUE",
+    name: "Academic & revenue expenses",
+    nameBn: "স্বয়ং ও রাজস্ব ব্যয় / ক) একাডেমিক ও রাজস্ব ব্যয়",
+    subheads: [
+      {
+        code: "3221101",
+        name: "Admission examination expenses",
+        nameBn: "ভর্তি পরীক্ষা ব্যয়",
+        calculationType: "labeled_rate",
+        subsectionMode: "predefined",
+        predefinedSubsections: ["PGD", "Web development", "Masters in IT", "DCA"],
+        rateLabel: "Rate",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3257102",
+        name: "Teachers' remuneration (examiners, instructors, teachers)",
+        nameBn: "শিক্ষকদের পারিশ্রমিক (পরীক্ষক, প্রশিক্ষক ও শিক্ষক)",
+        calculationType: "quantity_rate",
+        subsectionMode: "predefined",
+        predefinedSubsections: [
+          "Examiner & trainer (PGD)",
+          "Examiner & trainer (MIT)",
+          "Coordinator remuneration (MIT)",
+          "Invigilation & coordinator remuneration",
+        ],
+        quantityLabel: "Credit / class count / semester / month",
+        rateLabel: "Rate per credit / semester / month",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3221103",
+        name: "Staff remuneration / wages",
+        nameBn: "কর্মকর্তা/কর্মচারীদের পারিশ্রমিক/পরিশ্রমিক",
+        calculationType: "quantity_rate",
+        subsectionMode: "predefined",
+        predefinedSubsections: [
+          "Lab assistant (PGD)",
+          "Lab assistant (MIT)",
+          "Lab assistant (DCA)",
+        ],
+        quantityLabel: "Semester / month count",
+        rateLabel: "Rate per semester / month",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3111104",
+        name: "Duty allowances",
+        nameBn: "দায়িত্ব ভাতা",
+        calculationType: "quantity_rate",
+        subsectionMode: "predefined",
+        predefinedSubsections: ["Officer/staff (5 persons)"],
+        quantityLabel: "Month count",
+        rateLabel: "Monthly rate",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3244105",
+        name: "T.A & D.A expenses",
+        nameBn: "ভ্রমণ ও ভ্রমণ ভাতা খরচ",
+        calculationType: "lump_sum",
+        subsectionMode: "predefined",
+        predefinedSubsections: ["External examiners", "Others"],
+        hasUniversityShare: false,
+      },
+      {
+        code: "3221106",
+        name: "Advertising & publicity",
+        nameBn: "বিজ্ঞাপন ও প্রচার-প্রসার",
+        calculationType: "lump_sum",
+        // Source gives an example ("MIT 8th & PGD 9th batch Facebook
+        // boosting"), not an exhaustive list — freeform until confirmed.
+        subsectionMode: "freeform",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3255107",
+        name: "Stationery supplies",
+        nameBn: "স্টেশনারী সামগ্রী",
+        calculationType: "lump_sum",
+        subsectionMode: "none",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3255108",
+        name: "Printing & binding",
+        nameBn: "মুদ্রণ ও বাঁধাই",
+        calculationType: "lump_sum",
+        // Requires a Description column but no subsection list was given.
+        subsectionMode: "freeform",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3258109",
+        name: "Maintenance & repairs",
+        nameBn: "মেরামত ও রক্ষণাবেক্ষণ",
+        calculationType: "lump_sum",
+        subsectionMode: "predefined",
+        predefinedSubsections: [
+          "Computer & networking equipment",
+          "Electric & electronics equipment",
+          "Office equipment",
+          "Other (CCTV, generator, etc.)",
+        ],
+        hasUniversityShare: false,
+      },
+      {
+        code: "3258110",
+        name: "Purchases & maintenance (central revenue fund)",
+        nameBn: "ক্রয় ও রক্ষণাবেক্ষণ (কেন্দ্রীয় রাজস্ব তহবিল)",
+        calculationType: "lump_sum",
+        subsectionMode: "none",
+        hasUniversityShare: false,
+      },
+      {
+        code: "4113111",
+        name: "Web & software development / service subscription expenses",
+        nameBn: "ওয়েব এন্ড সফটওয়্যার ডেভেলপমেন্ট/সার্ভিস সাবস্ক্রিপশন ব্যয়",
+        calculationType: "lump_sum",
+        subsectionMode: "predefined",
+        predefinedSubsections: [
+          "Accounts & star software",
+          "Maintenance research addition/version",
+        ],
+        hasUniversityShare: false,
+      },
+      {
+        code: "3211112",
+        name: "Entertainment expenses",
+        nameBn: "আপ্যায়ন",
+        calculationType: "labeled_rate",
+        // "Board meetings, Academic Committee meetings, etc." — the "etc."
+        // signals this isn't exhaustive, kept freeform until confirmed.
+        subsectionMode: "freeform",
+        rateLabel: "Rate",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3257113",
+        name: "Sitting allowance / honorarium",
+        nameBn: "মিটিং ভাতা/সম্মানী",
+        calculationType: "quantity_rate",
+        subsectionMode: "predefined",
+        predefinedSubsections: [
+          "Board meetings",
+          "Executive committee (EC) meetings",
+          "Tender evaluation committee meetings",
+        ],
+        quantityLabel: "Meeting count",
+        rateLabel: "Honorarium rate per meeting",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3221114",
+        name: "Grant expenses (festivals & celebrations)",
+        nameBn: "অনুদান ব্যয় (ঈদ-পার্বণাদি ও অন্যান্য উৎসব খরচ)",
+        calculationType: "lump_sum",
+        subsectionMode: "none",
+        hasUniversityShare: false,
+      },
+      {
+        code: "3221115",
+        name: "Other expenses (seal, certificate writing, etc.)",
+        nameBn: "অন্যান্য ব্যয় (শীল, সার্টিফিকেট লিখা ইত্যাদি)",
+        calculationType: "lump_sum",
+        subsectionMode: "none",
+        hasUniversityShare: false,
+      },
+    ],
+  },
+];

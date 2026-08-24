@@ -53,7 +53,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(55.131% 0.10537 234.419);
+  --primary: oklch(53.179% 0.17371 27.018);
   --primary-foreground: oklch(0.962 0.018 272.314);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
@@ -83,10 +83,14 @@
   --foreground: oklch(0.145 0 0);
 
   /* ---- Layer system (5 depths) ---- */
-  --surface: oklch(1 0 0);        /* elevated panels/cards, above background */
-  --section: oklch(0.975 0 0);    /* grouped block recessed inside a surface */
-  --subsection: oklch(0.955 0 0); /* nested block inside a section */
-  --overlay: oklch(1 0 0);        /* modals, popovers, dropdowns — topmost */
+  --surface: oklch(1 0 0);
+  /* elevated panels/cards, above background */
+  --section: oklch(0.975 0 0);
+  /* grouped block recessed inside a surface */
+  --subsection: oklch(0.955 0 0);
+  /* nested block inside a section */
+  --overlay: oklch(1 0 0);
+  /* modals, popovers, dropdowns — topmost */
 
   /* ---- Borders ---- */
   --border-base: oklch(0.922 0 0);
@@ -163,12 +167,15 @@
 @utility bg-surface {
   background-color: var(--surface);
 }
+
 @utility bg-section {
   background-color: var(--section);
 }
+
 @utility bg-subsection {
   background-color: var(--subsection);
 }
+
 @utility bg-overlay {
   background-color: var(--overlay);
 }
@@ -176,6 +183,7 @@
 @utility border-base {
   border-color: var(--border-base);
 }
+
 @utility border-hover {
   border-color: var(--border-hover);
 }
@@ -183,6 +191,7 @@
 @utility text-base {
   color: var(--text-base);
 }
+
 @utility text-muted {
   color: var(--text-muted);
 }
@@ -190,6 +199,7 @@
 @utility bg-inverted {
   background-color: var(--background-inverted);
 }
+
 @utility text-inverted {
   color: var(--text-inverted);
 }
@@ -198,13 +208,17 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
 }

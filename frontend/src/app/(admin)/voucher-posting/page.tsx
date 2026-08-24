@@ -135,7 +135,11 @@ export default function VoucherPostingPage() {
         </div>
       </div>
 
+
+
       <VoucherPostingList rows={rows} loading={loading} selected={selected} onSelectedChange={setSelected} />
     </div>
   );
 }
+
+

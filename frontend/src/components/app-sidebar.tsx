@@ -46,6 +46,8 @@ export const data = {
     },
   ],
   navMain: [
+
+
     {
       title: "Setup",
       url: "#",
@@ -85,6 +87,22 @@ export const data = {
         { title: "Cash/Bank Book Credit Information", url: "/reports/bank-book-credit" },
       ],
     },
+    {
+      title: "Budget",
+      url: "#",
+      icon: <Settings2Icon />,
+      items: [
+        {
+          title: "Income",
+          url: "/budget/income",
+        },
+        {
+          title: "Expense",
+          url: "/budget/expense",
+        },
+
+      ],
+    },
   ],
 };
 
@@ -95,7 +113,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarHeader className="group-data-[collapsible=icon]:items-center">
           <div className="flex items-center gap-2">
             <img
-              src="/iict.png"
+              src="/iict2.png"
               alt="SUST Logo"
               className="h-16 w-16 object-contain"
             />
