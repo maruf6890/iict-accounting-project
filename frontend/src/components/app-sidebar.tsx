@@ -24,8 +24,8 @@ import {
 
 export const data = {
   user: {
-    name: "Dipok Paul",
-    email: "dipok.paul@sust.edu",
+    name: "Accountant",
+    email: "accountant@sust.edu",
     avatar: "/avatars/dipok-paul.jpg",
   },
   teams: [
@@ -67,10 +67,6 @@ export const data = {
       url: "#",
       icon: <ClipboardListIcon />,
       items: [
-        { title: "Advance Application Information", url: "/advance-application" },
-        { title: "Advance Issue Information", url: "/advance-issue" },
-        { title: "Advance Adjustment Application Information", url: "/advance-adjustment-application" },
-        { title: "Advance Adjustment Information", url: "/advance-adjustment" },
         { title: "Voucher Information", url: "/vouchers" },
         { title: "Cheque Register Information", url: "/cheque-register" },
         { title: "Voucher Posting Information", url: "/voucher-posting" },
