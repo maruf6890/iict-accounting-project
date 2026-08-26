@@ -2,9 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { AddBudgetModal } from "./components/add-budget-modal";
-import { BudgetListCard } from "./components/budget-list-card";
+import BudgetListTable from "./components/budget-list-table";
 import type { BudgetListItem, BudgetModule } from "@/lib/types/budget";
 import type { CreateBudgetInput } from "@/lib/schemas/budget";
+import { EmptyState } from "@/components/base/EmptyState";
+import { FileText } from "lucide-react";
+import { PageHeader } from "@/components/base/PageHeader";
+import PageWrapper from "@/components/base/PageWrapper";
 
 interface BudgetListViewProps {
   module: BudgetModule;
@@ -28,25 +32,22 @@ export function BudgetListView({ module, items }: BudgetListViewProps) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-medium">
-          {module === "income" ? "IICT Income" : "Expense"} budgets
-        </h1>
-        <AddBudgetModal module={module} onCreate={handleCreate} />
-      </div>
+   <PageWrapper>
+ <PageHeader
+    title={`${module === "income" ? "IICT Income" : "Expense"} budgets`}
+    description="Manage All budgets"
+    actions={<AddBudgetModal module={module} onCreate={handleCreate} />}
+    />
 
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No budgets yet. Create one to get started.
-        </p>
+        <EmptyState
+  icon={FileText}
+  title="No budget lines yet"
+  description="Add a line item to start building this year's budget."
+/>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {items.map((item) => (
-            <BudgetListCard key={item.id} item={item} onDownload={handleDownload} />
-          ))}
-        </div>
+       <BudgetListTable items={items} onDownload={handleDownload} />
       )}
-    </div>
+  </PageWrapper>
   );
 }

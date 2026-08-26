@@ -1,0 +1,667 @@
+{
+  "meta": {
+    "title_en": "IICT Income and Expenditure GL Index",
+    "title_bn": "আইআইসিটি আয় ও ব্যয়ের হিসাব খাত সূচি (জিএল ইনডেক্স)",
+    "source": "Income_and_expndiutre_head.xls (GL Index sheet)"
+  },
+  "sections": {
+    "income": [
+      {
+        "serial": 1,
+        "code": "101",
+        "title_en": "Admission Test Fees",
+        "title_bn": "ভর্তি পরীক্ষার ফি",
+        "pageRange": "01-08"
+      },
+      {
+        "serial": 2,
+        "code": "102",
+        "title_en": "Admission/Re-admission/Course Fees",
+        "title_bn": "ভর্তি/পুনঃ ভর্তি ফি/কোর্স ফি",
+        "pageRange": "09-22"
+      },
+      {
+        "serial": 3,
+        "code": "103",
+        "title_en": "Departmental Admission Fees",
+        "title_bn": "বিভাগীয় ভর্তি ফি",
+        "pageRange": "23-25"
+      },
+      {
+        "serial": 4,
+        "code": "104",
+        "title_en": "Tuition/Resource Fees",
+        "title_bn": "টিউশন/রিসোর্স ফি",
+        "pageRange": "26-35"
+      },
+      {
+        "serial": 5,
+        "code": "105",
+        "title_en": "Registration Fees",
+        "title_bn": "রেজিস্ট্রেশন ফিস",
+        "pageRange": "36-41"
+      },
+      {
+        "serial": 6,
+        "code": "106",
+        "title_en": "Fine & Penalties",
+        "title_bn": "জরিমানা ও দণ্ড",
+        "pageRange": "42-44"
+      },
+      {
+        "serial": 7,
+        "code": "107",
+        "title_en": "Others Fees",
+        "title_bn": "অন্যান্য ফিস",
+        "pageRange": "45-47"
+      },
+      {
+        "serial": 8,
+        "code": "201",
+        "title_en": "Income from Rent",
+        "title_bn": "ভাড়া বাবদ আয়",
+        "pageRange": "48-50"
+      },
+      {
+        "serial": 9,
+        "code": "202",
+        "title_en": "Income from IICT FDR",
+        "title_bn": "আইআইসিটি এফডিআর হতে প্রাপ্ত আয়",
+        "pageRange": "51-53"
+      },
+      {
+        "serial": 10,
+        "code": "203",
+        "title_en": "Bank Interest",
+        "title_bn": "ব্যাংক সুদ",
+        "pageRange": "54-56"
+      },
+      {
+        "serial": 11,
+        "code": "301",
+        "title_en": "Certificate & Certification Fees",
+        "title_bn": "সার্টিফিকেট/মার্কসীট/প্রত্যয়ন পত্র প্রদান ফি",
+        "pageRange": "57-62"
+      },
+      {
+        "serial": 12,
+        "code": "302",
+        "title_en": "Other Income",
+        "title_bn": "অন্যান্য আয়",
+        "pageRange": "63-65"
+      },
+      {
+        "serial": 13,
+        "code": null,
+        "title_en": "Sale of Tender Schedule",
+        "title_bn": "টেন্ডার সিডিউল বিক্রয় আয়",
+        "pageRange": "66-68"
+      },
+      {
+        "serial": 14,
+        "code": "401",
+        "title_en": "SUST regular (Revenue) Fund",
+        "title_bn": "বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল হতে প্রাপ্ত অর্থ",
+        "pageRange": null
+      },
+      {
+        "serial": 15,
+        "code": "402",
+        "title_en": "SUST regular Grants (Revenue) for Field & Study tour",
+        "title_bn": "বিশ্ববিদ্যালয় হতে অনুদান প্রাপ্তি (ফিল্ডওয়ার্ক ও শিক্ষা সফর)",
+        "pageRange": "72-73"
+      },
+      {
+        "serial": null,
+        "code": "403",
+        "title_en": "SUST Grants (Revenue) for Sports equipment's",
+        "title_bn": "বিশ্ববিদ্যালয় হতে খেলাধুলা সামগ্রী ক্রয় বাবদ রাজস্ব তহবিল হতে প্রাপ্ত অর্থ",
+        "pageRange": null
+      },
+      {
+        "serial": null,
+        "code": null,
+        "title_en": "SUST Grants (Revenue) for Software students Internee ship",
+        "title_bn": "বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল সফটওয়্যার ছাত্রদের ইন্টার্নশীপ",
+        "pageRange": null
+      },
+      {
+        "serial": 16,
+        "code": null,
+        "title_en": "Grant from CRTC to PGD",
+        "title_bn": "সিআরটিসি থেকে পিজিডি অনুদান",
+        "pageRange": "74-76"
+      },
+      {
+        "serial": 17,
+        "code": null,
+        "title_en": "University Contingency",
+        "title_bn": "বিশ্ববিদ্যালয় কন্টিনজেন্সি",
+        "pageRange": "77-79"
+      },
+      {
+        "serial": 18,
+        "code": null,
+        "title_en": "University Grant",
+        "title_bn": "বিশ্ববিদ্যালয় অনুদান",
+        "pageRange": "81-83"
+      },
+      {
+        "serial": 19,
+        "code": null,
+        "title_en": "IICT Prokolpo",
+        "title_bn": "আইআইসিটি প্রকল্প",
+        "pageRange": "84-86"
+      },
+      {
+        "serial": 20,
+        "code": null,
+        "title_en": "UGC Grant",
+        "title_bn": "ইউজিসি অনুদান",
+        "pageRange": "87-89"
+      },
+      {
+        "serial": 21,
+        "code": "501",
+        "title_en": "Miscellaneous receive",
+        "title_bn": "বিবিধ প্রাপ্তি",
+        "pageRange": "90-92"
+      },
+      {
+        "serial": 22,
+        "code": null,
+        "title_en": "Sale of Old Khata & Paper",
+        "title_bn": "পুরাতন খাতা ও কাগজ বিক্রয় আয়",
+        "pageRange": "93-95"
+      },
+      {
+        "serial": 23,
+        "code": null,
+        "title_en": "Sale of Condemned Goods",
+        "title_bn": "অব্যবহৃত দ্রব্যাদি বিক্রয় আয়",
+        "pageRange": "96-98"
+      }
+    ],
+    "liabilities": [
+      {
+        "serial": 1,
+        "code": null,
+        "title_en": "Caution Money",
+        "title_bn": "কশন মানি (জামানত)",
+        "pageRange": "111-113"
+      },
+      {
+        "serial": 2,
+        "code": null,
+        "title_en": "Security Money",
+        "title_bn": "নিরাপত্তা জামানত",
+        "pageRange": "114-116"
+      },
+      {
+        "serial": 3,
+        "code": null,
+        "title_en": "Income Tax (Deduction at source)",
+        "title_bn": "আয়কর (উৎসে কর্তন)",
+        "pageRange": "117-127"
+      },
+      {
+        "serial": 4,
+        "code": null,
+        "title_en": "VAT (Deduction at source)",
+        "title_bn": "ভ্যাট (উৎসে কর্তন)",
+        "pageRange": "128-136"
+      },
+      {
+        "serial": 5,
+        "code": null,
+        "title_en": "Service Charge (Deduction at source)",
+        "title_bn": "সার্ভিস চার্জ (উৎসে কর্তন)",
+        "pageRange": "137-139"
+      },
+      {
+        "serial": 6,
+        "code": null,
+        "title_en": "SUST 15% of Honorarium",
+        "title_bn": "সাস্ট এর সম্মানীর ১৫%",
+        "pageRange": "140-148"
+      },
+      {
+        "serial": 7,
+        "code": null,
+        "title_en": "Loan",
+        "title_bn": "ঋণ",
+        "pageRange": "149-151"
+      },
+      {
+        "serial": 8,
+        "code": null,
+        "title_en": "Interest on IICT FDR",
+        "title_bn": "আইআইসিটি এফডিআর এর সুদ",
+        "pageRange": "152-154"
+      }
+    ],
+    "expenditure": [
+      {
+        "serial": 1,
+        "code": "3221101",
+        "title_en": "Admission Expenditure (PGD, MIT and Other course)",
+        "title_bn": "ভর্তি পরীক্ষা ব্যয় (পিজিডি, এমআইটি এবং অন্যান্য কোর্স)",
+        "pageRange": "171-173"
+      },
+      {
+        "serial": 2,
+        "code": "3257102",
+        "title_en": "Honorarium & Remuneration (PGD, MIT and Other course)",
+        "title_bn": "শিক্ষকগণের পারিতোষিক (পিজিডি, এমআইটি এবং অন্যান্য কোর্স)",
+        "pageRange": "174-180"
+      },
+      {
+        "serial": 3,
+        "code": "3221103",
+        "title_en": "Remuneration/Wages",
+        "title_bn": "কর্মকর্তা/কর্মচারীদের পারিতোষিক এবং পারিশ্রমিক",
+        "pageRange": "181-183"
+      },
+      {
+        "serial": 4,
+        "code": "3111104",
+        "title_en": "Duty allowances expenses",
+        "title_bn": "দায়িত্ব ভাতা",
+        "pageRange": "184-186"
+      },
+      {
+        "serial": 5,
+        "code": "3244105",
+        "title_en": "T.A & D.A expenses",
+        "title_bn": "ভ্রমণ ও ভ্রমণ ভাতা খরচ",
+        "pageRange": "187-189"
+      },
+      {
+        "serial": 6,
+        "code": "3221106",
+        "title_en": "Advertising & Publicity",
+        "title_bn": "বিজ্ঞাপন ও প্রচার-প্রসার",
+        "pageRange": "190-192"
+      },
+      {
+        "serial": 7,
+        "code": "3255107",
+        "title_en": "Stationeries",
+        "title_bn": "স্টেশনারী সামগ্রী",
+        "pageRange": "193-195"
+      },
+      {
+        "serial": 8,
+        "code": "3255108",
+        "title_en": "Printing & Binding",
+        "title_bn": "মুদ্রণ ও বাধাই",
+        "pageRange": "196-198"
+      },
+      {
+        "serial": 9,
+        "code": "3258109.1",
+        "title_en": "Maintenance of Computer & Networking equipment",
+        "title_bn": "কম্পিউটার ও নেটওয়ার্কিং ইকুইপমেন্টস মেরামত ও রক্ষণাবেক্ষণ",
+        "pageRange": "199-201"
+      },
+      {
+        "serial": 10,
+        "code": "3258109.2",
+        "title_en": "Maintenance of Electric & Electrical equipment",
+        "title_bn": "ইলেকট্রিক ও ইলেকট্রনিক্স ইকুইপমেন্টস মেরামত ও রক্ষণাবেক্ষণ",
+        "pageRange": "202-204"
+      },
+      {
+        "serial": 11,
+        "code": "3258109.3",
+        "title_en": "Maintenance of Office equipment",
+        "title_bn": "অফিস ইকুইপমেন্টস মেরামত ও রক্ষণাবেক্ষণ",
+        "pageRange": "205-207"
+      },
+      {
+        "serial": 12,
+        "code": "3258109.4",
+        "title_en": "Maintenance of Other equipment",
+        "title_bn": "অন্যান্য (সিসি টিভি, সেন্সেটরি, লাইব্রেরির প্লাস পুঁথি ইত্যাদি) মেরামত ও রক্ষণাবেক্ষণ",
+        "pageRange": "208-210"
+      },
+      {
+        "serial": 13,
+        "code": "3258110",
+        "title_en": "Purchases & maintenance expenses (Revenue)",
+        "title_bn": "ক্রয় ও রক্ষণাবেক্ষণ (কেন্দ্রীয় রাজস্ব তহবিল)",
+        "pageRange": "211-213"
+      },
+      {
+        "serial": 14,
+        "code": "4113111",
+        "title_en": "Web & Software Development/Service subscription expenses",
+        "title_bn": "ওয়েব এন্ড সফটওয়্যার ডেভেলপমেন্ট/সার্ভিস সাবস্ক্রিপশন ব্যয়",
+        "pageRange": "214-216"
+      },
+      {
+        "serial": 15,
+        "code": "3211112",
+        "title_en": "Entertainment expenses",
+        "title_bn": "আপ্যায়ন ব্যয়",
+        "pageRange": "217-219"
+      },
+      {
+        "serial": 16,
+        "code": "3257113",
+        "title_en": "Sitting allowance/honorarium",
+        "title_bn": "সিটিং ভাতা/সম্মানী",
+        "pageRange": "220-222"
+      },
+      {
+        "serial": 17,
+        "code": "3221114",
+        "title_en": "Co-curriculum and Extra curriculum",
+        "title_bn": "অনুদান ব্যয় (কো-কারিকুলাম ও এক্সট্রা কারিকুলাম)",
+        "pageRange": "223-225"
+      },
+      {
+        "serial": 18,
+        "code": "3211115",
+        "title_en": "Others expenses",
+        "title_bn": "অন্যান্য ব্যয়",
+        "pageRange": "226-228"
+      },
+      {
+        "serial": 19,
+        "code": "3221116",
+        "title_en": "Examination Expenses (Moderation, exam & etc)",
+        "title_bn": "পরীক্ষা ব্যয় (মডারেশন ও পরীক্ষা গ্রহণ ইত্যাদি)",
+        "pageRange": "229-231"
+      },
+      {
+        "serial": 20,
+        "code": "3211117",
+        "title_en": "Telephone/Fax & Internet",
+        "title_bn": "টেলিফোন/ফ্যাক্স/ইন্টারনেট ব্যয়",
+        "pageRange": "232-234"
+      },
+      {
+        "serial": 21,
+        "code": "3211118",
+        "title_en": "Seminar & Conference expenses",
+        "title_bn": "সেমিনার ও কনফারেন্স ব্যয়",
+        "pageRange": "235-237"
+      },
+      {
+        "serial": 22,
+        "code": "3821119",
+        "title_en": "Scholarship expenses",
+        "title_bn": "বৃত্তি ব্যয়",
+        "pageRange": "238-240"
+      },
+      {
+        "serial": 23,
+        "code": "3631120",
+        "title_en": "Research expenses & award grants",
+        "title_bn": "গবেষণা ব্যয় ও অ্যাওয়ার্ড অনুদান",
+        "pageRange": "241-243"
+      },
+      {
+        "serial": 24,
+        "code": "3257121",
+        "title_en": "Event/Festival expenses",
+        "title_bn": "অনুষ্ঠান/উৎসবাদি ব্যয়",
+        "pageRange": "244-245"
+      },
+      {
+        "serial": 25,
+        "code": "3221122",
+        "title_en": "Field work & Study Tour (Revenue)",
+        "title_bn": "ফিল্ডওয়ার্ক ও শিক্ষা সফর (কেন্দ্রীয় রাজস্ব তহবিল)",
+        "pageRange": "246-248"
+      },
+      {
+        "serial": null,
+        "code": "3221123",
+        "title_en": "Purchases of Sports Equipment (Revenue)",
+        "title_bn": "খেলাধুলা সামগ্রী ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+        "pageRange": null
+      },
+      {
+        "serial": null,
+        "code": "3221124",
+        "title_en": "Software Student's Internee ship (Revenue)",
+        "title_bn": "সফটওয়্যার ছাত্রদের ইন্টার্নশীপ (কেন্দ্রীয় রাজস্ব তহবিল)",
+        "pageRange": null
+      },
+      {
+        "serial": null,
+        "code": "3221125",
+        "title_en": "Management Expenses",
+        "title_bn": "ব্যবস্থাপনা ব্যয়",
+        "pageRange": null
+      },
+      {
+        "serial": 26,
+        "code": null,
+        "title_en": "Training Expenses",
+        "title_bn": "প্রশিক্ষণ ব্যয়",
+        "pageRange": "249-251"
+      },
+      {
+        "serial": 27,
+        "code": null,
+        "title_en": "Fuel & Lubricant",
+        "title_bn": "জ্বালানি ও লুব্রিকেন্ট",
+        "pageRange": "252-254"
+      },
+      {
+        "serial": 28,
+        "code": null,
+        "title_en": "Publication Expenses",
+        "title_bn": "প্রকাশনা ব্যয়",
+        "pageRange": "255-257"
+      },
+      {
+        "serial": 29,
+        "code": null,
+        "title_en": "Newspaper & Periodicals",
+        "title_bn": "সংবাদপত্র ও সাময়িকী",
+        "pageRange": "258-260"
+      },
+      {
+        "serial": 30,
+        "code": null,
+        "title_en": "Books & Journal",
+        "title_bn": "বই ও জার্নাল",
+        "pageRange": "261-263"
+      },
+      {
+        "serial": 31,
+        "code": null,
+        "title_en": "Overtime",
+        "title_bn": "ওভারটাইম ব্যয়",
+        "pageRange": "264-266"
+      },
+      {
+        "serial": 32,
+        "code": null,
+        "title_en": "Master Roll Payment",
+        "title_bn": "মাস্টার রোল পেমেন্ট",
+        "pageRange": "267-269"
+      },
+      {
+        "serial": 33,
+        "code": null,
+        "title_en": "Transport Hire Charges",
+        "title_bn": "পরিবহন ভাড়া বাবদ ব্যয়",
+        "pageRange": "270-272"
+      },
+      {
+        "serial": 34,
+        "code": null,
+        "title_en": "Grant & Contribution",
+        "title_bn": "অনুদান ও চাঁদা",
+        "pageRange": "273-275"
+      },
+      {
+        "serial": 35,
+        "code": null,
+        "title_en": "University Revenue expenditure",
+        "title_bn": "বিশ্ববিদ্যালয়ের রাজস্ব ব্যয়",
+        "pageRange": "276-278"
+      }
+    ],
+    "capitalExpenditure": {
+      "fixedAssets": [
+        {
+          "serial": 1,
+          "code": "4112201",
+          "title_en": "Purchase of Furniture & Fixture",
+          "title_bn": "আসবাবপত্র ও ফিক্সচার ক্রয়",
+          "pageRange": "279-281"
+        },
+        {
+          "serial": 2,
+          "code": "4112202",
+          "title_en": "Purchase of Furniture & Fixture (Revenue)",
+          "title_bn": "আসবাবপত্র ও ফিক্সচার ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+          "pageRange": "282-284"
+        },
+        {
+          "serial": 3,
+          "code": "4112203",
+          "title_en": "Purchase of office equipments",
+          "title_bn": "অফিস ইকুইপমেন্ট ক্রয়",
+          "pageRange": "285-287"
+        },
+        {
+          "serial": 4,
+          "code": "4112204",
+          "title_en": "Purchase of Computer & Materials (Revenue)",
+          "title_bn": "কম্পিউটার ও কম্পিউটার উপকরণ ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+          "pageRange": "288-290"
+        },
+        {
+          "serial": 5,
+          "code": "4112205",
+          "title_en": "Purchase of Computer & Materials",
+          "title_bn": "কম্পিউটার ও কম্পিউটার উপকরণ ক্রয়",
+          "pageRange": "291-293"
+        },
+        {
+          "serial": 6,
+          "code": "4112206",
+          "title_en": "Purchase of Machineries & Instrument",
+          "title_bn": "মেশিনারিজ এন্ড ইনস্ট্রুমেন্ট ক্রয়",
+          "pageRange": "294-296"
+        },
+        {
+          "serial": 7,
+          "code": "4112207",
+          "title_en": "Purchase of Laboratory equipment (Revenue)",
+          "title_bn": "ল্যাবরেটরী ইকুইপমেন্ট ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+          "pageRange": "297-299"
+        },
+        {
+          "serial": 8,
+          "code": "4112208",
+          "title_en": "Purchase of Laboratory equipment",
+          "title_bn": "ল্যাবরেটরী ইকুইপমেন্ট ক্রয়",
+          "pageRange": "300-302"
+        },
+        {
+          "serial": 9,
+          "code": "4112209",
+          "title_en": "Purchase of Electrical equipment (Revenue)",
+          "title_bn": "ইলেকট্রিকাল ইকুইপমেন্ট ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+          "pageRange": "303-305"
+        },
+        {
+          "serial": 10,
+          "code": "4112210",
+          "title_en": "Purchase of Electrical equipment",
+          "title_bn": "ইলেকট্রিকাল ইকুইপমেন্ট ক্রয়",
+          "pageRange": "306-308"
+        },
+        {
+          "serial": 11,
+          "code": "4112211",
+          "title_en": "Purchase of other Assets",
+          "title_bn": "অন্যান্য সম্পদ ক্রয়",
+          "pageRange": "309-311"
+        },
+        {
+          "serial": 12,
+          "code": null,
+          "title_en": "Purchase of Vehicles",
+          "title_bn": "যানবাহন ক্রয়",
+          "pageRange": "312-314"
+        }
+      ]
+    },
+    "otherMiscellaneousExpenditure": [
+      {
+        "serial": 1,
+        "code": "3000301",
+        "title_en": "University 20%",
+        "title_bn": "আইআইসিটি কর্তৃক আয়ের ২০% বিশ্ববিদ্যালয়ে পরিশোধ যোগ্য",
+        "pageRange": "331-333"
+      },
+      {
+        "serial": 2,
+        "code": "3221302",
+        "title_en": "Bank Charge",
+        "title_bn": "ব্যাংক চার্জ",
+        "pageRange": "334-336"
+      },
+      {
+        "serial": 3,
+        "code": "3221303",
+        "title_en": "Contingency expenses",
+        "title_bn": "কন্টিজেন্সি ব্যয়",
+        "pageRange": "337-339"
+      },
+      {
+        "serial": 4,
+        "code": null,
+        "title_en": "Bank Charge on IICT FDR",
+        "title_bn": "আইআইসিটি এফডিআর এর ব্যাংক চার্জ",
+        "pageRange": "340-342"
+      }
+    ],
+    "currentAssets": [
+      {
+        "serial": 1,
+        "code": null,
+        "title_en": "Temporary Advance",
+        "title_bn": "সাময়িক অগ্রিম",
+        "pageRange": "352-360"
+      },
+      {
+        "serial": 2,
+        "code": null,
+        "title_en": "Temporary Advance (Revenue)",
+        "title_bn": "সাময়িক অগ্রিম (কেন্দ্রীয় রাজস্ব তহবিল)",
+        "pageRange": "361-363"
+      },
+      {
+        "serial": 3,
+        "code": null,
+        "title_en": "Other Advance",
+        "title_bn": "অন্যান্য অগ্রিম",
+        "pageRange": "364-366"
+      },
+      {
+        "serial": 4,
+        "code": null,
+        "title_en": "Investment of FDR",
+        "title_bn": "এফডিআর বিনিয়োগ",
+        "pageRange": "367-369"
+      },
+      {
+        "serial": 5,
+        "code": null,
+        "title_en": "Bank Balance",
+        "title_bn": "ব্যাংক জমা",
+        "pageRange": "370-371"
+      }
+    ]
+  }
+}

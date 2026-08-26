@@ -19,6 +19,8 @@ import {
   type CreateBudgetInput,
 } from "@/lib/schemas/budget";
 import type { BudgetModule } from "@/lib/types/budget";
+import { AppButton } from "@/components/base/AppButton";
+import { Plus } from "lucide-react";
 
 interface AddBudgetModalProps {
   module: BudgetModule;
@@ -47,7 +49,9 @@ export function AddBudgetModal({ module, onCreate }: AddBudgetModalProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>Add new budget</Button>
+        <AppButton startIcon={<Plus className="size-4" />}>
+          Add new {module === "income" ? "income" : "expense"} budget
+        </AppButton>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

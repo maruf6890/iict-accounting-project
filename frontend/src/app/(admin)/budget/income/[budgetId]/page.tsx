@@ -1,4 +1,7 @@
+import { get_budget_heads } from "@/api/budget/budget_head";
 import { BudgetWorkspaceView } from "@/components/modules/budget/budget-workspace-view";
+import { BudgetDetailView } from "@/components/modules/budgets";
+import { BudgetDetailsPage } from "@/components/modules/budgets/BudgetDetailsPage";
 import { incomeHeadsConfig, mockIncomeBudgetDocuments } from "@/lib/mock/budget";
 import type { BudgetDocument } from "@/lib/types/budget";
 
@@ -14,6 +17,7 @@ export default async function IncomeBudgetWorkspacePage({
   const resolvedParams = await params;
   const resolvedSearchParams = await searchParams;
   const existing = mockIncomeBudgetDocuments[resolvedParams.budgetId];
+  const budgetHead= await get_budget_heads("income");
 
   const document: BudgetDocument =
     existing ?? {
@@ -27,11 +31,5 @@ export default async function IncomeBudgetWorkspacePage({
       details: {},
     };
 
-  return (
-    <BudgetWorkspaceView
-      heads={incomeHeadsConfig}
-      initialDocument={document}
-      defaultTab={existing ? "summary" : "details"}
-    />
-  );
+  return <BudgetDetailView/>;
 }

@@ -1,0 +1,95 @@
+"use client";
+
+import { ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { categoryTotals, fmt } from "./calculations";
+import { emptyLineItem } from "./factories";
+import { nextId } from "./id";
+import { LineItemRow } from "./line-item-row";
+import { PERIODS } from "./periods";
+import { ExpenseCategory, ExpenseLineItem } from "./types";
+
+interface CategoryCardProps {
+  category: ExpenseCategory;
+  onChange: (category: ExpenseCategory) => void;
+  onRemove: () => void;
+}
+
+export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps) {
+  const totals = categoryTotals(category);
+
+  const updateLineItem = (index: number, updated: ExpenseLineItem) => {
+    const lineItems = [...category.lineItems];
+    lineItems[index] = updated;
+    onChange({ ...category, lineItems });
+  };
+
+  const removeLineItem = (index: number) =>
+    onChange({ ...category, lineItems: category.lineItems.filter((_, i) => i !== index) });
+
+  const duplicateLineItem = (index: number) => {
+    const copy: ExpenseLineItem = { ...category.lineItems[index], id: nextId("line") };
+    const lineItems = [...category.lineItems];
+    lineItems.splice(index + 1, 0, copy);
+    onChange({ ...category, lineItems });
+  };
+
+  const addLineItem = () =>
+    onChange({ ...category, lineItems: [...category.lineItems, emptyLineItem()] });
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-base bg-surface">
+      <div className="flex items-center gap-2 border-b border-base bg-section px-3 py-2">
+        <button
+          type="button"
+          onClick={() => onChange({ ...category, collapsed: !category.collapsed })}
+          className="text-color-muted hover:text-color-base"
+        >
+          {category.collapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
+        </button>
+        <Input
+          value={category.code}
+          onChange={(e) => onChange({ ...category, code: e.target.value })}
+          placeholder="Code"
+          className="h-8 w-14 text-center text-sm"
+        />
+        <Input
+          value={category.name}
+          onChange={(e) => onChange({ ...category, name: e.target.value })}
+          placeholder="Category name (e.g. Capital Expenditure)"
+          className="h-8 flex-1 border-none bg-transparent text-sm font-semibold shadow-none focus-visible:ring-0"
+        />
+        <Button type="button" variant="ghost" size="icon" onClick={onRemove} title="Remove category">
+          <Trash2 size={14} className="text-destructive" />
+        </Button>
+      </div>
+
+      {!category.collapsed && (
+        <div className="space-y-2 p-3">
+          {category.lineItems.map((item, i) => (
+            <LineItemRow
+              key={item.id}
+              item={item}
+              onChange={(u) => updateLineItem(i, u)}
+              onRemove={() => removeLineItem(i)}
+              onDuplicate={() => duplicateLineItem(i)}
+            />
+          ))}
+          <Button type="button" variant="outline" size="sm" onClick={addLineItem}>
+            <Plus size={14} /> Add line item
+          </Button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2 border-t border-base bg-section px-3 py-2">
+        {PERIODS.map((p) => (
+          <div key={p.key} className="min-w-[190px] flex-1 text-right text-sm">
+            <span className="text-color-muted">Subtotal </span>
+            <span className="font-semibold text-color-base">{fmt(totals[p.key])}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

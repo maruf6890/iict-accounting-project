@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
+
 import {
   Sidebar,
   SidebarContent,
@@ -18,9 +18,9 @@ import {
   WalletIcon,
   BanknoteIcon,
   Settings2Icon,
-  ClipboardListIcon,
-  BookMarkedIcon,
+  Coins,
 } from "lucide-react";
+import Image from "next/image"
 
 export const data = {
   user: {
@@ -62,31 +62,11 @@ export const data = {
         { title: "Voucher Configuration Information", url: "/voucher-configuration" },
       ],
     },
-    {
-      title: "Activities",
-      url: "#",
-      icon: <ClipboardListIcon />,
-      items: [
-        { title: "Voucher Information", url: "/vouchers" },
-        { title: "Cheque Register Information", url: "/cheque-register" },
-        { title: "Voucher Posting Information", url: "/voucher-posting" },
-      ],
-    },
-    {
-      title: "Reports",
-      url: "#",
-      icon: <BookMarkedIcon />,
-      items: [
-        { title: "Ledger Information", url: "/reports/ledger" },
-        { title: "Cash/Bank Book Summary Information", url: "/reports/bank-book-summary" },
-        { title: "Cash/Bank Book Debit Information", url: "/reports/bank-book-debit" },
-        { title: "Cash/Bank Book Credit Information", url: "/reports/bank-book-credit" },
-      ],
-    },
+    
     {
       title: "Budget",
       url: "#",
-      icon: <Settings2Icon />,
+      icon: <Coins />,
       items: [
         {
           title: "Income",
@@ -106,18 +86,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <TooltipProvider>
       <Sidebar collapsible="icon" {...props}>
-        <SidebarHeader className="group-data-[collapsible=icon]:items-center">
-          <div className="flex items-center gap-2">
-            <img
-              src="/iict2.png"
-              alt="SUST Logo"
-              className="h-16 w-16 object-contain"
-            />
-
-            <h1 className="truncate text-lg font-semibold text-ink group-data-[collapsible=icon]:hidden">
-              Accounting
-            </h1>
-          </div>
+        <SidebarHeader className="group-data-[collapsible=icon]:items-center gap-0">
+           <div className="flex items-center gap-2 px-2 py-1.5">
+  <div className="flex bg-subsection border border-base shadow-sm aspect-square size-8.5 items-center justify-center rounded-lg  text-sidebar-primary-foreground overflow-hidden">
+    <Image
+      width={18}
+      height={18}
+      src="/iict2.png"
+      alt="IICT Logo"
+      className="size-6.5 object-contain"
+    />
+  </div>
+  <h1 className="truncate !text-base font-extrabold uppercase  text-ink group-data-[collapsible=icon]:hidden">
+  Accounts & Budget
+  </h1>
+</div>
         </SidebarHeader>
         <SidebarContent>
           <NavMain items={data.navMain} />

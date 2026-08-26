@@ -188,11 +188,11 @@
   border-color: var(--border-hover);
 }
 
-@utility text-base {
+@utility text-color-base {
   color: var(--text-base);
 }
 
-@utility text-muted {
+@utility text-color-muted {
   color: var(--text-muted);
 }
 
