@@ -10,6 +10,9 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { TooltipProvider } from "./ui/tooltip"
@@ -21,6 +24,8 @@ import {
   Coins,
 } from "lucide-react";
 import Image from "next/image"
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
+import Link from "next/link"
 
 export const data = {
   user: {
@@ -57,28 +62,25 @@ export const data = {
         { title: "Fund Control Information", url: "/fund-control" },
         { title: "Chart of Accounts Information", url: "/chart-of-accounts" },
         { title: "Bank, Branch and Account Information", url: "/banking" },
-        { title: "Accounting Period Information", url: "/accounting-periods" },
-        { title: "Cost Centre Information", url: "/cost-centres" },
-        { title: "Voucher Configuration Information", url: "/voucher-configuration" },
+        { title: "Accounting Period Information", url: "/accounting-periods" }
       ],
     },
-    
     {
       title: "Budget",
-      url: "#",
-      icon: <Coins />,
-      items: [
-        {
-          title: "Income",
-          url: "/budget/income",
-        },
-        {
-          title: "Expense",
-          url: "/budget/expense",
-        },
-
-      ],
+      url: "/budget",
+      icon: <Coins />
     },
+    {
+      title: "User Account",
+      url: "/user-accounts",
+      icon: <Coins />
+    },
+    {
+      title: "Audit Logs",
+      url: "/audit-logs",
+      icon: <Coins />
+    },
+
   ],
 };
 
@@ -105,10 +107,34 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarContent>
           <NavMain items={data.navMain} />
         </SidebarContent>
-        <SidebarFooter>
-          <NavUser user={data.user} />
-        </SidebarFooter>
-        <SidebarRail />
+
+
+<SidebarFooter>
+  <SidebarMenu>
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild size="lg">
+        <Link href="/profile" className="flex gap-2 items-center">
+          <Avatar className="h-8 w-8 rounded-lg">
+            <AvatarImage src={data.user.avatar || undefined} alt={data.user.name} />
+            <AvatarFallback className="rounded-lg">
+              {data.user.name
+                ?.split(" ")
+                .map((name) => name[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <div className="grid flex-1 text-left text-sm leading-tight">
+            <span className="truncate font-medium">{data.user.name}</span>
+            <span className="truncate text-xs">{data.user.email}</span>
+          </div>
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  </SidebarMenu>
+</SidebarFooter>
+  
       </Sidebar>
     </TooltipProvider>
   );
