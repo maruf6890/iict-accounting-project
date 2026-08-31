@@ -16,6 +16,7 @@ export interface ProfileData {
   permissions: Permission[];
   profilePhotoUrl?: string;
   signatureUrl?: string;
+  password: string;
 }
 
 export interface ProfileInfoValues {

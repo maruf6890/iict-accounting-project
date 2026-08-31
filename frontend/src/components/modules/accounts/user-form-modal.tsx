@@ -30,12 +30,11 @@ export function UserFormModal({
 }: UserFormModalProps) {
   const [values, setValues] = useState<UserFormValues>(initialValues ?? emptyFormValues());
 
-  // Re-seed whenever the modal opens, so switching which user is being
-  // edited (or going back to "create") doesn't leak the previous state.
+  // Re-seed whenever the modal opens or initial values change, so switching
+  // which user is being edited (or going back to "create") resets the state.
   useEffect(() => {
     if (open) setValues(initialValues ?? emptyFormValues());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, initialValues]);
 
   const togglePermission = (permission: Permission, checked: boolean) => {
     setValues((v) => ({
@@ -105,15 +104,9 @@ export function UserFormModal({
           onChange={(v) => setValues((s) => ({ ...s, phone: (v as string) ?? "" }))}
         />
 
-        {/*
-          NOTE: the base TextInputField only supports type "text" | "textarea" |
-          "email" | "number" — there's no native "password" masking option in
-          the shared library. Using "text" here; swap for a real password
-          input (or extend TextInputField) before shipping to production.
-        */}
         <TextInputField
           title="Password"
-          type="text"
+          type="password"
           subtitle={mode === "edit" ? "Leave blank to keep the current password" : undefined}
           required={mode === "create"}
           value={values.password}
@@ -130,12 +123,14 @@ export function UserFormModal({
 
         <div className="grid grid-cols-2 gap-3">
           <FileUploadField
+            key={open ? `photo-${initialValues?.email ?? "new"}` : "photo-closed"}
             title="Profile Photo"
             accept="image/*"
             value={values.profilePhoto}
             onChange={(files) => setValues((s) => ({ ...s, profilePhoto: files }))}
           />
           <FileUploadField
+            key={open ? `signature-${initialValues?.email ?? "new"}` : "signature-closed"}
             title="Signature"
             accept="image/*"
             value={values.signature}

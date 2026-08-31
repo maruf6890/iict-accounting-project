@@ -5,6 +5,7 @@ import Link from "next/link";
 import { TextInputField } from "@/components/base/text-input-field";
 import { SwitchField } from "@/components/base/switch-field";
 import { loginSchema, getFieldErrors, type LoginFormValues } from "@/schemas/auth.schema";
+import { AppButton } from "@/components/base/AppButton";
 
 const emptyValues: LoginFormValues = { email: "", password: "", rememberMe: false };
 

@@ -1,12 +1,13 @@
 import { ActivityEntry, ProfileData } from "./types";
 
 export const initialProfile: ProfileData = {
-  firstName: "Nusrat",
-  lastName: "Jahan",
-  email: "nusrat.jahan@iict.edu",
+  firstName: "Md",
+  lastName: "Selim",
+  email: "reza.selim@sust.edu",
   phone: "+880 1911-222333",
   role: "Director",
   permissions: ["audit_log", "manage_user", "edit_budget", "audit_budget_bills"],
+  password: "password1234"
 };
 
 export const initialActivity: ActivityEntry[] = [

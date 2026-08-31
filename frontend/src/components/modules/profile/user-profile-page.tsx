@@ -15,6 +15,7 @@ import { SignatureCard } from "./signature-card";
 import { ActivityEntry, ChangePasswordValues, ProfileData, ProfileInfoValues } from "./types";
 import { UploadedFile } from "../accounts/types";
 import PageWrapper from "@/components/base/PageWrapper";
+import { useRouter } from "next/navigation";
 
 export interface UserProfilePageProps {
   initialProfile?: ProfileData;
@@ -23,6 +24,7 @@ export interface UserProfilePageProps {
   onChangePassword?: (values: ChangePasswordValues) => void | Promise<void>;
   onUploadPhoto?: (file: UploadedFile | null) => void | Promise<void>;
   onUploadSignature?: (file: UploadedFile | null) => void | Promise<void>;
+  onLogout?: () => void;
 }
 
 export function UserProfilePage({
@@ -32,9 +34,11 @@ export function UserProfilePage({
   onChangePassword,
   onUploadPhoto,
   onUploadSignature,
+  onLogout,
 }: UserProfilePageProps) {
   const [profile, setProfile] = useState<ProfileData>(seedProfile);
   const [tab, setTab] = useState<ProfileTabKey>("profile");
+  const router = useRouter();
 
   const handleSaveInfo = async (values: ProfileInfoValues) => {
     setProfile((p) => ({ ...p, ...values }));
@@ -51,11 +55,19 @@ export function UserProfilePage({
     await onUploadSignature?.(file);
   };
 
+  const handleLogout = () => {
+    if (onLogout) {
+      onLogout();
+    } else {
+      router.push("/login");
+    }
+  };
+
   const initials = `${profile.firstName[0] ?? ""}${profile.lastName[0] ?? ""}`.toUpperCase();
 
   return (
-<PageWrapper>
-      <ProfileHeaderCard profile={profile} />
+    <PageWrapper>
+      <ProfileHeaderCard profile={profile} onLogout={handleLogout} />
 
       <ProfileTabs tab={tab} onChange={setTab} />
 

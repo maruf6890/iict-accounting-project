@@ -1,4 +1,4 @@
-let counter = 1;
+let counter = 10;
 
 export function nextId(prefix = "id"): string {
   counter += 1;

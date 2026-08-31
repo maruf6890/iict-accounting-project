@@ -39,6 +39,10 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  width: number
+  isDragging: boolean
+  startResizing: (event: React.MouseEvent) => void
+  handleRailClick: () => void
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -112,6 +116,94 @@ function SidebarProvider({
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? "expanded" : "collapsed"
 
+  // Width resizing state & handlers
+  const [width, setWidth] = React.useState(336)
+  const [isDragging, setIsDragging] = React.useState(false)
+  const dragStartRef = React.useRef<{ x: number; w: number } | null>(null)
+  const hasDraggedRef = React.useRef(false)
+
+  React.useEffect(() => {
+    const savedWidth = localStorage.getItem("sidebar_width")
+    if (savedWidth) {
+      const parsed = parseInt(savedWidth, 10)
+      if (!isNaN(parsed) && parsed >= 160 && parsed <= 600) {
+        setWidth(parsed)
+      }
+    }
+  }, [])
+
+  const startResizing = React.useCallback((mouseDownEvent: React.MouseEvent) => {
+    mouseDownEvent.preventDefault()
+    console.log("startResizing called, current width:", width)
+    setIsDragging(true)
+    hasDraggedRef.current = false
+    dragStartRef.current = {
+      x: mouseDownEvent.clientX,
+      w: width,
+    }
+  }, [width])
+
+  const stopResizing = React.useCallback(() => {
+    console.log("stopResizing called, final width:", width, "hasDragged:", hasDraggedRef.current)
+    setIsDragging(false)
+    dragStartRef.current = null
+    // Save to localStorage when dragging stops
+    localStorage.setItem("sidebar_width", String(width))
+  }, [width])
+
+  const resize = React.useCallback(
+    (mouseMoveEvent: MouseEvent) => {
+      if (isDragging && dragStartRef.current) {
+        const deltaX = mouseMoveEvent.clientX - dragStartRef.current.x
+        let newWidth = dragStartRef.current.w + deltaX
+        if (newWidth < 160) newWidth = 160
+        if (newWidth > 600) newWidth = 600
+        console.log("resizing, deltaX:", deltaX, "newWidth:", newWidth)
+        setWidth(newWidth)
+        if (Math.abs(deltaX) > 4) {
+          hasDraggedRef.current = true
+        }
+      }
+    },
+    [isDragging]
+  )
+
+  React.useEffect(() => {
+    if (isDragging) {
+      window.addEventListener("mousemove", resize)
+      window.addEventListener("mouseup", stopResizing)
+    }
+    return () => {
+      window.removeEventListener("mousemove", resize)
+      window.removeEventListener("mouseup", stopResizing)
+    }
+  }, [isDragging, resize, stopResizing])
+
+  // Manage body level cursor styling and selection suppression during resize dragging
+  React.useEffect(() => {
+    if (isDragging) {
+      document.body.style.cursor = "col-resize"
+      document.body.style.userSelect = "none"
+      document.body.style.webkitUserSelect = "none"
+    } else {
+      document.body.style.cursor = ""
+      document.body.style.userSelect = ""
+      document.body.style.webkitUserSelect = ""
+    }
+    return () => {
+      document.body.style.cursor = ""
+      document.body.style.userSelect = ""
+      document.body.style.webkitUserSelect = ""
+    }
+  }, [isDragging])
+
+  const handleRailClick = React.useCallback(() => {
+    if (hasDraggedRef.current) {
+      return
+    }
+    toggleSidebar()
+  }, [toggleSidebar])
+
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
       state,
@@ -121,8 +213,12 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      width,
+      isDragging,
+      startResizing,
+      handleRailClick,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, width, isDragging, startResizing, handleRailClick]
   )
 
   return (
@@ -131,7 +227,7 @@ function SidebarProvider({
         data-slot="sidebar-wrapper"
         style={
           {
-            "--sidebar-width": SIDEBAR_WIDTH,
+            "--sidebar-width": `${width}px`,
             "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
             ...style,
           } as React.CSSProperties
@@ -161,7 +257,7 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isMobile, state, openMobile, setOpenMobile, isDragging, width } = useSidebar()
 
   if (collapsible === "none") {
     return (
@@ -216,8 +312,12 @@ function Sidebar({
       {/* This is what handles the sidebar gap on desktop */}
       <div
         data-slot="sidebar-gap"
+        style={{
+          width: state === "expanded" ? `${width}px` : undefined,
+          transition: isDragging ? "none" : undefined,
+        }}
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+          "relative bg-transparent transition-[width] duration-200 ease-linear",
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"
@@ -228,8 +328,12 @@ function Sidebar({
       <div
         data-slot="sidebar-container"
         data-side={side}
+        style={{
+          width: state === "expanded" ? `${width}px` : undefined,
+          transition: isDragging ? "none" : undefined,
+        }}
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
+          "fixed inset-y-0 z-10 hidden h-svh transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
@@ -277,7 +381,7 @@ function SidebarTrigger({
 }
 
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
-  const { toggleSidebar } = useSidebar()
+  const { startResizing, handleRailClick } = useSidebar()
 
   return (
     <button
@@ -285,7 +389,8 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
       data-slot="sidebar-rail"
       aria-label="Toggle Sidebar"
       tabIndex={-1}
-      onClick={toggleSidebar}
+      onMouseDown={startResizing}
+      onClick={handleRailClick}
       title="Toggle Sidebar"
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
@@ -561,7 +666,7 @@ function SidebarMenuAction({
       className={cn(
         "absolute top-1.5 right-1 flex aspect-square w-5 items-center justify-center rounded-[calc(var(--radius-sm)-2px)] p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0",
         showOnHover &&
-          "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-active/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 md:opacity-0",
+        "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-active/menu-button:text-sidebar-accent-foreground aria-expanded:opacity-100 md:opacity-0",
         className
       )}
       {...props}

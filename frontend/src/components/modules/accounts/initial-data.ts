@@ -12,9 +12,9 @@ export const initialUsers: UserAccount[] = [
   },
   {
     id: "user_2",
-    firstName: "Nusrat",
-    lastName: "Jahan",
-    email: "nusrat.jahan@iict.edu",
+    firstName: "Md Reza",
+    lastName: "Selim",
+    email: "reza.selim@iict.edu",
     phone: "+880 1911-222333",
     role: "Director",
     permissions: ["audit_log", "manage_user", "edit_budget", "audit_budget_bills"],

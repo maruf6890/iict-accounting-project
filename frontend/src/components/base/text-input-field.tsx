@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-export type TextInputFieldType = "text" | "textarea" | "email" | "number";
+export type TextInputFieldType = "text" | "textarea" | "email" | "number" | "password";
 export type TextInputFieldValue = string | number | undefined | null;
 
 interface TextInputFieldBaseProps {
@@ -19,7 +19,7 @@ interface TextInputFieldBaseProps {
   required?: boolean;
   /** Optional helper/hint text shown under the box. */
   tip?: string;
-  /** text (default) | textarea | email | number */
+  /** text (default) | textarea | email | number | password */
   type?: TextInputFieldType;
   /** Only used when type="textarea". Default 4. */
   rows?: number;
@@ -41,6 +41,7 @@ const DEFAULT_PLACEHOLDERS: Record<TextInputFieldType, string> = {
   textarea: "Enter details",
   email: "name@example.com",
   number: "0",
+  password: "••••••••",
 };
 
 const ALLOWED_NUMERIC_KEYS = new Set([

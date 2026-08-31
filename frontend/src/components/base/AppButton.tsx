@@ -73,7 +73,7 @@ const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
             "py-4!",
             "text-text-base/80!",
             "hover:border-hover",
-            "hover:bg-subsection!",
+            "hover:bg-#a1a04c]!",
             "hover:text-text-base!",
           ],
           iconOnly && "shrink-0",
