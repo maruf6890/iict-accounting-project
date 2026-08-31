@@ -1,11 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Printer } from "lucide-react";
+import { CheckCircle2, DollarSign, Edit, Edit2, MoreHorizontal, Printer, Receipt, Trash2 } from "lucide-react";
 import { SectionBlock } from "./section-block";
 import { dummyExpenseSections, dummyIncomeSections } from "./dummy-data";
 import { BudgetSection, ExpenseLineItem, IncomeLineItem } from "./types";
 import PageWrapper from "@/components/base/PageWrapper";
+import PageHeader from "@/components/base/PageHeader";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 export interface BudgetDetailViewProps {
   /** Defaults to dummy content — pass real data once the API is wired up. */
@@ -19,27 +23,40 @@ export interface BudgetDetailViewProps {
 export function BudgetDetailView({
   incomeSections = dummyIncomeSections,
   expenseSections = dummyExpenseSections,
-  title = "Budget — Detail View",
-  subtitle = "Expand a line item to see the full breakdown behind each amount",
+  title = "2025-2026 Revised Budget and 2026-2027 Proposed Original Budget ",
+  subtitle = "View and manage the income and expenditure budget for the current and upcoming financial years.",
   onPrint,
 }: BudgetDetailViewProps) {
   const [tab, setTab] = useState<"income" | "expense">("income");
+  const router=useRouter();
 
   return (
   <PageWrapper>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-color-base">{title}</h1>
-          <p className="text-sm text-color-muted">{subtitle}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onPrint}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-base bg-surface px-3 py-1.5 text-sm text-color-base hover:border-hover"
-        >
-          <Printer size={14} /> Print / Export
-        </button>
-      </div>
+    
+      <PageHeader title={title} description={subtitle}  actions={
+         <DropdownMenu> 
+         <DropdownMenuTrigger asChild> 
+         <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Budget actions" > 
+          <MoreHorizontal className="h-4 w-4" />
+           </Button>
+            </DropdownMenuTrigger>
+             <DropdownMenuContent align="end" className="w-56"> 
+             <DropdownMenuItem onClick={() => router.push("/budget/1/edit?type=income")}> 
+              <Edit className="mr-2 h-4 w-4" /> Edit Income Budget </DropdownMenuItem>
+               <DropdownMenuItem onClick={() => router.push("/budget/1/edit?type=expense")}> 
+                <Edit className="mr-2 h-4 w-4" /> Edit Expenses Budget </DropdownMenuItem> 
+                <DropdownMenuSeparator />
+                 <DropdownMenuItem onClick={onPrint}>
+                   <Printer className="mr-2 h-4 w-4" /> Print Budget </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => console.log("Approve Budget")}> 
+                      <CheckCircle2 className="mr-2 h-4 w-4" /> Approve Budget </DropdownMenuItem> 
+                      <DropdownMenuSeparator />
+                       <DropdownMenuItem onClick={() => console.log("Delete Budget")} className="text-destructive focus:text-destructive" >
+                         <Trash2 className="mr-2 h-4 w-4" /> Delete Budget </DropdownMenuItem> 
+                         </DropdownMenuContent>
+                          </DropdownMenu>
+        
+      } />
 
       <div className="mb-3 flex gap-1 border-b border-base">
         {(

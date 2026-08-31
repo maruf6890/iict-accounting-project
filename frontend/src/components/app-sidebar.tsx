@@ -140,7 +140,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               />
             </div>
             <h1 className="truncate !text-base font-extrabold uppercase text-ink group-data-[collapsible=icon]:hidden">
-              Accounts & Budget
+              Finance
             </h1>
           </div>
         </SidebarHeader>
@@ -153,7 +153,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild size="lg">
-                <Link href="/profile" className="flex gap-2 items-center">
+                <Link href="/profile" className="flex bg-section gap-2 items-center">
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarImage src={user.avatar || undefined} alt={user.name} />
                     <AvatarFallback className="rounded-lg">
@@ -168,7 +168,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   <div className="grid flex-1 min-w-0 text-left text-sm leading-tight">
                     <span className="truncate font-medium">{user.name}</span>
                     <span className="truncate text-xs">{user.email}</span>
-                    <span className="truncate text-xs">{user.role}</span>
 
                   </div>
                 </Link>
@@ -177,8 +176,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenu>
         </SidebarFooter>
 
-        {/* This is the drag handle that enables width resizing — it was missing before */}
-        <SidebarRail />
       </Sidebar>
     </TooltipProvider>
   );
