@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { AccessSummaryCard } from "./access-summary-card";
 import { ActivityLogCard } from "./activity-log-card";
@@ -40,18 +40,44 @@ export function UserProfilePage({
   const [tab, setTab] = useState<ProfileTabKey>("profile");
   const router = useRouter();
 
+  useEffect(() => {
+    const saved = localStorage.getItem("user_profile");
+    if (saved) {
+      try {
+        setProfile(JSON.parse(saved));
+      } catch (e) {
+        console.error("Failed to parse user profile from localStorage", e);
+      }
+    } else {
+      localStorage.setItem("user_profile", JSON.stringify(seedProfile));
+    }
+  }, [seedProfile]);
+
   const handleSaveInfo = async (values: ProfileInfoValues) => {
-    setProfile((p) => ({ ...p, ...values }));
+    const updated = { ...profile, ...values };
+    setProfile(updated);
+    localStorage.setItem("user_profile", JSON.stringify(updated));
+    window.dispatchEvent(new Event("user-profile-updated"));
     await onSaveInfo?.(values);
   };
 
   const handleUploadPhoto = async (file: UploadedFile | null) => {
-    if (file?.previewUrl) setProfile((p) => ({ ...p, profilePhotoUrl: file.previewUrl }));
+    if (file?.previewUrl) {
+      const updated = { ...profile, profilePhotoUrl: file.previewUrl };
+      setProfile(updated);
+      localStorage.setItem("user_profile", JSON.stringify(updated));
+      window.dispatchEvent(new Event("user-profile-updated"));
+    }
     await onUploadPhoto?.(file);
   };
 
   const handleUploadSignature = async (file: UploadedFile | null) => {
-    if (file?.previewUrl) setProfile((p) => ({ ...p, signatureUrl: file.previewUrl }));
+    if (file?.previewUrl) {
+      const updated = { ...profile, signatureUrl: file.previewUrl };
+      setProfile(updated);
+      localStorage.setItem("user_profile", JSON.stringify(updated));
+      window.dispatchEvent(new Event("user-profile-updated"));
+    }
     await onUploadSignature?.(file);
   };
 

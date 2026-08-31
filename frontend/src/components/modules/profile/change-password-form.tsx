@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { emptyChangePasswordValues } from "./factories";
 import { ChangePasswordValues } from "./types";
 import { useSaveStatus } from "./use-save-status";
+import { AppButton } from "@/components/base/AppButton";
 
 interface ChangePasswordFormProps {
   onSave: (values: ChangePasswordValues) => void | Promise<void>;
@@ -78,9 +79,18 @@ export function ChangePasswordForm({ onSave }: ChangePasswordFormProps) {
       {error && <p className="text-xs text-destructive">{error}</p>}
 
       <div className="flex items-center gap-2">
-        <Button type="submit" disabled={status === "saving"}>
+        {/* <Button type="submit" disabled={status === "saving"}>
           {status === "saving" ? "Updating..." : "Update password"}
-        </Button>
+        </Button> */}
+        <AppButton
+          type="submit"
+          loading={status === "saving"}
+          disabled={status === "saving"}
+          onClick={handleSubmit}
+        >
+          Update password
+        </AppButton>
+
         {status === "saved" && (
           <span className="text-xs text-color-muted">Password updated</span>
         )}

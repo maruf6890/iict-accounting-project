@@ -88,6 +88,7 @@ interface AuthCardProps {
   footer?: React.ReactNode;
 }
 
+
 export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-neutral-700 p-4 sm:p-8">

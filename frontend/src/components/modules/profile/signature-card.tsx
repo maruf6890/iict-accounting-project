@@ -5,6 +5,7 @@ import { FileUploadField } from "@/components/base/file-upload-field";
 import { Button } from "@/components/ui/button";
 import { UploadedFile } from "@/components/accounts";
 import { useSaveStatus } from "./use-save-status";
+import { AppButton } from "@/components/base/AppButton";
 
 interface SignatureCardProps {
   currentSignatureUrl?: string;
@@ -36,13 +37,21 @@ export function SignatureCard({ currentSignatureUrl, onSave }: SignatureCardProp
       <FileUploadField title="Upload new signature" accept="image/*" onChange={setPending} />
 
       <div className="flex items-center gap-2">
-        <Button
+        {/* <Button
           type="button"
           disabled={pending.length === 0 || status === "saving"}
           onClick={() => run(() => onSave(pending[0] ?? null))}
         >
           {status === "saving" ? "Uploading..." : "Save signature"}
-        </Button>
+        </Button> */}
+        <AppButton
+          type="button"
+          disabled={pending.length === 0 || status === "saving"}
+          loading={status === "saving"}
+          onClick={() => run(() => onSave(pending[0] ?? null))}
+        >
+          Save signature
+        </AppButton>
         {status === "saved" && <span className="text-xs text-color-muted">Updated</span>}
       </div>
     </div>

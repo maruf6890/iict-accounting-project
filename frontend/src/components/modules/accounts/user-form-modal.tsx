@@ -11,6 +11,7 @@ import { emptyFormValues } from "./factories";
 import { PERMISSION_OPTIONS } from "./permissions";
 import { ROLE_OPTIONS } from "./roles";
 import { Permission, Role, UserFormValues } from "./types";
+import { AppButton } from "@/components/base/AppButton";
 
 interface UserFormModalProps {
   open: boolean;
@@ -64,12 +65,12 @@ export function UserFormModal({
       width="560px"
       footer={
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <AppButton type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
-          </Button>
-          <Button type="submit" form="user-form">
+          </AppButton>
+          <AppButton type="submit" form="user-form">
             {mode === "create" ? "Create user" : "Save changes"}
-          </Button>
+          </AppButton>
         </div>
       }
     >

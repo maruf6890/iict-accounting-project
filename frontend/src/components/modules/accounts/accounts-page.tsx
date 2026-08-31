@@ -10,6 +10,7 @@ import { UserAccount, UserFormValues } from "./types";
 import { UserFormModal } from "./user-form-modal";
 import { UserTable } from "./user-table";
 import PageWrapper from "@/components/base/PageWrapper";
+import { AppButton } from "@/components/base/AppButton";
 
 export interface AccountsPageProps {
   /** Defaults to a small seed dataset — pass real data once wired to the API. */
@@ -68,7 +69,7 @@ export function AccountsPage({
   };
 
   return (
-   <PageWrapper>
+    <PageWrapper>
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h1 className="text-lg font-bold text-color-base">Accounts</h1>
@@ -76,9 +77,9 @@ export function AccountsPage({
             Manage users, roles, and permissions across the budget system
           </p>
         </div>
-        <Button type="button" onClick={openCreate}>
+        <AppButton type="button" onClick={openCreate}>
           <Plus size={16} /> Add user
-        </Button>
+        </AppButton>
       </div>
 
       <UserTable users={users} onEdit={openEdit} onDelete={requestDelete} />

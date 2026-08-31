@@ -26,6 +26,7 @@ import {
 import Image from "next/image"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 import Link from "next/link"
+import { initialProfile } from "@/components/modules/profile/initial-data"
 
 export const data = {
   user: {
@@ -82,6 +83,48 @@ export const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const [user, setUser] = React.useState(() => {
+    return {
+      name: `${initialProfile.firstName} ${initialProfile.lastName}`.trim(),
+      email: initialProfile.email,
+      avatar: initialProfile.profilePhotoUrl,
+      role: initialProfile.role,
+    };
+  });
+
+  React.useEffect(() => {
+    const loadProfile = () => {
+      const saved = localStorage.getItem("user_profile");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          setUser({
+            name: `${parsed.firstName} ${parsed.lastName}`.trim() || "Md. Selim",
+            email: parsed.email || "reza.selim@sust.edu",
+            avatar: parsed.profilePhotoUrl,
+            role: parsed.role,
+          });
+        } catch (e) {
+          console.error("Failed to parse user profile in AppSidebar", e);
+        }
+      }
+    };
+
+    loadProfile();
+
+    window.addEventListener("user-profile-updated", loadProfile);
+    window.addEventListener("storage", (e) => {
+      if (e.key === "user_profile") {
+        loadProfile();
+      }
+    });
+
+    return () => {
+      window.removeEventListener("user-profile-updated", loadProfile);
+      window.removeEventListener("storage", loadProfile);
+    };
+  }, []);
+
   return (
     <TooltipProvider>
       <Sidebar collapsible="icon" {...props}>
@@ -112,9 +155,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <SidebarMenuButton asChild size="lg">
                 <Link href="/profile" className="flex gap-2 items-center">
                   <Avatar className="h-8 w-8 rounded-lg">
-                    <AvatarImage src={data.user.avatar || undefined} alt={data.user.name} />
+                    <AvatarImage src={user.avatar || undefined} alt={user.name} />
                     <AvatarFallback className="rounded-lg">
-                      {data.user.name
+                      {user.name
                         ?.split(" ")
                         .map((name) => name[0])
                         .join("")
@@ -123,8 +166,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 min-w-0 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{data.user.name}</span>
-                    <span className="truncate text-xs">{data.user.email}</span>
+                    <span className="truncate font-medium">{user.name}</span>
+                    <span className="truncate text-xs">{user.email}</span>
+                    <span className="truncate text-xs">{user.role}</span>
+
                   </div>
                 </Link>
               </SidebarMenuButton>

@@ -5,6 +5,7 @@ import { TextInputField } from "@/components/base/text-input-field";
 import { Button } from "@/components/ui/button";
 import { useSaveStatus } from "./use-save-status";
 import { ProfileInfoValues } from "./types";
+import { AppButton } from "@/components/base/AppButton";
 
 interface ProfileInfoFormProps {
   initialValues: ProfileInfoValues;
@@ -60,9 +61,17 @@ export function ProfileInfoForm({ initialValues, onSave }: ProfileInfoFormProps)
       />
 
       <div className="flex items-center gap-2">
-        <Button type="submit" disabled={status === "saving"}>
+        {/* <Button type="submit" disabled={status === "saving"}>
           {status === "saving" ? "Saving..." : "Save changes"}
-        </Button>
+        </Button> */}
+        <AppButton
+          type="submit"
+          loading={status === "saving"}
+          disabled={status === "saving"}
+          onClick={handleSubmit}
+        >
+          Save changes
+        </AppButton>
         {status === "saved" && <span className="text-xs text-color-muted">Saved</span>}
       </div>
     </form>

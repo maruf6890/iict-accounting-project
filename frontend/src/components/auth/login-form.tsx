@@ -83,13 +83,22 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         </div>
       )}
 
-      <button
+      {/* <button
         type="submit"
         disabled={submitting}
         className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {submitting ? "Signing in…" : "Sign in"}
-      </button>
+      </button> */}
+      <AppButton
+        size="sm"
+        className="w-full"
+        loading={submitting}
+        disabled={submitting}
+        onClick={handleSubmit}
+      >
+        Sign in
+      </AppButton>
     </form>
   );
 }
