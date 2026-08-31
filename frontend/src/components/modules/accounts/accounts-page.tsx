@@ -10,6 +10,7 @@ import { UserAccount, UserFormValues } from "./types";
 import { UserFormModal } from "./user-form-modal";
 import { UserTable } from "./user-table";
 import PageWrapper from "@/components/base/PageWrapper";
+import PageHeader from "@/components/base/PageHeader";
 import { AppButton } from "@/components/base/AppButton";
 
 export interface AccountsPageProps {
@@ -69,19 +70,19 @@ export function AccountsPage({
   };
 
   return (
-    <PageWrapper>
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold text-color-base">Accounts</h1>
-          <p className="text-sm text-color-muted">
-            Manage users, roles, and permissions across the budget system
-          </p>
-        </div>
-        <AppButton type="button" onClick={openCreate}>
-          <Plus size={16} /> Add user
-        </AppButton>
-      </div>
+   <PageWrapper>
+     
+      <PageHeader
+        title="User Accounts"
+        description="Manage users, roles, and permissions across the budget system"
+        actions={
+          <AppButton type="button" onClick={openCreate}>
+            <Plus size={16} /> Add user
+          </AppButton>
+        }
 
+      />
+      
       <UserTable users={users} onEdit={openEdit} onDelete={requestDelete} />
 
       <UserFormModal

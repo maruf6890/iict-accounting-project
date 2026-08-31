@@ -55,6 +55,7 @@ export function UserFormModal({
   return (
     <Modal
       open={open}
+    
       onOpenChange={onOpenChange}
       title={mode === "create" ? "Add User" : "Edit User"}
       description={
@@ -62,7 +63,7 @@ export function UserFormModal({
           ? "Create a new account and assign a role & permissions."
           : "Update account details, role, or permissions."
       }
-      width="560px"
+      width="7xl"
       footer={
         <div className="flex justify-end gap-2">
           <AppButton type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -88,22 +89,18 @@ export function UserFormModal({
             value={values.lastName}
             onChange={(v) => setValues((s) => ({ ...s, lastName: (v as string) ?? "" }))}
           />
+          
         </div>
-
-        <TextInputField
-          title="Email"
-          type="email"
+         <TextInputField
+          title="Job Position"
+          type="text"
           required
-          value={values.email}
-          onChange={(v) => setValues((s) => ({ ...s, email: (v as string) ?? "" }))}
+          value={values.jobPosition}
+          onChange={(v) => setValues((s) => ({ ...s, jobPosition: (v as string) ?? "" }))}
         />
 
-        <TextInputField
-          title="Phone Number"
-          required
-          value={values.phone}
-          onChange={(v) => setValues((s) => ({ ...s, phone: (v as string) ?? "" }))}
-        />
+
+
 
         <TextInputField
           title="Password"

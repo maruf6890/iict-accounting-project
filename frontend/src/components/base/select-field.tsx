@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { AppButton } from "./AppButton";
 
 export interface SelectOption {
   label: string;
@@ -103,12 +104,12 @@ export function SelectField({
       {useCombobox ? (
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <button
+            <AppButton
               id={inputId}
               name={name}
               type="button"
               disabled={disabled}
-              className="flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-base bg-surface px-3 py-2 text-sm text-ink hover:border-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-between gap-2 rounded-md border border-base bg-surface px-3 py-2 text-sm text-ink hover:border-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               <div className="flex flex-1 flex-wrap gap-1">
                 {multiple && selectedValues.length > 0 ? (
@@ -138,7 +139,7 @@ export function SelectField({
                 )}
               </div>
               <ChevronsUpDown className="h-4 w-4 shrink-0 text-ink" />
-            </button>
+            </AppButton>
           </PopoverTrigger>
           <PopoverContent className="w-[--radix-popover-trigger-width] border-base bg-overlay p-0">
             <Command>

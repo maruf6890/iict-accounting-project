@@ -4,7 +4,8 @@ import { Role } from "./types";
 const ROLE_VARIANT: Record<Role, "default" | "secondary" | "outline"> = {
   Director: "default",
   Accountant: "secondary",
-  "Teacher/Officer": "outline",
+  "Teacher": "outline",
+  "Officer": "outline",
 };
 
 export function RoleBadge({ role }: { role: Role }) {

@@ -1,7 +1,15 @@
 "use client";
 
 import * as React from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogClose,
+} from "../ui/dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
@@ -13,12 +21,16 @@ interface ModalProps {
   description?: string;
   children?: React.ReactNode;
   footer?: React.ReactNode;
+
   /** Set false to remove the top-right close button entirely. Default true. */
   showCloseButton?: boolean;
-  /** Swap the default X for your own element. Still needs to trigger close (see note below). */
+
+  /** Swap the default X for your own close element. */
   closeButton?: React.ReactNode;
+
   /** CSS width, e.g. "480px", "36rem", "90vw". Default "480px". */
   width?: string;
+
   className?: string;
 }
 
@@ -35,48 +47,51 @@ export function Modal({
   className,
 }: ModalProps) {
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <DialogPrimitive.Content
-          style={{ width }}
-          className={cn(
-            "fixed left-1/2 top-1/2 z-50 max-h-[90vh] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-base bg-overlay p-6 shadow-lg outline-none",
-            "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-            className
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        style={{ width }}
+        className={cn(
+          "max-h-[90vh] max-w-6xl! overflow-y-auto",
+          className
+        )}
+      >
+        <DialogHeader className="pr-8">
+          <DialogTitle className="text-color-base text-lg font-medium text-ink">
+            {title}
+          </DialogTitle>
+
+          {description && (
+            <DialogDescription className="text-sm text-color-muted">
+              {description}
+            </DialogDescription>
           )}
-        >
-          <div className="flex flex-col gap-1 pr-8">
-            <DialogPrimitive.Title className="text-color-base font-medium text-ink">
-              {title}
-            </DialogPrimitive.Title>
-            {description && (
-              <DialogPrimitive.Description className="text-sm text-color-muted">
-                {description}
-              </DialogPrimitive.Description>
+        </DialogHeader>
+
+        {children && <div className="mt-4">{children}</div>}
+
+        {footer && (
+          <DialogFooter className="mt-6 flex justify-end gap-2">
+            {footer}
+          </DialogFooter>
+        )}
+
+        {showCloseButton && (
+          <DialogClose asChild>
+            {closeButton ?? (
+              <Button
+                size="icon"
+                variant="ghost"
+                type="button"
+                aria-label="Close"
+                className="absolute right-4 top-4 rounded-md p-1 text-color-base transition-colors hover:bg-subsection hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="h-4 w-4" />
+              </Button>
             )}
-          </div>
-
-          {showCloseButton && (
-            <DialogPrimitive.Close asChild>
-              {closeButton ?? (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  type="button"
-                  aria-label="Close"
-                  className="absolute right-4 top-4 rounded-md p-1 text-color-base transition-colors hover:bg-subsection hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <X className="h-4 w-4 " />
-                </Button>
-              )}
-            </DialogPrimitive.Close>
-          )}
-
-          {children && <div className="mt-4">{children}</div>}
-          {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+          </DialogClose>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

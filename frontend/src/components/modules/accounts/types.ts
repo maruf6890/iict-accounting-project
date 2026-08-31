@@ -2,7 +2,7 @@
 // Types for the Accounts module: user list + create/edit modal.
 // ---------------------------------------------------------------------------
 
-export type Role = "Accountant" | "Teacher/Officer" | "Director";
+export type Role = "Accountant" | "Teacher" | "Director" |"Officer";
 
 export type Permission = "audit_log" | "manage_user" | "edit_budget" | "audit_budget_bills";
 
@@ -19,6 +19,7 @@ export interface UserAccount {
   lastName: string;
   email: string;
   phone: string;
+  jobPosition: string;
   role: Role;
   profilePhotoUrl?: string;
   signatureUrl?: string;
@@ -30,6 +31,7 @@ export interface UserFormValues {
   lastName: string;
   email: string;
   phone: string;
+  jobPosition: string;
   /** Empty string in edit mode means "keep the current password". */
   password: string;
   role: Role;

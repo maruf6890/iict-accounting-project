@@ -67,10 +67,7 @@ export function DeleteDialog({
         </>
       }
     >
-      <div className="flex items-center gap-2 rounded-md bg-section px-3 py-2 text-xs text-muted">
-        <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />
-        Deleted records cannot be recovered.
-      </div>
+      
     </Modal>
   );
 }

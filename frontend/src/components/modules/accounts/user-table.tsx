@@ -32,9 +32,12 @@ export function UserTable({ users, onEdit, onDelete }: UserTableProps) {
               <td className="px-3 py-2">
                 <div className="flex items-center gap-2">
                   <UserAvatar user={user} />
-                  <span className="font-medium text-color-base">
+                  <div>
+                     <span className="font-medium text-color-base">
                     {user.firstName} {user.lastName}
                   </span>
+                    <div className="text-xs text-color-muted">{user.jobPosition}</div>
+                  </div>
                 </div>
               </td>
               <td className="px-3 py-2 text-color-muted">
