@@ -7,6 +7,7 @@ import { DeleteDialog } from "@/components/base/delete-dialog";
 import { accountingPeriodApi } from "@/lib/api";
 import type { AccountingPeriod } from "@/lib/types";
 import type { AccountingPeriodFormValues } from "@/lib/schemas";
+import PageWrapper from "@/components/base/PageWrapper";
 
 export default function AccountingPeriodsPage() {
   const [rows, setRows] = React.useState<AccountingPeriod[]>([]);
@@ -52,7 +53,7 @@ export default function AccountingPeriodsPage() {
   }
 
   return (
-    <div>
+    <PageWrapper>
       <PageHeader
         title="Accounting Periods"
         description="Fiscal years from 2017-18 through 2026-27."
@@ -79,6 +80,7 @@ export default function AccountingPeriodsPage() {
         loading={submitting}
         onConfirm={handleDelete}
       />
-    </div>
+   
+    </PageWrapper>
   );
 }

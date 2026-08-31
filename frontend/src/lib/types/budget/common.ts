@@ -201,9 +201,8 @@ export interface HeadTotals {
  */
 export interface BudgetDocument {
   id: string;
-  module: BudgetModule;
   title: string;
-  /** e.g. "2026-2027" — the Proposed Main Budget year this document is for */
+  titleBn?: string;
   financialYear: string;
   status: BudgetStatus;
   createdAt: string;
@@ -214,8 +213,8 @@ export interface BudgetDocument {
 /** Shape used by the list page cards */
 export interface BudgetListItem {
   id: string;
-  module: BudgetModule;
   title: string;
+  titleBn?: string;
   financialYear: string;
   status: BudgetStatus;
   updatedAt: string;

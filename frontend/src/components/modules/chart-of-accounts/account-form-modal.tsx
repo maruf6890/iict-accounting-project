@@ -5,10 +5,10 @@ import { Modal } from "@/components/base/modal";
 import { TextInputField } from "@/components/base/text-input-field";
 import { SelectField } from "@/components/base/select-field";
 import { Button } from "@/components/ui/button";
-import { ACCOUNT_TYPE_OPTIONS } from "./account-types";
 import { emptyFormValues, nodeToFormValues } from "./factories";
 import { parentOptions } from "./parent-options";
 import { AccountFormValues, AccountNode, AccountType } from "./types";
+import { AppButton } from "@/components/base/AppButton";
 
 const ROOT_VALUE = "__root__";
 
@@ -63,35 +63,27 @@ export function AccountFormModal({
       open={open}
       onOpenChange={onOpenChange}
       title={mode === "create" ? "Add Account" : "Edit Account"}
-      description="Group headers (no code) can hold child accounts; leaf accounts carry a GL code."
+      description="Input the account details below. GL code is optional for group headers."
       width="520px"
       footer={
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <AppButton type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
-          </Button>
-          <Button type="submit" form="account-form">
+          </AppButton>
+          <AppButton type="submit" form="account-form">
             {mode === "create" ? "Create account" : "Save changes"}
-          </Button>
+          </AppButton>
         </div>
       }
     >
       <form id="account-form" onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
+       
           <TextInputField
             title="Code"
-            tip="GL code, e.g. 3221101. Leave blank for a group header."
             value={values.code}
             onChange={(v) => setValues((s) => ({ ...s, code: (v as string) ?? "" }))}
           />
-          <SelectField
-            title="Type"
-            required
-            options={ACCOUNT_TYPE_OPTIONS}
-            value={values.type}
-            onChange={(v) => setValues((s) => ({ ...s, type: v as AccountType }))}
-          />
-        </div>
+      
 
         <TextInputField
           title="Name (English)"
@@ -102,6 +94,7 @@ export function AccountFormModal({
 
         <TextInputField
           title="Name (Bangla)"
+          required
           value={values.nameBn}
           onChange={(v) => setValues((s) => ({ ...s, nameBn: (v as string) ?? "" }))}
         />
@@ -116,13 +109,7 @@ export function AccountFormModal({
           }
         />
 
-        <TextInputField
-          title="Page Range"
-          subtitle="Reference to the source ledger, optional"
-          placeholder="e.g. 190-192"
-          value={values.pageRange}
-          onChange={(v) => setValues((s) => ({ ...s, pageRange: (v as string) ?? "" }))}
-        />
+        
       </form>
     </Modal>
   );

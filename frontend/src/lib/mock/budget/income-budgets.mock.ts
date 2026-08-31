@@ -4,7 +4,7 @@ import type { BudgetDocument, BudgetListItem, QuantityRateRow } from "@/lib/type
 export const mockIncomeBudgetList: BudgetListItem[] = [
   {
     id: "income-2026-2027",
-    module: "income",
+  
     title: "Income budget 2026-2027",
     financialYear: "2026-2027",
     status: "draft",
@@ -12,7 +12,6 @@ export const mockIncomeBudgetList: BudgetListItem[] = [
   },
   {
     id: "income-2025-2026",
-    module: "income",
     title: "Income budget 2025-2026",
     financialYear: "2025-2026",
     status: "finalized",
@@ -66,17 +65,3 @@ const subhead101Rows: QuantityRateRow[] = [
   },
 ];
 
-export const mockIncomeBudgetDocuments: Record<string, BudgetDocument> = {
-  "income-2026-2027": {
-    id: "income-2026-2027",
-    module: "income",
-    title: "Income budget 2026-2027",
-    financialYear: "2026-2027",
-    status: "draft",
-    createdAt: "2026-08-01T09:00:00.000Z",
-    updatedAt: "2026-08-20T10:15:00.000Z",
-    details: {
-      "101": subhead101Rows,
-    },
-  },
-};

@@ -33,7 +33,8 @@ export type ExpensePeriods = Record<PeriodKey, ExpensePeriodDetail>;
 
 export interface IncomeLineItem {
   name: string;
-  /** 0 disables the "Univ. X%" row for this item (not every income line is fee-shared). */
+  nameBn: string;
+  code: string;
   universityPayablePct: number;
   periods: IncomePeriods;
 }
@@ -42,6 +43,7 @@ export type FundingSource = "Own Fund" | "Central Revenue Fund";
 
 export interface ExpenseLineItem {
   name: string;
+  nameBn: string;
   fundingSource: FundingSource;
   periods: ExpensePeriods;
 }
@@ -50,6 +52,7 @@ export interface BudgetSection<TItem> {
   /** Category code, e.g. "ক", "খ" — kept as free text so it isn't locked to Bangla numerals. */
   code: string;
   name: string;
+  nameBn: string;
   items: TItem[];
 }
 

@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/base/EmptyState";
 import { FileText } from "lucide-react";
 import { PageHeader } from "@/components/base/PageHeader";
 import PageWrapper from "@/components/base/PageWrapper";
+import { useState } from "react";
 
 interface BudgetListViewProps {
   module: BudgetModule;
@@ -17,13 +18,18 @@ interface BudgetListViewProps {
 
 export function BudgetListView({ module, items }: BudgetListViewProps) {
   const router = useRouter();
+  const[budgets, setBudgets] = useState<BudgetListItem[]>(items);
 
   function handleCreate(input: CreateBudgetInput) {
-    // Mock-data phase: generate a client-side id and jump straight into
-    // the workspace. Once the backend is connected this becomes a
-    // create-budget mutation that returns the real id.
+
     const id = `${module}-${input.financialYear}-${crypto.randomUUID().slice(0, 6)}`;
-    router.push(`/budget/${module}/${id}?title=${encodeURIComponent(input.title)}&year=${input.financialYear}`);
+    setBudgets((prev) => [ { 
+      title: input.title, 
+      titleBn: input.titleBn,
+       financialYear: input.financialYear, id, status: "draft",
+        createdAt: new Date().toISOString() ,
+        updatedAt: new Date().toISOString() },...prev
+      ]);
   }
 
   function handleDownload(item: BudgetListItem) {
@@ -34,19 +40,19 @@ export function BudgetListView({ module, items }: BudgetListViewProps) {
   return (
    <PageWrapper>
  <PageHeader
-    title={`${module === "income" ? "IICT Income" : "Expense"} budgets`}
-    description="Manage All budgets"
+    title="Budgets"
+    description="Manage your income and expense budgets for the current and upcoming financial years."
     actions={<AddBudgetModal module={module} onCreate={handleCreate} />}
     />
 
-      {items.length === 0 ? (
+      {budgets.length === 0 ? (
         <EmptyState
   icon={FileText}
   title="No budget lines yet"
   description="Add a line item to start building this year's budget."
 />
       ) : (
-       <BudgetListTable items={items} onDownload={handleDownload} />
+       <BudgetListTable items={budgets} onDownload={handleDownload} />
       )}
   </PageWrapper>
   );

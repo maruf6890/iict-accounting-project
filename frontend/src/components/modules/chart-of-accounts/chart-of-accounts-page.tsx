@@ -11,6 +11,7 @@ import { formValuesToNode } from "./factories";
 import { seedAccounts } from "./seed-accounts";
 import { AccountFormValues, AccountNode, AccountTreeNode } from "./types";
 import PageWrapper from "@/components/base/PageWrapper";
+import { AppButton } from "@/components/base/AppButton";
 
 export interface ChartOfAccountsPageProps {
   /** Defaults to the GL index imported from the uploaded workbook. */
@@ -84,14 +85,14 @@ export function ChartOfAccountsPage({
     <PageWrapper>
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold text-color-base">Chart of Accounts</h1>
+          <h1 className="text-lg font-bold text-color-base">Accounts Head</h1>
           <p className="text-sm text-color-muted">
-            Income, expenditure, asset &amp; liability heads — grouped, collapsible, editable
+           Create and manage your all accounts head.
           </p>
         </div>
-        <Button type="button" onClick={() => openCreate(null)}>
+        <AppButton type="button" onClick={() => openCreate(null)}>
           <Plus size={16} /> Add group
-        </Button>
+        </AppButton>
       </div>
 
       <AccountTreeTable

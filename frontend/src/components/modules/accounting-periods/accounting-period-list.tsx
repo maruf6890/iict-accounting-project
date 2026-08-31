@@ -26,7 +26,7 @@ export function AccountingPeriodList({
         { header: "Year", accessor: (r) => <span className="font-medium">{r.yearName}</span> },
         { header: "Start", accessor: (r) => r.periodStart },
         { header: "End", accessor: (r) => r.periodEnd },
-        { header: "Status", accessor: (r) => (r.isClosed ? <Badge variant="secondary">Closed</Badge> : <Badge>Open</Badge>) },
+        { header: "Status", accessor: (r) => (r.isClosed ? <Badge variant="secondary">Closed</Badge> : <Badge variant="secondary">Open</Badge>) },
       ]}
     />
   );

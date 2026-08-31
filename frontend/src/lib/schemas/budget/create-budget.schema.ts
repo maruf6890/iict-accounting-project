@@ -8,6 +8,7 @@ import { budgetModuleSchema } from "./common.schema";
 export const createBudgetSchema = z.object({
   module: budgetModuleSchema,
   title: z.string().min(1, "Title is required").max(120),
+  titleBn: z.string().max(120).optional(),
   financialYear: z
     .string()
     .regex(/^\d{4}-\d{4}$/, "Use the YYYY-YYYY format, e.g. 2026-2027"),

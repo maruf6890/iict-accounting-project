@@ -132,7 +132,7 @@ export function TextInputField({
   };
 
   const fieldClassName = cn(
-    "border-base hover:border-hover focus-visible:border-hover",
+    "border-base hover:border-hover focus-visible:border-hover min-h-[36px] focus-visible:outline-none  focus-visible:ring-0 ",
     inputClassName
   );
 

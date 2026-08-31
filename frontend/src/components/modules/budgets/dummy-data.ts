@@ -9,11 +9,14 @@ import { BudgetSection, ExpenseLineItem, IncomeLineItem } from "./types";
 
 export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
   {
-    code: "ক",
+    code: "101-200",
     name: "Student Fees",
+    nameBn: "শিক্ষার্থী ফি",
     items: [
       {
+        "code":"101",
         name: "Admission Application Fee",
+        nameBn: "ভর্তি আবেদন ফি",
         universityPayablePct: 20,
         periods: {
           approved: { batch: "9th batch", count: null, rate: null, amount: 90000 },
@@ -24,6 +27,8 @@ export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
       },
       {
         name: "Admission / Re-admission / Course Fee",
+        code: "102",
+        nameBn: "ভর্তি / পুনরায় ভর্তি / কোর্স ফি",
         universityPayablePct: 20,
         periods: {
           approved: {
@@ -54,6 +59,8 @@ export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
       },
       {
         name: "Registration Fee",
+        code: "103",
+        nameBn: "রেজিস্ট্রেশন ফি",
         universityPayablePct: 20,
         periods: {
           approved: { batch: "8th batch", count: 66, rate: 2000, amount: 132000 },
@@ -64,6 +71,8 @@ export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
       },
       {
         name: "Fines & Penalties",
+        code: "104",
+        nameBn: "দণ্ড ও শাসকীয় অনুদান",
         universityPayablePct: 20,
         periods: {
           approved: { batch: "—", count: null, rate: null, amount: 10000 },
@@ -75,11 +84,15 @@ export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
     ],
   },
   {
-    code: "খ",
+
     name: "Capital Income",
+    nameBn: "ক্যাপিটাল আয়",
+    code: "201-300",
     items: [
       {
         name: "Rent Collection",
+        code: "201",
+        nameBn: "ভাড়া সংগ্রহ",
         universityPayablePct: 20,
         periods: {
           approved: { batch: "—", count: null, rate: null, amount: 96000 },
@@ -90,6 +103,8 @@ export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
       },
       {
         name: "Bank Interest",
+        nameBn: "ব্যাংক সুদ",
+        code: "202",
         universityPayablePct: 0,
         periods: {
           approved: { batch: "—", count: null, rate: null, amount: 60000 },
@@ -106,9 +121,11 @@ export const dummyExpenseSections: BudgetSection<ExpenseLineItem>[] = [
   {
     code: "ক",
     name: "Academic & Revenue Expenditure",
+    nameBn: "শিক্ষাগত ও আয় ব্যয়",
     items: [
       {
         name: "Admission Test Expenses",
+        nameBn: "ভর্তি পরীক্ষা খরচ",
         fundingSource: "Own Fund",
         periods: {
           approved: { batch: "9th batch", qty: null, unit: "", rate: null, amount: 63000 },
@@ -119,6 +136,7 @@ export const dummyExpenseSections: BudgetSection<ExpenseLineItem>[] = [
       },
       {
         name: "Officers'/Staff Remuneration",
+        nameBn: "অফিসার/কর্মচারী পেমেন্ট",
         fundingSource: "Own Fund",
         periods: {
           approved: { batch: "5 staff", qty: 12, unit: "months", rate: 14000, amount: 168000 },
@@ -129,6 +147,7 @@ export const dummyExpenseSections: BudgetSection<ExpenseLineItem>[] = [
       },
       {
         name: "Examiner/Supervisor Honorarium (PGD)",
+        nameBn: "পরীক্ষক/সুপারভাইজার সম্মানী (পিজিডি)",
         fundingSource: "Own Fund",
         periods: {
           approved: { batch: "—", qty: 36, unit: "classes/sem.", rate: 10000, amount: 360000 },
@@ -142,9 +161,11 @@ export const dummyExpenseSections: BudgetSection<ExpenseLineItem>[] = [
   {
     code: "খ",
     name: "Capital Expenditure",
+    nameBn: "মূলধন ব্যয়",
     items: [
       {
         name: "Furniture & Fixtures",
+        nameBn: "আসবাব ও ফিক্সচার",
         fundingSource: "Own Fund",
         periods: {
           approved: { batch: "—", qty: null, unit: "", rate: null, amount: 100000 },
@@ -155,6 +176,7 @@ export const dummyExpenseSections: BudgetSection<ExpenseLineItem>[] = [
       },
       {
         name: "Computer & Computer Equipment",
+        nameBn: "কম্পিউটার ও কম্পিউটার সরঞ্জাম",
         fundingSource: "Central Revenue Fund",
         periods: {
           approved: { batch: "—", qty: null, unit: "", rate: null, amount: 9000000 },
@@ -165,6 +187,7 @@ export const dummyExpenseSections: BudgetSection<ExpenseLineItem>[] = [
       },
       {
         name: "Laboratory Equipment",
+        nameBn: "প্রতিষ্ঠান সরঞ্জাম",
         fundingSource: "Own Fund",
         periods: {
           approved: { batch: "—", qty: null, unit: "", rate: null, amount: 1000000 },
@@ -178,9 +201,11 @@ export const dummyExpenseSections: BudgetSection<ExpenseLineItem>[] = [
   {
     code: "গ",
     name: "Other Expenditure",
+    nameBn: "অন্যান্য ব্যয়",
     items: [
       {
         name: "Bank Charge",
+        nameBn: "ব্যাংক চার্জ",
         fundingSource: "Own Fund",
         periods: {
           approved: { batch: "—", qty: null, unit: "", rate: null, amount: 20000 },
@@ -191,6 +216,7 @@ export const dummyExpenseSections: BudgetSection<ExpenseLineItem>[] = [
       },
       {
         name: "Contingency Expenses",
+        nameBn: "কন্টিঞ্জেন্সি খরচ",
         fundingSource: "Own Fund",
         periods: {
           approved: { batch: "—", qty: null, unit: "", rate: null, amount: 13909800 },
