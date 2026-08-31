@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/tooltip";
 import { formatDate } from "@/lib/budget/format";
 import type { BudgetListItem } from "@/lib/types/budget";
+import { Download, Eye, Pencil } from "lucide-react";
 
 interface BudgetListTableProps {
   items: BudgetListItem[];
@@ -39,7 +40,8 @@ export function BudgetListTable({ items, onDownload }: BudgetListTableProps) {
         </TableHeader>
         <TableBody>
           {items.map((item) => {
-            const workspaceHref = `/budget/${item.module}/${item.id}`;
+            const workspaceHref = `/budget/${item.id}`;
+            const editHref = `/budget/${item.id}/edit`;
 
             return (
               <TableRow key={item.id}>
@@ -80,21 +82,43 @@ export function BudgetListTable({ items, onDownload }: BudgetListTableProps) {
                 </TableCell>
 
                 <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onDownload(item)}
-                    >
-                      Download
-                    </Button>
-                    <Button variant="secondary" size="sm" asChild>
-                      <Link href={workspaceHref}>View</Link>
-                    </Button>
-                    <Button size="sm" asChild>
-                      <Link href={workspaceHref}>Edit</Link>
-                    </Button>
-                  </div>
+                 <div className="flex justify-end gap-1">
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button
+        variant="secondary"
+        size="icon"
+        onClick={() => onDownload(item)}
+        aria-label="Download"
+      >
+        <Download className="h-4 w-4" />
+      </Button>
+    </TooltipTrigger>
+    <TooltipContent>Download</TooltipContent>
+  </Tooltip>
+
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button variant="secondary" size="icon" asChild>
+        <Link href={workspaceHref} aria-label="View">
+          <Eye className="h-4 w-4" />
+        </Link>
+      </Button>
+    </TooltipTrigger>
+    <TooltipContent>View</TooltipContent>
+  </Tooltip>
+
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button variant="secondary" size="icon" asChild>
+        <Link href={editHref} aria-label="Edit">
+          <Pencil className="h-4 w-4" />
+        </Link>
+      </Button>
+    </TooltipTrigger>
+    <TooltipContent>Edit</TooltipContent>
+  </Tooltip>
+</div>
                 </TableCell>
               </TableRow>
             );

@@ -24,7 +24,8 @@ interface DateTimeFieldProps {
   placeholder?: string;
   /**
    * mode="time" → value/onChange use a "HH:mm" string.
-   * mode="date" | "both" → value/onChange use a Date object.
+   * mode="date" | "both" → value/onChange use a Date object (an ISO/parseable
+   * date string is also accepted and will be coerced).
    */
   value?: Date | string;
   onChange?: (value: Date | string | undefined) => void;
@@ -45,6 +46,33 @@ function formatDate(d: Date) {
 
 function formatTime(d: Date) {
   return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+}
+
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Accepts a Date instance OR a parseable date string and returns a valid Date, else undefined.
+ *
+ * Date-only strings ("YYYY-MM-DD") are parsed as LOCAL midnight rather than
+ * handed to `new Date()`. The spec mandates that `new Date("YYYY-MM-DD")` is
+ * parsed as UTC midnight, which rolls back to the previous day once
+ * converted to local time in any timezone behind UTC — e.g. selecting the
+ * 5th, having it serialized as a bare date string, and having it come back
+ * displaying as the 4th.
+ */
+function coerceDate(value: Date | string | undefined): Date | undefined {
+  if (!value) return undefined;
+  if (value instanceof Date) {
+    return isNaN(value.getTime()) ? undefined : value;
+  }
+  const dateOnlyMatch = DATE_ONLY_RE.exec(value);
+  if (dateOnlyMatch) {
+    const [, y, m, d] = dateOnlyMatch;
+    const local = new Date(Number(y), Number(m) - 1, Number(d));
+    return isNaN(local.getTime()) ? undefined : local;
+  }
+  const parsed = new Date(value);
+  return isNaN(parsed.getTime()) ? undefined : parsed;
 }
 
 export function DateTimeField({
@@ -68,26 +96,38 @@ export function DateTimeField({
   const inputId = id ?? generatedId;
   const [open, setOpen] = React.useState(false);
 
-  const dateValue = mode !== "time" && value instanceof Date ? value : undefined;
+  const dateValue = mode !== "time" ? coerceDate(value) : undefined;
   const timeStringValue = mode === "time" && typeof value === "string" ? value : "";
+
+  // Key the sync off a stable primitive (timestamp), not object identity,
+  // so an inline `new Date(...)` from the parent doesn't reset local
+  // in-progress selection on every unrelated re-render.
+  const dateTimestamp = dateValue?.getTime();
 
   const [pendingDate, setPendingDate] = React.useState<Date | undefined>(dateValue);
   const [pendingTime, setPendingTime] = React.useState<string>(
     dateValue ? toTimeInputValue(dateValue) : ""
   );
 
-  React.useEffect(() => {
+  // Sync local pending state to the controlled `value` prop during render
+  // (React's recommended pattern for "adjust state when a prop changes")
+  // instead of in an effect, which would call setState after the initial
+  // render and cause an extra, avoidable cascading render.
+  const [prevTimestamp, setPrevTimestamp] = React.useState(dateTimestamp);
+  if (dateTimestamp !== prevTimestamp) {
+    setPrevTimestamp(dateTimestamp);
     setPendingDate(dateValue);
     setPendingTime(dateValue ? toTimeInputValue(dateValue) : "");
-  }, [dateValue]);
+  }
 
   // react-day-picker accepts an array of matchers: Date, {before}, {after}, or a predicate.
-  const disabledMatcher = React.useMemo(() => {
-    const matchers: unknown[] = [];
+  type DateMatcher = Date | { before: Date } | { after: Date };
+  const disabledMatcher = React.useMemo<DateMatcher[] | undefined>(() => {
+    const matchers: DateMatcher[] = [];
     if (minDate) matchers.push({ before: minDate });
     if (maxDate) matchers.push({ after: maxDate });
     if (disabledDates?.length) matchers.push(...disabledDates);
-    return matchers;
+    return matchers.length ? matchers : undefined;
   }, [minDate, maxDate, disabledDates]);
 
   const startMonth = React.useMemo(() => minDate || new Date(new Date().getFullYear() - 10, 0), [minDate]);
@@ -185,7 +225,8 @@ export function DateTimeField({
             mode="single"
             selected={pendingDate}
             onSelect={handleDaySelect}
-            disabled={disabledMatcher as any}
+            disabled={disabledMatcher}
+            defaultMonth={pendingDate}
             autoFocus
             captionLayout="dropdown"
             startMonth={startMonth}

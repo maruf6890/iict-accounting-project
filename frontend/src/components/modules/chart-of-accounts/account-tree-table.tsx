@@ -15,8 +15,6 @@ export function AccountTreeTable({ tree, onEdit, onAddChild, onDelete }: Account
         <span className="w-[14px] shrink-0" />
         <span className="w-20 shrink-0">Code</span>
         <span className="flex-1">Name</span>
-        <span className="w-16 shrink-0 text-center">Type</span>
-        <span className="hidden w-20 shrink-0 text-right sm:block">Pages</span>
         <span className="w-[92px] shrink-0 text-right">Actions</span>
       </div>
 

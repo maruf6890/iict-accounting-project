@@ -4,6 +4,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "../ui/button";
 
 interface ModalProps {
   open: boolean;
@@ -46,11 +47,11 @@ export function Modal({
           )}
         >
           <div className="flex flex-col gap-1 pr-8">
-            <DialogPrimitive.Title className="text-base font-semibold text-ink">
+            <DialogPrimitive.Title className="text-color-base font-medium text-ink">
               {title}
             </DialogPrimitive.Title>
             {description && (
-              <DialogPrimitive.Description className="text-sm text-muted">
+              <DialogPrimitive.Description className="text-sm text-color-muted">
                 {description}
               </DialogPrimitive.Description>
             )}
@@ -59,13 +60,15 @@ export function Modal({
           {showCloseButton && (
             <DialogPrimitive.Close asChild>
               {closeButton ?? (
-                <button
+                <Button
+                  size="icon"
+                  variant="ghost"
                   type="button"
                   aria-label="Close"
-                  className="absolute right-4 top-4 rounded-md p-1 text-muted transition-colors hover:bg-subsection hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="absolute right-4 top-4 rounded-md p-1 text-color-base transition-colors hover:bg-subsection hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <X className="h-4 w-4" />
-                </button>
+                  <X className="h-4 w-4 " />
+                </Button>
               )}
             </DialogPrimitive.Close>
           )}

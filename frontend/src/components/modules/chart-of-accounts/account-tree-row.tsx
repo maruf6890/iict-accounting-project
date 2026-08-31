@@ -39,24 +39,22 @@ export function AccountTreeRow({ node, depth, onEdit, onAddChild, onDelete }: Ac
           <span className="w-[14px] shrink-0" />
         )}
 
-        <span className="w-20 shrink-0 truncate font-mono text-xs text-color-muted">
+        <span className="w-20 text-center shrink-0 truncate font-mono text-xs text-color-muted">
           {node.code ?? "—"}
         </span>
 
         <span
           className={`flex-1 truncate text-sm ${
-            isGroup ? "font-semibold text-color-base" : "text-color-base"
+            isGroup ? "text-color-base" : "text-color-base"
           }`}
         >
           {node.nameEn}
           {node.nameBn && <span className="ml-2 text-xs text-color-muted">{node.nameBn}</span>}
         </span>
 
-        <AccountTypeBadge type={node.type} />
+        
 
-        <span className="hidden w-20 shrink-0 text-right text-xs text-color-muted sm:block">
-          {node.pageRange ?? ""}
-        </span>
+
 
         <div className="flex shrink-0 gap-1">
           <Button

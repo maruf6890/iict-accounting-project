@@ -1,26 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  createBudgetSchema,
-  type CreateBudgetInput,
-} from "@/lib/schemas/budget";
-import type { BudgetModule } from "@/lib/types/budget";
-import { AppButton } from "@/components/base/AppButton";
+import { Controller, useForm } from "react-hook-form";
 import { Plus } from "lucide-react";
+import { AppButton } from "@/components/base/AppButton";
+import { Modal } from "@/components/base/modal";
+import { TextInputField } from "@/components/base/text-input-field";
+import { Combobox } from "@/components/base/combobox";
+
+import type { BudgetModule } from "@/lib/types/budget";
+import { getFinancialYearOptions, suggestBudgetTitles } from "@/lib/budget/financial-year";
+
+
+export interface CreateBudgetInput {
+  module: BudgetModule;
+  title: string;
+  titleBn: string;
+  financialYear: string;
+}
+
+interface AddBudgetFormValues {
+  title: string;
+  titleBn: string;
+  financialYear: string;
+}
 
 interface AddBudgetModalProps {
   module: BudgetModule;
@@ -29,76 +32,117 @@ interface AddBudgetModalProps {
 
 export function AddBudgetModal({ module, onCreate }: AddBudgetModalProps) {
   const [open, setOpen] = useState(false);
+  const yearOptions = getFinancialYearOptions();
 
   const {
-    register,
+    control,
     handleSubmit,
+    setValue,
+    getValues,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<CreateBudgetInput>({
-    resolver: zodResolver(createBudgetSchema),
-    defaultValues: { module, title: "", financialYear: "" },
+  } = useForm<AddBudgetFormValues>({
+    defaultValues: { title: "", titleBn: "", financialYear: "" },
   });
 
-  function onSubmit(values: CreateBudgetInput) {
-    onCreate(values);
+
+  function handleYearChange(year: string, onChange: (value: string) => void) {
+    onChange(year);
+    const suggestion = suggestBudgetTitles(year);
+    if (!getValues("title")) setValue("title", suggestion.en);
+    if (!getValues("titleBn")) setValue("titleBn", suggestion.bn);
+  }
+
+  function onSubmit(values: AddBudgetFormValues) {
+    onCreate({ ...values, module });
     reset();
     setOpen(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <AppButton startIcon={<Plus className="size-4" />}>
-          Add new {module === "income" ? "income" : "expense"} budget
-        </AppButton>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            Add new {module === "income" ? "income" : "expense"} budget
-          </DialogTitle>
-        </DialogHeader>
+    <>
+      <AppButton startIcon={<Plus className="size-4" />} onClick={() => setOpen(true)}>
+        Add new budget
+      </AppButton>
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col gap-4"
-        >
-          <div>
-            <Label htmlFor="title">Title</Label>
-            <Input
-              id="title"
-              placeholder="Income budget 2026-2027"
-              {...register("title")}
-            />
-            {errors.title && (
-              <p className="mt-1 text-xs text-destructive">
-                {errors.title.message}
-              </p>
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="Add new budget"
+        description="Pick a financial year and we'll suggest a title — or write your own."
+        width="480px"
+        footer={
+          <AppButton type="submit" form="add-budget-form" disabled={isSubmitting}>
+            Create budget
+          </AppButton>
+        }
+      >
+        <form id="add-budget-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Controller
+            name="financialYear"
+            control={control}
+            rules={{ required: "Financial year is required" }}
+            render={({ field }) => (
+              <div>
+                <div className="mb-1 text-sm text-color-base">
+                  Financial Year <span className="text-destructive">*</span>
+                </div>
+                <Combobox
+                  options={yearOptions}
+                  value={field.value}
+                  onChange={(v) => handleYearChange(v ?? "", field.onChange)}
+                  placeholder="Select financial year"
+                />
+                {errors.financialYear && (
+                  <p className="mt-1 text-xs text-destructive">
+                    {errors.financialYear.message}
+                  </p>
+                )}
+              </div>
             )}
-          </div>
+          />
 
-          <div>
-            <Label htmlFor="financialYear">Financial year</Label>
-            <Input
-              id="financialYear"
-              placeholder="2026-2027"
-              {...register("financialYear")}
-            />
-            {errors.financialYear && (
-              <p className="mt-1 text-xs text-destructive">
-                {errors.financialYear.message}
-              </p>
+          <Controller
+            name="title"
+            control={control}
+            rules={{ required: "Title is required" }}
+            render={({ field }) => (
+              <div>
+                <TextInputField
+                  title="Title (English)"
+                  required
+                  placeholder="e.g. 2026-2027 Proposed Original Budget"
+                  value={field.value}
+                  onChange={(v) => field.onChange((v as string) ?? "")}
+                />
+                {errors.title && (
+                  <p className="mt-1 text-xs text-destructive">{errors.title.message}</p>
+                )}
+              </div>
             )}
-          </div>
+          />
 
-          <DialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
-              Create budget
-            </Button>
-          </DialogFooter>
+          <Controller
+            name="titleBn"
+            control={control}
+            rules={{ required: "Bangla title is required" }}
+            render={({ field }) => (
+              <div>
+                <TextInputField
+                  title="Title (Bangla)"
+                  required
+                  placeholder="যেমন: ২০২৬-২০২৭ অর্থ বছরের প্রস্তাবিত মূল বাজেট"
+                  value={field.value}
+                  onChange={(v) => field.onChange((v as string) ?? "")}
+                />
+                {errors.titleBn && (
+                  <p className="mt-1 text-xs text-destructive">{errors.titleBn.message}</p>
+                )}
+              </div>
+            )}
+          />
         </form>
-      </DialogContent>
-    </Dialog>
+      </Modal>
+    </>
   );
 }
