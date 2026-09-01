@@ -22,6 +22,8 @@ import {
   BanknoteIcon,
   Settings2Icon,
   Coins,
+  User,
+  User2Icon
 } from "lucide-react";
 import Image from "next/image"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
@@ -58,10 +60,10 @@ export const data = {
       icon: <Settings2Icon />,
       isActive: true,
       items: [
-        { title: "Fund Control Information", url: "/fund-control" },
-        { title: "Chart of Accounts Information", url: "/chart-of-accounts" },
-        { title: "Bank, Branch and Account Information", url: "/banking" },
-        { title: "Accounting Period Information", url: "/accounting-periods" }
+        { title: "Fund Control ", url: "/fund-control" },
+        { title: "Accounts Head ", url: "/chart-of-accounts" },
+        { title: "Bank Account Information", url: "/banking" },
+        { title: "Accounting Period", url: "/accounting-periods" }
       ],
     },
     {
@@ -72,12 +74,7 @@ export const data = {
     {
       title: "User Account",
       url: "/user-accounts",
-      icon: <Coins />
-    },
-    {
-      title: "Audit Logs",
-      url: "/audit-logs",
-      icon: <Coins />
+      icon: <User />
     },
   ],
 };
