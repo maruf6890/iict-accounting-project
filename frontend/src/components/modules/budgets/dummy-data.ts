@@ -9,14 +9,14 @@ import { BudgetSection, ExpenseLineItem, IncomeLineItem } from "./types";
 
 export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
   {
-    code: "101-200",
-    name: "Student Fees",
-    nameBn: "শিক্ষার্থী ফি",
+    code: "101",
+    name: "Admission Fees",
+    nameBn: "ভর্তি ফি",
     items: [
       {
-        "code":"101",
-        name: "Admission Application Fee",
-        nameBn: "ভর্তি আবেদন ফি",
+ 
+        name: "PGD IN IT",
+        nameBn: "পিজিডি ইন আইটি",
         universityPayablePct: 20,
         periods: {
           approved: { batch: "9th batch", count: null, rate: null, amount: 90000 },
@@ -26,9 +26,8 @@ export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
         },
       },
       {
-        name: "Admission / Re-admission / Course Fee",
-        code: "102",
-        nameBn: "ভর্তি / পুনরায় ভর্তি / কোর্স ফি",
+        name: "Web Development Batch",
+        nameBn: " ওয়েব ডেভেলপমেন্ট ব্যাচ",
         universityPayablePct: 20,
         periods: {
           approved: {
@@ -58,9 +57,8 @@ export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
         },
       },
       {
-        name: "Registration Fee",
-        code: "103",
-        nameBn: "রেজিস্ট্রেশন ফি",
+        name: "Master's in IT",
+        nameBn: "মাস্টার্স ইন আইটি",
         universityPayablePct: 20,
         periods: {
           approved: { batch: "8th batch", count: 66, rate: 2000, amount: 132000 },
@@ -68,31 +66,18 @@ export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
           revised: { batch: "8th batch", count: 31, rate: 2000, amount: 62000 },
           proposed: { batch: "9th batch (80 students)", count: 80, rate: 2000, amount: 160000 },
         },
-      },
-      {
-        name: "Fines & Penalties",
-        code: "104",
-        nameBn: "দণ্ড ও শাসকীয় অনুদান",
-        universityPayablePct: 20,
-        periods: {
-          approved: { batch: "—", count: null, rate: null, amount: 10000 },
-          actual: { batch: "—", count: null, rate: null, amount: 9500 },
-          revised: { batch: "—", count: null, rate: null, amount: 9500 },
-          proposed: { batch: "—", count: null, rate: null, amount: 10000 },
-        },
-      },
+      }
     ],
   },
   {
 
-    name: "Capital Income",
-    nameBn: "ক্যাপিটাল আয়",
-    code: "201-300",
+    name: "Rent Collection",
+    nameBn: "ভাড়া সংগ্রহ",
+    code: "201",
     items: [
       {
-        name: "Rent Collection",
-        code: "201",
-        nameBn: "ভাড়া সংগ্রহ",
+        name: "Nescafé",
+        nameBn: "নাস ক্যাফে",
         universityPayablePct: 20,
         periods: {
           approved: { batch: "—", count: null, rate: null, amount: 96000 },
@@ -102,9 +87,8 @@ export const dummyIncomeSections: BudgetSection<IncomeLineItem>[] = [
         },
       },
       {
-        name: "Bank Interest",
-        nameBn: "ব্যাংক সুদ",
-        code: "202",
+        name: "Cafeteria",
+        nameBn: "ক্যাফেটেরিয়া",
         universityPayablePct: 0,
         periods: {
           approved: { batch: "—", count: null, rate: null, amount: 60000 },

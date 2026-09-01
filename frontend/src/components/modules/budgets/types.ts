@@ -34,7 +34,6 @@ export type ExpensePeriods = Record<PeriodKey, ExpensePeriodDetail>;
 export interface IncomeLineItem {
   name: string;
   nameBn: string;
-  code: string;
   universityPayablePct: number;
   periods: IncomePeriods;
 }

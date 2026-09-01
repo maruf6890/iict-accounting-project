@@ -108,16 +108,7 @@ export function BudgetListTable({ items, onDownload }: BudgetListTableProps) {
     <TooltipContent>View</TooltipContent>
   </Tooltip>
 
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <Button variant="secondary" size="icon" asChild>
-        <Link href={editHref} aria-label="Edit">
-          <Pencil className="h-4 w-4" />
-        </Link>
-      </Button>
-    </TooltipTrigger>
-    <TooltipContent>Edit</TooltipContent>
-  </Tooltip>
+
 </div>
                 </TableCell>
               </TableRow>
