@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { bankAccountApi, bankApi, bankBranchApi, chartOfAccountsApi, fundControlApi } from "@/lib/api";
 import type { Bank, BankAccount, BankBranch, ChartOfAccount, FundControl } from "@/lib/types";
 import type { BankAccountFormValues } from "@/lib/schemas";
+import { AppButton } from "@/components/base/AppButton";
+import PageWrapper from "@/components/base/PageWrapper";
 
 function slugify(value: string) {
   return value
@@ -94,32 +96,39 @@ export default function BranchAccountsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <PageHeader title={branch.branchName} description={`${bank.bankName} bank accounts.`} />
-        <Button asChild variant="outline">
-          <Link href={`/banking/${bank.bankId}`}>
-            <ArrowLeft className="h-4 w-4" />
-            Back to Branches
-          </Link>
-        </Button>
-      </div>
+      <PageWrapper>
+        <div className="flex items-center justify-between gap-3">
+          <PageHeader title={branch.branchName} description={`${bank.bankName} bank accounts.`} />
+          <Button asChild variant="outline">
+            <Link href={`/banking/${bank.bankId}`}>
+              <ArrowLeft className="h-4 w-4" />
+              Back to Branches
+            </Link>
+          </Button>
+        </div>
 
-      <div className="flex justify-end">
-        <Button onClick={() => setAccountFormOpen(true)}>+ Add Bank Account</Button>
-      </div>
+        <div className="flex justify-end">
+          {/* <Button onClick={() => setAccountFormOpen(true)}>+ Add Bank Account</Button> */}
+          <AppButton
+            onClick={() => setAccountFormOpen(true)}
+            loading={submitting}
+          >+ Add Bank Account</AppButton>
 
-      <BankAccountList rows={accounts} fundControls={fundControls} chartOfAccounts={chartOfAccounts} loading={false} />
+        </div>
 
-      <BankAccountForm
-        open={accountFormOpen}
-        onOpenChange={setAccountFormOpen}
-        initialBranchId={branch.branchId}
-        branches={[branch]}
-        fundControls={fundControls}
-        chartOfAccounts={chartOfAccounts}
-        submitting={submitting}
-        onSubmit={submitAccount}
-      />
+        <BankAccountList rows={accounts} fundControls={fundControls} chartOfAccounts={chartOfAccounts} loading={false} />
+
+        <BankAccountForm
+          open={accountFormOpen}
+          onOpenChange={setAccountFormOpen}
+          initialBranchId={branch.branchId}
+          branches={[branch]}
+          fundControls={fundControls}
+          chartOfAccounts={chartOfAccounts}
+          submitting={submitting}
+          onSubmit={submitAccount}
+        />
+      </PageWrapper>
     </div>
   );
 }

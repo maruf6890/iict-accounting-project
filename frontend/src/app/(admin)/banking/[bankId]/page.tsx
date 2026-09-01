@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { bankApi, bankBranchApi } from "@/lib/api";
 import type { Bank, BankBranch } from "@/lib/types";
 import type { BankBranchFormValues } from "@/lib/schemas";
+import { AppButton } from "@/components/base/AppButton";
+import PageWrapper from "@/components/base/PageWrapper";
 
 
 export default function BankDetailPage() {
@@ -36,7 +38,7 @@ export default function BankDetailPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     Promise.all([bankApi.list(), bankBranchApi.list()]).then(([banks, bankBranches]) => {
-const selectedBank = banks.find((item) => String(item.bankId) === bankKey);
+      const selectedBank = banks.find((item) => String(item.bankId) === bankKey);
       setBank(selectedBank);
       setBranches(
         selectedBank ? bankBranches.filter((branch) => branch.bankId === selectedBank.bankId) : []
@@ -81,61 +83,63 @@ const selectedBank = banks.find((item) => String(item.bankId) === bankKey);
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <PageHeader title={bank.bankName} description="Branches attached to this bank." />
-        <Button asChild variant="outline">
-          <Link href="/banking">
-            <ArrowLeft className="h-4 w-4" />
-            Back
-          </Link>
-        </Button>
-      </div>
+      <PageWrapper>
+        <div className="flex items-center justify-between gap-3">
+          <PageHeader title={bank.bankName} description="Branches attached to this bank." />
+          <Button asChild variant="outline">
+            <Link href="/banking">
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </Link>
+          </Button>
+        </div>
 
-      <div className="flex justify-end">
-        <Button onClick={() => setBranchFormOpen(true)}>+ Add Branch</Button>
-      </div>
+        <div className="flex justify-end">
+          <AppButton onClick={() => setBranchFormOpen(true)}>+ Add Branch</AppButton>
+        </div>
 
-      <BankBranchList
-        rows={branches}
-        bankCode={bank.bankCode}
-        loading={loading}
-        onEdit={(row) => {
-          setEditingBranch(row);
-          setBranchFormOpen(true);
-        }}
-        onDelete={setDeletingBranch}
-      />
+        <BankBranchList
+          rows={branches}
+          bankCode={bank.bankCode}
+          loading={loading}
+          onEdit={(row) => {
+            setEditingBranch(row);
+            setBranchFormOpen(true);
+          }}
+          onDelete={setDeletingBranch}
+        />
 
-      <BankBranchForm
-        open={branchFormOpen}
-        onOpenChange={setBranchFormOpen}
-        initial={editingBranch}
-        initialBankId={bank.bankId}
-        banks={[bank]}
-        submitting={submitting}
-        onSubmit={submitBranch}
-      />
+        <BankBranchForm
+          open={branchFormOpen}
+          onOpenChange={setBranchFormOpen}
+          initial={editingBranch}
+          initialBankId={bank.bankId}
+          banks={[bank]}
+          submitting={submitting}
+          onSubmit={submitBranch}
+        />
 
-      <DeleteDialog
-        open={!!deletingBranch}
-        onOpenChange={(open) => !open && setDeletingBranch(undefined)}
-        itemName={deletingBranch?.branchName}
-        loading={submitting}
-        onConfirm={async () => {
-          if (!deletingBranch) return;
-          setSubmitting(true);
-          try {
-            await bankBranchApi.remove(deletingBranch.branchId);
-            setDeletingBranch(undefined);
-            const [banks, bankBranches] = await Promise.all([bankApi.list(), bankBranchApi.list()]);
-            const selectedBank = banks.find((item) => item.bankCode === bankKey || String(item.bankId) === bankKey);
-            setBank(selectedBank);
-            setBranches(selectedBank ? bankBranches.filter((branch) => branch.bankId === selectedBank.bankId) : []);
-          } finally {
-            setSubmitting(false);
-          }
-        }}
-      />
+        <DeleteDialog
+          open={!!deletingBranch}
+          onOpenChange={(open) => !open && setDeletingBranch(undefined)}
+          itemName={deletingBranch?.branchName}
+          loading={submitting}
+          onConfirm={async () => {
+            if (!deletingBranch) return;
+            setSubmitting(true);
+            try {
+              await bankBranchApi.remove(deletingBranch.branchId);
+              setDeletingBranch(undefined);
+              const [banks, bankBranches] = await Promise.all([bankApi.list(), bankBranchApi.list()]);
+              const selectedBank = banks.find((item) => item.bankCode === bankKey || String(item.bankId) === bankKey);
+              setBank(selectedBank);
+              setBranches(selectedBank ? bankBranches.filter((branch) => branch.bankId === selectedBank.bankId) : []);
+            } finally {
+              setSubmitting(false);
+            }
+          }}
+        />
+      </PageWrapper>
     </div>
   );
 }

@@ -9,6 +9,8 @@ import { BankForm } from "@/components/modules/banking/bank-form";
 import { bankApi } from "@/lib/api";
 import type { Bank } from "@/lib/types";
 import type { BankFormValues } from "@/lib/schemas";
+import { AppButton } from "@/components/base/AppButton";
+import PageWrapper from "@/components/base/PageWrapper";
 
 export default function BankingPage() {
   const [banks, setBanks] = React.useState<Bank[]>([]);
@@ -61,7 +63,7 @@ export default function BankingPage() {
   }
 
   return (
-    <div>
+    <PageWrapper>
       <PageHeader title="Banking" description="Banks list." />
       <div className="mb-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
         <TextInputField
@@ -82,15 +84,15 @@ export default function BankingPage() {
         />
       </div>
       <div className="flex justify-end mb-3">
-        <button
-          className="text-sm text-primary font-medium"
+        <AppButton
           onClick={() => {
             setEditingBank(undefined);
             setBankFormOpen(true);
           }}
         >
           + Add Bank
-        </button>
+        </AppButton>
+
       </div>
       <BankList
         rows={filteredBanks}
@@ -119,6 +121,6 @@ export default function BankingPage() {
           }
         }}
       />
-    </div>
+    </PageWrapper>
   );
 }

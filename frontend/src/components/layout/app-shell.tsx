@@ -60,7 +60,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="border-t border-base px-4 py-3">
           <p className="text-xs text-muted">Logged in as</p>
-          <p className="text-sm font-medium text-ink">Dipok Paul</p>
         </div>
       </aside>
 

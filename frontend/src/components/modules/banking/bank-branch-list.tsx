@@ -36,7 +36,7 @@ export function BankBranchList({
         {
           header: "Branch Name",
           accessor: (r) => (
-            <Link href={`/banking/${bankCode}/${slugify(r.branchName)}`} className="font-medium text-primary hover:underline">
+            <Link href={`/banking/${bankCode}/${slugify(r.branchName)}`} className="font-medium text-black hover:underline">
               {r.branchName}
             </Link>
           ),

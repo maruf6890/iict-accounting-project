@@ -7,6 +7,7 @@ import { DeleteDialog } from "@/components/base/delete-dialog";
 import { fundControlApi, userApi } from "@/lib/api";
 import type { FundControl, User } from "@/lib/types";
 import type { FundControlFormValues } from "@/lib/schemas";
+import PageWrapper from "@/components/base/PageWrapper";
 
 export default function FundControlPage() {
   const [rows, setRows] = React.useState<FundControl[]>([]);
@@ -58,7 +59,8 @@ export default function FundControlPage() {
   }
 
   return (
-    <div>
+
+    <PageWrapper>
       <PageHeader
         title="Fund Control"
         description="Funds like the SUST Development Project, Revenue, Capital Fund and Benevolent Fund."
@@ -93,6 +95,7 @@ export default function FundControlPage() {
         loading={submitting}
         onConfirm={handleDelete}
       />
-    </div>
+    </PageWrapper>
+
   );
 }

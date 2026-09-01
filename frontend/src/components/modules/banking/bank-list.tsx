@@ -27,7 +27,7 @@ export function BankList({
         {
           header: "Bank Name",
           accessor: (r) => (
-            <Link href={`/banking/${r.bankId}`} className="font-medium text-primary hover:underline">
+            <Link href={`/banking/${r.bankId}`} className="font-medium text-black hover:underline">
               {r.bankName}
             </Link>
           ),
