@@ -11,18 +11,15 @@ import { ledgerFilterSchema, type LedgerFilterFormState } from "@/lib/schemas";
 import {
     getAccountHeadOptions,
     getFinancialYearOptions,
-    getFundControlOptions,
     getLedgerReport,
 } from "@/lib/mock/store";
 import type { LedgerReport } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const financialYearOptions = getFinancialYearOptions();
-const fundControlOptions = getFundControlOptions();
 
 const defaultFilters: LedgerFilterFormState = {
     periodId: financialYearOptions.find((o) => o.label === "2023-2024")?.value,
-    fundControlId: fundControlOptions[0]?.value,
     accountId: undefined,
     dateFrom: undefined,
     dateTo: undefined,
@@ -40,23 +37,13 @@ export function LedgerReportView() {
     const [report, setReport] = useState<LedgerReport | null>(null);
     const [isGenerating, setIsGenerating] = useState(false);
 
-    const accountHeadOptions = useMemo(
-        () => getAccountHeadOptions(filters.fundControlId ? Number(filters.fundControlId) : undefined),
-        [filters.fundControlId]
-    );
+    const accountHeadOptions = useMemo(() => getAccountHeadOptions(), []);
 
     function updateFilters<K extends keyof LedgerFilterFormState>(
         key: K,
         value: LedgerFilterFormState[K]
     ) {
-        setFilters((prev) => {
-            const next = { ...prev, [key]: value };
-            // Account Head belongs to a Fund Control — reset it if the parent changed.
-            if (key === "fundControlId") {
-                next.accountId = undefined;
-            }
-            return next;
-        });
+        setFilters((prev) => ({ ...prev, [key]: value }));
         setErrors((prev) => ({ ...prev, [key]: undefined }));
     }
 
@@ -135,20 +122,6 @@ export function LedgerReportView() {
                                     onChange={(v) => updateFilters("periodId", v as string)}
                                 />
                                 {errors.periodId && <p className="mt-1 text-xs text-destructive">{errors.periodId}</p>}
-                            </div>
-
-                            <div>
-                                <SelectField
-                                    title="Fund Control"
-                                    required
-                                    searchable
-                                    options={fundControlOptions}
-                                    value={filters.fundControlId}
-                                    onChange={(v) => updateFilters("fundControlId", v as string)}
-                                />
-                                {errors.fundControlId && (
-                                    <p className="mt-1 text-xs text-destructive">{errors.fundControlId}</p>
-                                )}
                             </div>
                         </div>
 
@@ -243,7 +216,7 @@ export function LedgerReportView() {
                 <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-base bg-surface px-6 py-16 text-center">
                     <FileText className="h-8 w-8 text-muted" />
                     <p className="text-sm text-muted">
-                        Choose a Financial Year, Fund Control, Account Head, and date range, then click{" "}
+                        Choose a Financial Year, Account Head, and date range, then click{" "}
                         <span className="font-medium text-base">Preview</span> to generate the ledger.
                     </p>
                 </div>
@@ -275,7 +248,6 @@ function LedgerPrintout({ report }: { report: LedgerReport }) {
                 {/* Meta */}
                 <div className="mb-4 grid grid-cols-1 gap-x-8 gap-y-1 text-sm text-base sm:grid-cols-2">
                     <p className="sm:col-span-2">
-                        <span className="text-muted">{report.fundControlName}</span>{" "}
                         <span className="text-muted">
                             ({report.dateFromLabel} to {report.dateToLabel})
                         </span>

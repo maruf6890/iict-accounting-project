@@ -2,10 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { chartOfAccounts, nextIdFor } from "@/lib/mock/store";
 import { chartOfAccountSchema } from "@/lib/schemas";
 
-export async function GET(req: NextRequest) {
-  const fundControlId = req.nextUrl.searchParams.get("fundControlId");
-  const items = fundControlId ? chartOfAccounts.filter((a) => a.fundControlId === Number(fundControlId)) : chartOfAccounts;
-  return NextResponse.json(items);
+export async function GET() {
+  return NextResponse.json(chartOfAccounts);
 }
 
 export async function POST(req: NextRequest) {

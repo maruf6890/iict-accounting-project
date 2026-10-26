@@ -48,9 +48,9 @@ export function ProfileInfoForm({ initialValues, onSave }: ProfileInfoFormProps)
       <TextInputField
         title="Email"
         type="email"
-        required
+        subtitle="You sign in with this. Ask an administrator to change it."
+        disabled
         value={values.email}
-        onChange={(v) => setValues((s) => ({ ...s, email: (v as string) ?? "" }))}
       />
 
       <TextInputField
@@ -68,7 +68,6 @@ export function ProfileInfoForm({ initialValues, onSave }: ProfileInfoFormProps)
           type="submit"
           loading={status === "saving"}
           disabled={status === "saving"}
-          onClick={handleSubmit}
         >
           Save changes
         </AppButton>

@@ -1,6 +1,5 @@
 export * from "./types";
 export * from "./factories";
-export * from "./initial-data";
 export * from "./use-save-status";
 export * from "./profile-header-card";
 export * from "./profile-tabs";

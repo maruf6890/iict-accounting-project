@@ -1,7 +1,7 @@
-import { AccountNode, AccountTreeNode } from "./types";
+import { AccountHead, AccountTreeNode } from "./types";
 
-export function buildTree(nodes: AccountNode[]): AccountTreeNode[] {
-  const byParent = new Map<string | null, AccountNode[]>();
+export function buildTree(nodes: AccountHead[]): AccountTreeNode[] {
+  const byParent = new Map<string | null, AccountHead[]>();
   nodes.forEach((n) => {
     const list = byParent.get(n.parentId) ?? [];
     list.push(n);
@@ -18,8 +18,8 @@ export function buildTree(nodes: AccountNode[]): AccountTreeNode[] {
   return attach(null);
 }
 
-/** All descendant ids of a node (not including the node itself) — used to block/cascade deletes. */
-export function descendantIds(nodes: AccountNode[], id: string): string[] {
+/** All descendant ids of a node (not including the node itself) — used to block cyclic re-parenting. */
+export function descendantIds(nodes: AccountHead[], id: string): string[] {
   const directChildren = nodes.filter((n) => n.parentId === id);
   return directChildren.flatMap((c) => [c.id, ...descendantIds(nodes, c.id)]);
 }

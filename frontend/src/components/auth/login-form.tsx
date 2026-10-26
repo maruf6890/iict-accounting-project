@@ -3,11 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { TextInputField } from "@/components/base/text-input-field";
-import { SwitchField } from "@/components/base/switch-field";
 import { loginSchema, getFieldErrors, type LoginFormValues } from "@/schemas/auth.schema";
-import { AppButton } from "@/components/base/AppButton";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const emptyValues: LoginFormValues = { email: "", password: "", rememberMe: false };
+const emptyValues: LoginFormValues = { email: "", password: "" };
 
 interface LoginFormProps {
   /** Called with validated values. Throw (or reject) to surface a server error. */
@@ -51,54 +51,36 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         title="Email"
         required
         type="email"
+        placeholder="name@sust.edu"
         value={values.email}
-        error={errors.email}
+        tip={errors.email}
         onChange={(v) => setField("email", (v as string) ?? "")}
       />
 
-      <TextInputField
-        title="Password"
-        required
-        type="password"
-        value={values.password}
-        error={errors.password}
-        onChange={(v) => setField("password", (v as string) ?? "")}
-      />
-
-      <div className="flex items-center justify-between gap-4">
-        <SwitchField
-          title="Remember me"
-          className="flex-1 ml-1"
-          checked={values.rememberMe ?? false}
-          onChange={(v) => setField("rememberMe", v)}
+      <div className="flex flex-col gap-1">
+        <TextInputField
+          title="Password"
+          required
+          type="password"
+          value={values.password}
+          tip={errors.password}
+          onChange={(v) => setField("password", (v as string) ?? "")}
         />
-        <Link href="/forgot-password" className="shrink-0 text-sm font-medium text-primary hover:underline">
+        <Link href="/forgot-password" className="self-end text-xs text-primary hover:underline">
           Forgot password?
         </Link>
       </div>
 
       {serverError && (
-        <div className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {serverError}
         </div>
       )}
 
-      {/* <button
-        type="submit"
-        disabled={submitting}
-        className="mt-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-      >
+      <Button type="submit" className="mt-1 h-10 w-full" disabled={submitting}>
+        {submitting && <Loader2 className="size-4 animate-spin" />}
         {submitting ? "Signing in…" : "Sign in"}
-      </button> */}
-      <AppButton
-        size="sm"
-        className="w-full"
-        loading={submitting}
-        disabled={submitting}
-        onClick={handleSubmit}
-      >
-        Sign in
-      </AppButton>
+      </Button>
     </form>
   );
 }

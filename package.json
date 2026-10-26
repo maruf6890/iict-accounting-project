@@ -1,0 +1,11 @@
+{
+  "name": "iict-accounting",
+  "private": true,
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "migrate:up": "npm --prefix backend run migrate:up",
+    "migrate:down": "npm --prefix backend run migrate:down",
+    "seed": "npm --prefix backend run seed"
+  }
+}

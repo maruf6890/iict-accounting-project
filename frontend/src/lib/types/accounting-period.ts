@@ -1,8 +1,8 @@
 export interface AccountingPeriod {
   periodId: number;
   yearName: string;
-  periodStart: string; // ISO date
-  periodEnd: string;   // ISO date
+  periodStart: string; 
+  periodEnd: string;  
   isClosed: boolean;
   createdAt: string;
 }

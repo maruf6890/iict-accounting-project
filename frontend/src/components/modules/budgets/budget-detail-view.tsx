@@ -1,62 +1,110 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, DollarSign, Edit, Edit2, MoreHorizontal, Printer, Receipt, Trash2 } from "lucide-react";
-import { SectionBlock } from "./section-block";
-import { dummyExpenseSections, dummyIncomeSections } from "./dummy-data";
-import { BudgetSection, ExpenseLineItem, IncomeLineItem } from "./types";
-import PageWrapper from "@/components/base/PageWrapper";
+import { Archive, CheckCircle2, Edit, MoreHorizontal, Printer, RotateCcw, Send, Trash2, XCircle } from "lucide-react";
+import { BudgetGroup, ExpenseLineItem, IncomeLineItem } from "./types";
+import { GroupBlock } from "./group_block";
 import PageHeader from "@/components/base/PageHeader";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import PageWrapper from "@/components/base/PageWrapper";
+import { GrandTotalCard, PeriodTotals } from "./income_budget_form";
+
+/** Actions the current user may take on this budget; omitted ones aren't shown. */
+export interface BudgetDetailActions {
+  onEditIncome?: () => void;
+  onEditExpense?: () => void;
+  onPrint?: () => void;
+  onSubmit?: () => void;
+  onApprove?: () => void;
+  onReject?: () => void;
+  onRevise?: () => void;
+  onArchive?: () => void;
+  onDelete?: () => void;
+}
 
 export interface BudgetDetailViewProps {
-  /** Defaults to dummy content — pass real data once the API is wired up. */
-  incomeSections?: BudgetSection<IncomeLineItem>[];
-  expenseSections?: BudgetSection<ExpenseLineItem>[];
-  title?: string;
+  incomeGroups: BudgetGroup<IncomeLineItem>[];
+  expenseGroups: BudgetGroup<ExpenseLineItem>[];
+  incomeTotals: PeriodTotals;
+  expenseTotals: PeriodTotals;
+  title: string;
   subtitle?: string;
-  onPrint?: () => void;
+  /** Rendered next to the title, e.g. a status badge. */
+  badge?: React.ReactNode;
+  actions?: BudgetDetailActions;
 }
 
 export function BudgetDetailView({
-  incomeSections = dummyIncomeSections,
-  expenseSections = dummyExpenseSections,
-  title = "2025-2026 Revised Budget and 2026-2027 Proposed Original Budget ",
+  incomeGroups,
+  expenseGroups,
+  incomeTotals,
+  expenseTotals,
+  title,
   subtitle = "View and manage the income and expenditure budget for the current and upcoming financial years.",
-  onPrint,
+  badge,
+  actions = {},
 }: BudgetDetailViewProps) {
   const [tab, setTab] = useState<"income" | "expense">("income");
-  const router=useRouter();
+
+  const editItems = [
+    actions.onEditIncome && { label: "Edit Income Budget", icon: Edit, onClick: actions.onEditIncome },
+    actions.onEditExpense && { label: "Edit Expenses Budget", icon: Edit, onClick: actions.onEditExpense },
+  ].filter(Boolean) as MenuItem[];
+  const workflowItems = [
+    actions.onPrint && { label: "Print Budget (PDF)", icon: Printer, onClick: actions.onPrint },
+    actions.onSubmit && { label: "Submit for Approval", icon: Send, onClick: actions.onSubmit },
+    actions.onApprove && { label: "Approve Budget", icon: CheckCircle2, onClick: actions.onApprove },
+    actions.onReject && { label: "Reject Budget", icon: XCircle, onClick: actions.onReject },
+    actions.onRevise && { label: "Back to Draft", icon: RotateCcw, onClick: actions.onRevise },
+    actions.onArchive && { label: "Archive Budget", icon: Archive, onClick: actions.onArchive },
+  ].filter(Boolean) as MenuItem[];
+
+  const groups = tab === "income" ? incomeGroups : expenseGroups;
 
   return (
-  <PageWrapper>
-    
-      <PageHeader title={title} description={subtitle}  actions={
-         <DropdownMenu> 
-         <DropdownMenuTrigger asChild> 
-         <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Budget actions" > 
-          <MoreHorizontal className="h-4 w-4" />
-           </Button>
+    <PageWrapper>
+      <PageHeader
+        title={
+          <span className="flex flex-wrap items-center gap-2">
+            {title}
+            {badge}
+          </span>
+        }
+        description={subtitle}
+        actions={
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Budget actions">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
             </DropdownMenuTrigger>
-             <DropdownMenuContent align="end" className="w-56"> 
-             <DropdownMenuItem onClick={() => router.push("/budget/1/edit?type=income")}> 
-              <Edit className="mr-2 h-4 w-4" /> Edit Income Budget </DropdownMenuItem>
-               <DropdownMenuItem onClick={() => router.push("/budget/1/edit?type=expense")}> 
-                <Edit className="mr-2 h-4 w-4" /> Edit Expenses Budget </DropdownMenuItem> 
-                <DropdownMenuSeparator />
-                 <DropdownMenuItem onClick={onPrint}>
-                   <Printer className="mr-2 h-4 w-4" /> Print Budget </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => console.log("Approve Budget")}> 
-                      <CheckCircle2 className="mr-2 h-4 w-4" /> Approve Budget </DropdownMenuItem> 
-                      <DropdownMenuSeparator />
-                       <DropdownMenuItem onClick={() => console.log("Delete Budget")} className="text-destructive focus:text-destructive" >
-                         <Trash2 className="mr-2 h-4 w-4" /> Delete Budget </DropdownMenuItem> 
-                         </DropdownMenuContent>
-                          </DropdownMenu>
-        
-      } />
+            <DropdownMenuContent align="end" className="w-56">
+              {editItems.map((item) => (
+                <MenuEntry key={item.label} item={item} />
+              ))}
+              {editItems.length > 0 && workflowItems.length > 0 && <DropdownMenuSeparator />}
+              {workflowItems.map((item) => (
+                <MenuEntry key={item.label} item={item} />
+              ))}
+              {actions.onDelete && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={actions.onDelete} className="text-destructive focus:text-destructive">
+                    <Trash2 className="mr-2 h-4 w-4" /> Delete Budget
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
+      />
 
       <div className="mb-3 flex gap-1 border-b border-base">
         {(
@@ -70,9 +118,7 @@ export function BudgetDetailView({
             type="button"
             onClick={() => setTab(t.key)}
             className={`px-3 py-2 text-sm font-medium ${
-              tab === t.key
-                ? "border-b-2 border-foreground text-color-base"
-                : "text-color-muted hover:text-color-base"
+              tab === t.key ? "border-b-2 border-foreground text-color-base" : "text-color-muted hover:text-color-base"
             }`}
           >
             {t.label}
@@ -80,15 +126,48 @@ export function BudgetDetailView({
         ))}
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
+        {groups.length === 0 && (
+          <div className="rounded-lg border border-dashed border-base p-6 text-center text-sm text-color-muted">
+            No {tab === "income" ? "income" : "expenditure"} entered yet.
+            {(tab === "income" ? actions.onEditIncome : actions.onEditExpense) && (
+              <Button
+                variant="link"
+                className="ml-1 h-auto p-0"
+                onClick={tab === "income" ? actions.onEditIncome : actions.onEditExpense}
+              >
+                Start editing
+              </Button>
+            )}
+          </div>
+        )}
         {tab === "income"
-          ? incomeSections.map((s) => (
-              <SectionBlock key={s.code} kind="income" section={s} />
-            ))
-          : expenseSections.map((s) => (
-              <SectionBlock key={s.code} kind="expense" section={s} />
-            ))}
+          ? incomeGroups.map((g, i) => <GroupBlock key={`${g.code}-${i}`} kind="income" group={g} />)
+          : expenseGroups.map((g, i) => <GroupBlock key={`${g.code}-${i}`} kind="expense" group={g} />)}
+      </div>
+
+      <div className="mt-4">
+        {tab === "income" ? (
+          <GrandTotalCard totals={incomeTotals} title="Total Income" />
+        ) : (
+          <GrandTotalCard totals={expenseTotals} title="Total Expenditure" />
+        )}
       </div>
     </PageWrapper>
+  );
+}
+
+interface MenuItem {
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  onClick: () => void;
+}
+
+function MenuEntry({ item }: { item: MenuItem }) {
+  const Icon = item.icon;
+  return (
+    <DropdownMenuItem onClick={item.onClick}>
+      <Icon className="mr-2 h-4 w-4" /> {item.label}
+    </DropdownMenuItem>
   );
 }

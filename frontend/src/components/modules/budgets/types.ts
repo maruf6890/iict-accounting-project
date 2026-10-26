@@ -33,7 +33,7 @@ export type ExpensePeriods = Record<PeriodKey, ExpensePeriodDetail>;
 
 export interface IncomeLineItem {
   name: string;
-  nameBn: string;
+  nameBn?: string;
   universityPayablePct: number;
   periods: IncomePeriods;
 }
@@ -42,7 +42,7 @@ export type FundingSource = "Own Fund" | "Central Revenue Fund";
 
 export interface ExpenseLineItem {
   name: string;
-  nameBn: string;
+  nameBn?: string;
   fundingSource: FundingSource;
   periods: ExpensePeriods;
 }
@@ -51,8 +51,16 @@ export interface BudgetSection<TItem> {
   /** Category code, e.g. "ক", "খ" — kept as free text so it isn't locked to Bangla numerals. */
   code: string;
   name: string;
-  nameBn: string;
+  nameBn?: string;
   items: TItem[];
+}
+
+export interface BudgetGroup<TItem> {
+  /** Group code, e.g. "A" — separate numbering track from category codes. */
+  code: string;
+  name: string;
+  nameBn?: string;
+  sections: BudgetSection<TItem>[];
 }
 
 export type BudgetKind = "income" | "expense";

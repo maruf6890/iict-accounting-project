@@ -10,13 +10,11 @@ import {
   LayoutDashboard,
   ReceiptText,
   Settings2,
-  Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/fund-control", label: "Fund Control", icon: Wallet },
   { href: "/chart-of-accounts", label: "Chart of Accounts", icon: BookOpen },
   { href: "/cost-centres", label: "Cost Centres", icon: Building2 },
   { href: "/accounting-periods", label: "Accounting Periods", icon: CalendarRange },

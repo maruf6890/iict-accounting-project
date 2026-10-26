@@ -1,0 +1,992 @@
+[
+  {
+    "key": "grp-income",
+    "code": "INC",
+    "nameEn": "Income",
+    "nameBn": "আয়",
+    "type": "income",
+    "parentKey": null,
+    "isGroup": true,
+    "sortOrder": 1
+  },
+  {
+    "key": "income-1",
+    "code": "101",
+    "nameEn": "Admission Test Fees",
+    "nameBn": "ভর্তি পরীক্ষার ফি",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 2
+  },
+  {
+    "key": "income-2",
+    "code": "102",
+    "nameEn": "Admission/Re-admission/Course Fees",
+    "nameBn": "ভর্তি/পুনঃ ভর্তি ফি/কোর্স ফি",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 3
+  },
+  {
+    "key": "income-3",
+    "code": "103",
+    "nameEn": "Departmental Admission Fees",
+    "nameBn": "বিভাগীয় ভর্তি ফি",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 4
+  },
+  {
+    "key": "income-4",
+    "code": "104",
+    "nameEn": "Tuition/Resource Fees",
+    "nameBn": "টিউশন/রিসোর্স ফি",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 5
+  },
+  {
+    "key": "income-5",
+    "code": "105",
+    "nameEn": "Registration Fees",
+    "nameBn": "রেজিস্ট্রেশন ফিস",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 6
+  },
+  {
+    "key": "income-6",
+    "code": "106",
+    "nameEn": "Fine & Penalties",
+    "nameBn": "জরিমানা ও দণ্ড",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 7
+  },
+  {
+    "key": "income-7",
+    "code": "107",
+    "nameEn": "Others Fees",
+    "nameBn": "অন্যান্য ফিস",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 8
+  },
+  {
+    "key": "income-8",
+    "code": "201",
+    "nameEn": "Income from Rent",
+    "nameBn": "ভাড়া বাবদ আয়",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 9
+  },
+  {
+    "key": "income-9",
+    "code": "202",
+    "nameEn": "Income from IICT FDR",
+    "nameBn": "আইআইসিটি এফডিআর হতে প্রাপ্ত আয়",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 10
+  },
+  {
+    "key": "income-10",
+    "code": "203",
+    "nameEn": "Bank Interest",
+    "nameBn": "ব্যাংক সুদ",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 11
+  },
+  {
+    "key": "income-11",
+    "code": "301",
+    "nameEn": "Certificate & Certification Fees",
+    "nameBn": "সার্টিফিকেট/মার্কসীট/প্রত্যয়ন পত্র প্রদান ফি",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 12
+  },
+  {
+    "key": "income-12",
+    "code": "302",
+    "nameEn": "Other Income",
+    "nameBn": "অন্যান্য আয়",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 13
+  },
+  {
+    "key": "income-13",
+    "code": null,
+    "nameEn": "Sale of Tender Schedule",
+    "nameBn": "টেন্ডার সিডিউল বিক্রয় আয়",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 14
+  },
+  {
+    "key": "income-14",
+    "code": "401",
+    "nameEn": "SUST regular (Revenue) Fund",
+    "nameBn": "বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল হতে প্রাপ্ত অর্থ",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 15
+  },
+  {
+    "key": "income-15",
+    "code": "402",
+    "nameEn": "SUST regular Grants (Revenue) for Field & Study tour",
+    "nameBn": "বিশ্ববিদ্যালয় হতে অনুদান প্রাপ্তি (ফিল্ডওয়ার্ক ও শিক্ষা সফর)",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 16
+  },
+  {
+    "key": "income-16",
+    "code": "403",
+    "nameEn": "SUST Grants (Revenue) for Sports equipment's",
+    "nameBn": "বিশ্ববিদ্যালয় হতে খেলাধুলা সামগ্রী ক্রয় বাবদ রাজস্ব তহবিল হতে প্রাপ্ত অর্থ",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 17
+  },
+  {
+    "key": "income-17",
+    "code": null,
+    "nameEn": "SUST Grants (Revenue) for Software students Internee ship",
+    "nameBn": "বিশ্ববিদ্যালয়ের কেন্দ্রীয় রাজস্ব তহবিল সফটওয়্যার ছাত্রদের ইন্টার্নশীপ",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 18
+  },
+  {
+    "key": "income-18",
+    "code": null,
+    "nameEn": "Grant from CRTC to PGD",
+    "nameBn": "সিআরটিসি থেকে পিজিডি অনুদান",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 19
+  },
+  {
+    "key": "income-19",
+    "code": null,
+    "nameEn": "University Contingency",
+    "nameBn": "বিশ্ববিদ্যালয় কন্টিনজেন্সি",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 20
+  },
+  {
+    "key": "income-20",
+    "code": null,
+    "nameEn": "University Grant",
+    "nameBn": "বিশ্ববিদ্যালয় অনুদান",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 21
+  },
+  {
+    "key": "income-21",
+    "code": null,
+    "nameEn": "IICT Prokolpo",
+    "nameBn": "আইআইসিটি প্রকল্প",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 22
+  },
+  {
+    "key": "income-22",
+    "code": null,
+    "nameEn": "UGC Grant",
+    "nameBn": "ইউজিসি অনুদান",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 23
+  },
+  {
+    "key": "income-23",
+    "code": "501",
+    "nameEn": "Miscellaneous receive",
+    "nameBn": "বিবিধ প্রাপ্তি",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 24
+  },
+  {
+    "key": "income-24",
+    "code": null,
+    "nameEn": "Sale of Old Khata & Paper",
+    "nameBn": "পুরাতন খাতা ও কাগজ বিক্রয় আয়",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 25
+  },
+  {
+    "key": "income-25",
+    "code": null,
+    "nameEn": "Sale of Condemned Goods",
+    "nameBn": "অব্যবহৃত দ্রব্যাদি বিক্রয় আয়",
+    "type": "income",
+    "parentKey": "grp-income",
+    "isGroup": false,
+    "sortOrder": 26
+  },
+  {
+    "key": "grp-liabilities",
+    "code": "LIA",
+    "nameEn": "Liabilities",
+    "nameBn": "দায়",
+    "type": "liability",
+    "parentKey": null,
+    "isGroup": true,
+    "sortOrder": 27
+  },
+  {
+    "key": "liab-1",
+    "code": null,
+    "nameEn": "Caution Money",
+    "nameBn": "কশন মানি (জামানত)",
+    "type": "liability",
+    "parentKey": "grp-liabilities",
+    "isGroup": false,
+    "sortOrder": 28
+  },
+  {
+    "key": "liab-2",
+    "code": null,
+    "nameEn": "Security Money",
+    "nameBn": "নিরাপত্তা জামানত",
+    "type": "liability",
+    "parentKey": "grp-liabilities",
+    "isGroup": false,
+    "sortOrder": 29
+  },
+  {
+    "key": "liab-3",
+    "code": null,
+    "nameEn": "Income Tax (Deduction at source)",
+    "nameBn": "আয়কর (উৎসে কর্তন)",
+    "type": "liability",
+    "parentKey": "grp-liabilities",
+    "isGroup": false,
+    "sortOrder": 30
+  },
+  {
+    "key": "liab-4",
+    "code": null,
+    "nameEn": "VAT (Deduction at source)",
+    "nameBn": "ভ্যাট (উৎসে কর্তন)",
+    "type": "liability",
+    "parentKey": "grp-liabilities",
+    "isGroup": false,
+    "sortOrder": 31
+  },
+  {
+    "key": "liab-5",
+    "code": null,
+    "nameEn": "Service Charge (Deduction at source)",
+    "nameBn": "সার্ভিস চার্জ (উৎসে কর্তন)",
+    "type": "liability",
+    "parentKey": "grp-liabilities",
+    "isGroup": false,
+    "sortOrder": 32
+  },
+  {
+    "key": "liab-6",
+    "code": null,
+    "nameEn": "SUST 15% of Honorarium",
+    "nameBn": "সাস্ট এর সম্মানীর ১৫%",
+    "type": "liability",
+    "parentKey": "grp-liabilities",
+    "isGroup": false,
+    "sortOrder": 33
+  },
+  {
+    "key": "liab-7",
+    "code": null,
+    "nameEn": "Loan",
+    "nameBn": "ঋণ",
+    "type": "liability",
+    "parentKey": "grp-liabilities",
+    "isGroup": false,
+    "sortOrder": 34
+  },
+  {
+    "key": "liab-8",
+    "code": null,
+    "nameEn": "Interest on IICT FDR",
+    "nameBn": "আইআইসিটি এফডিআর এর সুদ",
+    "type": "liability",
+    "parentKey": "grp-liabilities",
+    "isGroup": false,
+    "sortOrder": 35
+  },
+  {
+    "key": "grp-expenditure",
+    "code": "EXP",
+    "nameEn": "Expenditure",
+    "nameBn": "ব্যয়",
+    "type": "expense",
+    "parentKey": null,
+    "isGroup": true,
+    "sortOrder": 36
+  },
+  {
+    "key": "exp-1",
+    "code": "3221101",
+    "nameEn": "Admission Expenditure (PGD, MIT and Other course)",
+    "nameBn": "ভর্তি পরীক্ষা ব্যয় (পিজিডি, এমআইটি এবং অন্যান্য কোর্স)",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 37
+  },
+  {
+    "key": "exp-2",
+    "code": "3257102",
+    "nameEn": "Honorarium & Remuneration (PGD, MIT and Other course)",
+    "nameBn": "শিক্ষকগণের পারিতোষিক (পিজিডি, এমআইটি এবং অন্যান্য কোর্স)",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 38
+  },
+  {
+    "key": "exp-3",
+    "code": "3221103",
+    "nameEn": "Remuneration/Wages",
+    "nameBn": "কর্মকর্তা/কর্মচারীদের পারিতোষিক এবং পারিশ্রমিক",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 39
+  },
+  {
+    "key": "exp-4",
+    "code": "3111104",
+    "nameEn": "Duty allowances expenses",
+    "nameBn": "দায়িত্ব ভাতা",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 40
+  },
+  {
+    "key": "exp-5",
+    "code": "3244105",
+    "nameEn": "T.A & D.A expenses",
+    "nameBn": "ভ্রমণ ও ভ্রমণ ভাতা খরচ",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 41
+  },
+  {
+    "key": "exp-6",
+    "code": "3221106",
+    "nameEn": "Advertising & Publicity",
+    "nameBn": "বিজ্ঞাপন ও প্রচার-প্রসার",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 42
+  },
+  {
+    "key": "exp-7",
+    "code": "3255107",
+    "nameEn": "Stationeries",
+    "nameBn": "স্টেশনারী সামগ্রী",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 43
+  },
+  {
+    "key": "exp-8",
+    "code": "3255108",
+    "nameEn": "Printing & Binding",
+    "nameBn": "মুদ্রণ ও বাধাই",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 44
+  },
+  {
+    "key": "exp-9",
+    "code": "3258109.1",
+    "nameEn": "Maintenance of Computer & Networking equipment",
+    "nameBn": "কম্পিউটার ও নেটওয়ার্কিং ইকুইপমেন্টস মেরামত ও রক্ষণাবেক্ষণ",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 45
+  },
+  {
+    "key": "exp-10",
+    "code": "3258109.2",
+    "nameEn": "Maintenance of Electric & Electrical equipment",
+    "nameBn": "ইলেকট্রিক ও ইলেকট্রনিক্স ইকুইপমেন্টস মেরামত ও রক্ষণাবেক্ষণ",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 46
+  },
+  {
+    "key": "exp-11",
+    "code": "3258109.3",
+    "nameEn": "Maintenance of Office equipment",
+    "nameBn": "অফিস ইকুইপমেন্টস মেরামত ও রক্ষণাবেক্ষণ",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 47
+  },
+  {
+    "key": "exp-12",
+    "code": "3258109.4",
+    "nameEn": "Maintenance of Other equipment",
+    "nameBn": "অন্যান্য (সিসি টিভি, সেন্সেটরি, লাইব্রেরির প্লাস পুঁথি ইত্যাদি) মেরামত ও রক্ষণাবেক্ষণ",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 48
+  },
+  {
+    "key": "exp-13",
+    "code": "3258110",
+    "nameEn": "Purchases & maintenance expenses (Revenue)",
+    "nameBn": "ক্রয় ও রক্ষণাবেক্ষণ (কেন্দ্রীয় রাজস্ব তহবিল)",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 49
+  },
+  {
+    "key": "exp-14",
+    "code": "4113111",
+    "nameEn": "Web & Software Development/Service subscription expenses",
+    "nameBn": "ওয়েব এন্ড সফটওয়্যার ডেভেলপমেন্ট/সার্ভিস সাবস্ক্রিপশন ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 50
+  },
+  {
+    "key": "exp-15",
+    "code": "3211112",
+    "nameEn": "Entertainment expenses",
+    "nameBn": "আপ্যায়ন ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 51
+  },
+  {
+    "key": "exp-16",
+    "code": "3257113",
+    "nameEn": "Sitting allowance/honorarium",
+    "nameBn": "সিটিং ভাতা/সম্মানী",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 52
+  },
+  {
+    "key": "exp-17",
+    "code": "3221114",
+    "nameEn": "Co-curriculum and Extra curriculum",
+    "nameBn": "অনুদান ব্যয় (কো-কারিকুলাম ও এক্সট্রা কারিকুলাম)",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 53
+  },
+  {
+    "key": "exp-18",
+    "code": "3211115",
+    "nameEn": "Others expenses",
+    "nameBn": "অন্যান্য ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 54
+  },
+  {
+    "key": "exp-19",
+    "code": "3221116",
+    "nameEn": "Examination Expenses (Moderation, exam & etc)",
+    "nameBn": "পরীক্ষা ব্যয় (মডারেশন ও পরীক্ষা গ্রহণ ইত্যাদি)",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 55
+  },
+  {
+    "key": "exp-20",
+    "code": "3211117",
+    "nameEn": "Telephone/Fax & Internet",
+    "nameBn": "টেলিফোন/ফ্যাক্স/ইন্টারনেট ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 56
+  },
+  {
+    "key": "exp-21",
+    "code": "3211118",
+    "nameEn": "Seminar & Conference expenses",
+    "nameBn": "সেমিনার ও কনফারেন্স ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 57
+  },
+  {
+    "key": "exp-22",
+    "code": "3821119",
+    "nameEn": "Scholarship expenses",
+    "nameBn": "বৃত্তি ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 58
+  },
+  {
+    "key": "exp-23",
+    "code": "3631120",
+    "nameEn": "Research expenses & award grants",
+    "nameBn": "গবেষণা ব্যয় ও অ্যাওয়ার্ড অনুদান",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 59
+  },
+  {
+    "key": "exp-24",
+    "code": "3257121",
+    "nameEn": "Event/Festival expenses",
+    "nameBn": "অনুষ্ঠান/উৎসবাদি ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 60
+  },
+  {
+    "key": "exp-25",
+    "code": "3221122",
+    "nameEn": "Field work & Study Tour (Revenue)",
+    "nameBn": "ফিল্ডওয়ার্ক ও শিক্ষা সফর (কেন্দ্রীয় রাজস্ব তহবিল)",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 61
+  },
+  {
+    "key": "exp-26",
+    "code": "3221123",
+    "nameEn": "Purchases of Sports Equipment (Revenue)",
+    "nameBn": "খেলাধুলা সামগ্রী ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 62
+  },
+  {
+    "key": "exp-27",
+    "code": "3221124",
+    "nameEn": "Software Student's Internee ship (Revenue)",
+    "nameBn": "সফটওয়্যার ছাত্রদের ইন্টার্নশীপ (কেন্দ্রীয় রাজস্ব তহবিল)",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 63
+  },
+  {
+    "key": "exp-28",
+    "code": "3221125",
+    "nameEn": "Management Expenses",
+    "nameBn": "ব্যবস্থাপনা ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 64
+  },
+  {
+    "key": "exp-29",
+    "code": null,
+    "nameEn": "Training Expenses",
+    "nameBn": "প্রশিক্ষণ ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 65
+  },
+  {
+    "key": "exp-30",
+    "code": null,
+    "nameEn": "Fuel & Lubricant",
+    "nameBn": "জ্বালানি ও লুব্রিকেন্ট",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 66
+  },
+  {
+    "key": "exp-31",
+    "code": null,
+    "nameEn": "Publication Expenses",
+    "nameBn": "প্রকাশনা ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 67
+  },
+  {
+    "key": "exp-32",
+    "code": null,
+    "nameEn": "Newspaper & Periodicals",
+    "nameBn": "সংবাদপত্র ও সাময়িকী",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 68
+  },
+  {
+    "key": "exp-33",
+    "code": null,
+    "nameEn": "Books & Journal",
+    "nameBn": "বই ও জার্নাল",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 69
+  },
+  {
+    "key": "exp-34",
+    "code": null,
+    "nameEn": "Overtime",
+    "nameBn": "ওভারটাইম ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 70
+  },
+  {
+    "key": "exp-35",
+    "code": null,
+    "nameEn": "Master Roll Payment",
+    "nameBn": "মাস্টার রোল পেমেন্ট",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 71
+  },
+  {
+    "key": "exp-36",
+    "code": null,
+    "nameEn": "Transport Hire Charges",
+    "nameBn": "পরিবহন ভাড়া বাবদ ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 72
+  },
+  {
+    "key": "exp-37",
+    "code": null,
+    "nameEn": "Grant & Contribution",
+    "nameBn": "অনুদান ও চাঁদা",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 73
+  },
+  {
+    "key": "exp-38",
+    "code": null,
+    "nameEn": "University Revenue expenditure",
+    "nameBn": "বিশ্ববিদ্যালয়ের রাজস্ব ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-expenditure",
+    "isGroup": false,
+    "sortOrder": 74
+  },
+  {
+    "key": "grp-capex",
+    "code": "CAPEX",
+    "nameEn": "Capital Expenditure",
+    "nameBn": "মূলধনী ব্যয়",
+    "type": "expense",
+    "parentKey": null,
+    "isGroup": true,
+    "sortOrder": 75
+  },
+  {
+    "key": "grp-capex-fixed-assets",
+    "code": "CAPEX-FA",
+    "nameEn": "Fixed Assets",
+    "nameBn": "স্থায়ী সম্পদ",
+    "type": "expense",
+    "parentKey": "grp-capex",
+    "isGroup": true,
+    "sortOrder": 76
+  },
+  {
+    "key": "capex-fa-1",
+    "code": "4112201",
+    "nameEn": "Purchase of Furniture & Fixture",
+    "nameBn": "আসবাবপত্র ও ফিক্সচার ক্রয়",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 77
+  },
+  {
+    "key": "capex-fa-2",
+    "code": "4112202",
+    "nameEn": "Purchase of Furniture & Fixture (Revenue)",
+    "nameBn": "আসবাবপত্র ও ফিক্সচার ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 78
+  },
+  {
+    "key": "capex-fa-3",
+    "code": "4112203",
+    "nameEn": "Purchase of office equipments",
+    "nameBn": "অফিস ইকুইপমেন্ট ক্রয়",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 79
+  },
+  {
+    "key": "capex-fa-4",
+    "code": "4112204",
+    "nameEn": "Purchase of Computer & Materials (Revenue)",
+    "nameBn": "কম্পিউটার ও কম্পিউটার উপকরণ ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 80
+  },
+  {
+    "key": "capex-fa-5",
+    "code": "4112205",
+    "nameEn": "Purchase of Computer & Materials",
+    "nameBn": "কম্পিউটার ও কম্পিউটার উপকরণ ক্রয়",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 81
+  },
+  {
+    "key": "capex-fa-6",
+    "code": "4112206",
+    "nameEn": "Purchase of Machineries & Instrument",
+    "nameBn": "মেশিনারিজ এন্ড ইনস্ট্রুমেন্ট ক্রয়",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 82
+  },
+  {
+    "key": "capex-fa-7",
+    "code": "4112207",
+    "nameEn": "Purchase of Laboratory equipment (Revenue)",
+    "nameBn": "ল্যাবরেটরী ইকুইপমেন্ট ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 83
+  },
+  {
+    "key": "capex-fa-8",
+    "code": "4112208",
+    "nameEn": "Purchase of Laboratory equipment",
+    "nameBn": "ল্যাবরেটরী ইকুইপমেন্ট ক্রয়",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 84
+  },
+  {
+    "key": "capex-fa-9",
+    "code": "4112209",
+    "nameEn": "Purchase of Electrical equipment (Revenue)",
+    "nameBn": "ইলেকট্রিকাল ইকুইপমেন্ট ক্রয় (কেন্দ্রীয় রাজস্ব তহবিল)",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 85
+  },
+  {
+    "key": "capex-fa-10",
+    "code": "4112210",
+    "nameEn": "Purchase of Electrical equipment",
+    "nameBn": "ইলেকট্রিকাল ইকুইপমেন্ট ক্রয়",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 86
+  },
+  {
+    "key": "capex-fa-11",
+    "code": "4112211",
+    "nameEn": "Purchase of other Assets",
+    "nameBn": "অন্যান্য সম্পদ ক্রয়",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 87
+  },
+  {
+    "key": "capex-fa-12",
+    "code": null,
+    "nameEn": "Purchase of Vehicles",
+    "nameBn": "যানবাহন ক্রয়",
+    "type": "expense",
+    "parentKey": "grp-capex-fixed-assets",
+    "isGroup": false,
+    "sortOrder": 88
+  },
+  {
+    "key": "grp-other-misc",
+    "code": "MISC",
+    "nameEn": "Other Miscellaneous Expenditure",
+    "nameBn": "অন্যান্য বিবিধ ব্যয়",
+    "type": "expense",
+    "parentKey": null,
+    "isGroup": true,
+    "sortOrder": 89
+  },
+  {
+    "key": "misc-1",
+    "code": "3000301",
+    "nameEn": "University 20%",
+    "nameBn": "আইআইসিটি কর্তৃক আয়ের ২০% বিশ্ববিদ্যালয়ে পরিশোধ যোগ্য",
+    "type": "expense",
+    "parentKey": "grp-other-misc",
+    "isGroup": false,
+    "sortOrder": 90
+  },
+  {
+    "key": "misc-2",
+    "code": "3221302",
+    "nameEn": "Bank Charge",
+    "nameBn": "ব্যাংক চার্জ",
+    "type": "expense",
+    "parentKey": "grp-other-misc",
+    "isGroup": false,
+    "sortOrder": 91
+  },
+  {
+    "key": "misc-3",
+    "code": "3221303",
+    "nameEn": "Contingency expenses",
+    "nameBn": "কন্টিজেন্সি ব্যয়",
+    "type": "expense",
+    "parentKey": "grp-other-misc",
+    "isGroup": false,
+    "sortOrder": 92
+  },
+  {
+    "key": "misc-4",
+    "code": null,
+    "nameEn": "Bank Charge on IICT FDR",
+    "nameBn": "আইআইসিটি এফডিআর এর ব্যাংক চার্জ",
+    "type": "expense",
+    "parentKey": "grp-other-misc",
+    "isGroup": false,
+    "sortOrder": 93
+  },
+  {
+    "key": "grp-current-assets",
+    "code": "CA",
+    "nameEn": "Current Assets",
+    "nameBn": "চলতি সম্পদ",
+    "type": "asset",
+    "parentKey": null,
+    "isGroup": true,
+    "sortOrder": 94
+  },
+  {
+    "key": "asset-1",
+    "code": null,
+    "nameEn": "Temporary Advance",
+    "nameBn": "সাময়িক অগ্রিম",
+    "type": "asset",
+    "parentKey": "grp-current-assets",
+    "isGroup": false,
+    "sortOrder": 95
+  },
+  {
+    "key": "asset-2",
+    "code": null,
+    "nameEn": "Temporary Advance (Revenue)",
+    "nameBn": "সাময়িক অগ্রিম (কেন্দ্রীয় রাজস্ব তহবিল)",
+    "type": "asset",
+    "parentKey": "grp-current-assets",
+    "isGroup": false,
+    "sortOrder": 96
+  },
+  {
+    "key": "asset-3",
+    "code": null,
+    "nameEn": "Other Advance",
+    "nameBn": "অন্যান্য অগ্রিম",
+    "type": "asset",
+    "parentKey": "grp-current-assets",
+    "isGroup": false,
+    "sortOrder": 97
+  },
+  {
+    "key": "asset-4",
+    "code": null,
+    "nameEn": "Investment of FDR",
+    "nameBn": "এফডিআর বিনিয়োগ",
+    "type": "asset",
+    "parentKey": "grp-current-assets",
+    "isGroup": false,
+    "sortOrder": 98
+  },
+  {
+    "key": "asset-5",
+    "code": null,
+    "nameEn": "Bank Balance",
+    "nameBn": "ব্যাংক জমা",
+    "type": "asset",
+    "parentKey": "grp-current-assets",
+    "isGroup": false,
+    "sortOrder": 99
+  }
+]

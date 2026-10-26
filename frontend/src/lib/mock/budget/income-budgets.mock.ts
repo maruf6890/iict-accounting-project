@@ -1,23 +1,5 @@
 // src/mock/budget/income-budgets.mock.ts
-import type { BudgetDocument, BudgetListItem, QuantityRateRow } from "@/lib/types/budget";
-
-export const mockIncomeBudgetList: BudgetListItem[] = [
-  {
-    id: "income-2026-2027",
-  
-    title: "Income budget 2026-2027",
-    financialYear: "2026-2027",
-    status: "draft",
-    updatedAt: "2026-08-20T10:15:00.000Z",
-  },
-  {
-    id: "income-2025-2026",
-    title: "Income budget 2025-2026",
-    financialYear: "2025-2026",
-    status: "finalized",
-    updatedAt: "2025-06-30T09:00:00.000Z",
-  },
-];
+import type { BudgetDocument, QuantityRateRow } from "@/lib/types/budget";
 
 // Sub-head 101 (admission application fee) rows, seeded with the figures
 // from the source workbook so the Details/Summary UI has something real

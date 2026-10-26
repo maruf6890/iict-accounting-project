@@ -1,4 +1,4 @@
-import { AccountType } from "./types";
+import type { AccountType } from "./types";
 
 export const ACCOUNT_TYPE_OPTIONS: { label: string; value: AccountType }[] = [
   { label: "Income", value: "income" },

@@ -1,5 +1,5 @@
 import { PERIODS } from "./periods";
-import { ExpenseCategory, ExpensePeriodValue, PeriodKey } from "./types";
+import { ExpenseCategory, ExpenseGroup, ExpensePeriodValue, PeriodKey } from "./types";
 
 export function isComputed(pv: ExpensePeriodValue): boolean {
   return pv.quantity !== "" && pv.rate !== "";
@@ -36,11 +36,20 @@ export function categoryTotals(category: ExpenseCategory): PeriodTotals {
   return totals;
 }
 
-export function grandTotals(categories: ExpenseCategory[]): PeriodTotals {
+export function groupTotals(group: ExpenseGroup): PeriodTotals {
   const totals = emptyTotals();
-  categories.forEach((c) => {
-    const ct = categoryTotals(c);
+  group.categories.forEach((cat) => {
+    const ct = categoryTotals(cat);
     PERIODS.forEach((p) => (totals[p.key] += ct[p.key]));
+  });
+  return totals;
+}
+
+export function grandTotals(groups: ExpenseGroup[]): PeriodTotals {
+  const totals = emptyTotals();
+  groups.forEach((g) => {
+    const gt = groupTotals(g);
+    PERIODS.forEach((p) => (totals[p.key] += gt[p.key]));
   });
   return totals;
 }

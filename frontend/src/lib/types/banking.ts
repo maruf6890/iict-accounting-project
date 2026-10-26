@@ -19,10 +19,13 @@ export type BankBranchInput = Omit<BankBranch, "branchId">;
 export interface BankAccount {
   bankAccountId: number;
   branchId: number;
-  fundControlId: number;
-  chartOfAccountId: number;
+  /** Fund that owns the account; the account head must belong to the same fund. */
+  fundId: number;
+  accountHeadId: string;
   accountName: string;
   accountNumber: string;
   accountDescription?: string;
+  fund?: { code: string; name: string };
+  accountHead?: { code: string | null; name: string };
 }
-export type BankAccountInput = Omit<BankAccount, "bankAccountId">;
+export type BankAccountInput = Omit<BankAccount, "bankAccountId" | "fund" | "accountHead">;

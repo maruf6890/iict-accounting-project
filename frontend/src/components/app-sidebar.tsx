@@ -23,12 +23,13 @@ import {
   Settings2Icon,
   Coins,
   User,
-  User2Icon
+  User2Icon,
+  LogOutIcon
 } from "lucide-react";
 import Image from "next/image"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 import Link from "next/link"
-import { initialProfile } from "@/components/modules/profile/initial-data"
+import { authApi } from "@/lib/api"
 
 export const data = {
   user: {
@@ -60,10 +61,11 @@ export const data = {
       icon: <Settings2Icon />,
       isActive: true,
       items: [
-        { title: "Fund Control ", url: "/fund-control" },
+        { title: "Fund Control", url: "/fund-control" },
         { title: "Accounts Head ", url: "/chart-of-accounts" },
         { title: "Bank Account Information", url: "/banking" },
-        { title: "Accounting Period", url: "/accounting-periods" }
+        { title: "Accounting Period", url: "/accounting-periods" },
+        { title: "API Keys", url: "/api-keys" }
       ],
     },
     {
@@ -80,47 +82,35 @@ export const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const [user, setUser] = React.useState(() => {
-    return {
-      name: `${initialProfile.firstName} ${initialProfile.lastName}`.trim(),
-      email: initialProfile.email,
-      avatar: initialProfile.profilePhotoUrl,
-      role: initialProfile.role,
-    };
-  });
+  // The signed-in user, kept in localStorage by the API layer and refreshed on
+  // login, on every protected page load, and after profile edits.
+  const [user, setUser] = React.useState({ name: "", email: "", avatar: "" as string | undefined })
 
   React.useEffect(() => {
     const loadProfile = () => {
-      const saved = localStorage.getItem("user_profile");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          setUser({
-            name: `${parsed.firstName} ${parsed.lastName}`.trim() || "Md. Selim",
-            email: parsed.email || "reza.selim@sust.edu",
-            avatar: parsed.profilePhotoUrl,
-            role: parsed.role,
-          });
-        } catch (e) {
-          console.error("Failed to parse user profile in AppSidebar", e);
-        }
-      }
-    };
+      const current = authApi.currentUser()
+      setUser({
+        name: current ? `${current.firstName} ${current.lastName}`.trim() : "",
+        email: current?.email ?? "",
+        avatar: current?.profilePhotoUrl ?? undefined,
+      })
+    }
 
-    loadProfile();
-
-    window.addEventListener("user-profile-updated", loadProfile);
-    window.addEventListener("storage", (e) => {
+    const onStorage = (e: StorageEvent) => {
       if (e.key === "user_profile") {
-        loadProfile();
+        loadProfile()
       }
-    });
+    }
+
+    loadProfile()
+    window.addEventListener("user-profile-updated", loadProfile)
+    window.addEventListener("storage", onStorage)
 
     return () => {
-      window.removeEventListener("user-profile-updated", loadProfile);
-      window.removeEventListener("storage", loadProfile);
-    };
-  }, []);
+      window.removeEventListener("user-profile-updated", loadProfile)
+      window.removeEventListener("storage", onStorage)
+    }
+  }, [])
 
   return (
     <TooltipProvider>
@@ -168,6 +158,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
                   </div>
                 </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="Log out"
+                onClick={async () => {
+                  await authApi.logout()
+                  window.location.href = "/login"
+                }}
+              >
+                <LogOutIcon />
+                <span>Log out</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

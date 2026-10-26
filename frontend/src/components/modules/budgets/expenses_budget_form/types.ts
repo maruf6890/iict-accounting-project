@@ -33,6 +33,10 @@ export const FUNDING_SOURCES: FundingSource[] = ["Own Fund", "Central Revenue Fu
 
 export interface ExpenseLineItem {
   id: string;
+  /** Letter or economic code shown on the printed budget; carried through saves. */
+  code?: string | null;
+  /** Explanatory remarks for the printed budget. */
+  remarks?: string | null;
   name: string;
   fundingSource: FundingSource;
   periods: ExpensePeriods;
@@ -42,6 +46,18 @@ export interface ExpenseCategory {
   id: string;
   code: string;
   name: string;
+  /** Printed-document column headings and remarks; carried through saves. */
+  detailLabels?: Record<string, string> | null;
+  remarks?: string | null;
   collapsed: boolean;
   lineItems: ExpenseLineItem[];
 }
+
+export interface ExpenseGroup {
+  id: string;
+  code: string;
+  name: string;
+  collapsed: boolean;
+  categories: ExpenseCategory[];
+}
+ 

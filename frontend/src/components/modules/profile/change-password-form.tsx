@@ -21,8 +21,8 @@ export function ChangePasswordForm({ onSave }: ChangePasswordFormProps) {
     e.preventDefault();
     setError(null);
 
-    if (values.newPassword.length < 8) {
-      setError("New password must be at least 8 characters.");
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(values.newPassword)) {
+      setError("Use at least 8 characters with upper and lower case letters and a number.");
       return;
     }
     if (values.newPassword !== values.confirmPassword) {
@@ -44,33 +44,28 @@ export function ChangePasswordForm({ onSave }: ChangePasswordFormProps) {
       <div>
         <div className="text-sm font-semibold text-color-base">Change Password</div>
         <p className="text-xs text-color-muted">
-          Choose a new password with at least 8 characters.
+          At least 8 characters with upper and lower case letters and a number. You&apos;ll be signed out
+          everywhere and asked to sign in again.
         </p>
       </div>
 
-      {/*
-        NOTE: same limitation as the accounts module — the base TextInputField
-        has no native "password" type, so these render as plain text inputs.
-        Swap for real password fields (or extend TextInputField with a
-        "password" variant) before shipping to production.
-      */}
       <TextInputField
         title="Current Password"
-        type="text"
+        type="password"
         required
         value={values.currentPassword}
         onChange={(v) => setValues((s) => ({ ...s, currentPassword: (v as string) ?? "" }))}
       />
       <TextInputField
         title="New Password"
-        type="text"
+        type="password"
         required
         value={values.newPassword}
         onChange={(v) => setValues((s) => ({ ...s, newPassword: (v as string) ?? "" }))}
       />
       <TextInputField
         title="Confirm New Password"
-        type="text"
+        type="password"
         required
         value={values.confirmPassword}
         onChange={(v) => setValues((s) => ({ ...s, confirmPassword: (v as string) ?? "" }))}
@@ -86,7 +81,6 @@ export function ChangePasswordForm({ onSave }: ChangePasswordFormProps) {
           type="submit"
           loading={status === "saving"}
           disabled={status === "saving"}
-          onClick={handleSubmit}
         >
           Update password
         </AppButton>

@@ -1,6 +1,6 @@
 // ============================================================================
 // Reports — Ledger
-// Uses the existing FundControl / ChartOfAccount / AccountingPeriod / Voucher
+// Uses the existing ChartOfAccount / AccountingPeriod / Voucher
 // types — nothing new needed there. Just append these below them.
 // ============================================================================
 
@@ -9,7 +9,6 @@ export type LedgerReportFormat = "pdf" | "html";
 /** Search Parameter panel state, once validated by ledgerFilterSchema. */
 export interface LedgerFilters {
   periodId: number;
-  fundControlId: number;
   accountId: number;
   dateFrom: Date;
   dateTo: Date;
@@ -31,7 +30,6 @@ export interface LedgerEntry {
 
 /** Fully assembled report, ready to render as the printed ledger sheet. */
 export interface LedgerReport {
-  fundControlName: string;
   accountCode: string;
   accountHeadName: string;
   dateFromLabel: string;

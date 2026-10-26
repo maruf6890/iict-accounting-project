@@ -1,4 +1,5 @@
-import { Permission, Role, UploadedFile } from "@/components/accounts";
+import type { ActivityEntry, BackendUser } from "@/lib/api";
+import type { Permission, Role, UploadedFile } from "../accounts/types";
 
 // ---------------------------------------------------------------------------
 // Types for the User Profile module (self-service: "my account"), as
@@ -7,17 +8,8 @@ import { Permission, Role, UploadedFile } from "@/components/accounts";
 // than redeclared, since they're the same underlying concepts.
 // ---------------------------------------------------------------------------
 
-export interface ProfileData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  role: Role;
-  permissions: Permission[];
-  profilePhotoUrl?: string;
-  signatureUrl?: string;
-  password: string;
-}
+/** The signed-in user, as returned by GET /api/v1/auth/me. */
+export type ProfileData = BackendUser;
 
 export interface ProfileInfoValues {
   firstName: string;
@@ -32,11 +24,4 @@ export interface ChangePasswordValues {
   confirmPassword: string;
 }
 
-export interface ActivityEntry {
-  id: string;
-  action: string;
-  timestamp: string;
-  detail?: string;
-}
-
-export type { UploadedFile };
+export type { ActivityEntry, Permission, Role, UploadedFile };

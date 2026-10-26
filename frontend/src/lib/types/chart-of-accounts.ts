@@ -2,7 +2,6 @@ import type { AccountGroup } from "./common";
 
 export interface ChartOfAccount {
   accountId: number;
-  fundControlId: number;
   parentAccountId?: number | null;
   accountLevel: number;
   accountHead: string;

@@ -2,12 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { voucherConfigurations, nextIdFor } from "@/lib/mock/store";
 import { voucherConfigurationSchema } from "@/lib/schemas";
 
-export async function GET(req: NextRequest) {
-  const fundControlId = req.nextUrl.searchParams.get("fundControlId");
-  const items = fundControlId
-    ? voucherConfigurations.filter((c) => c.fundControlId === Number(fundControlId))
-    : voucherConfigurations;
-  return NextResponse.json(items);
+export async function GET() {
+  return NextResponse.json(voucherConfigurations);
 }
 
 export async function POST(req: NextRequest) {

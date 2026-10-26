@@ -11,7 +11,6 @@ export interface VoucherDetail {
 
 export interface Voucher {
   voucherId: number;
-  fundControlId: number;
   periodId: number;
   voucherConfigId: number;
   costCentreId?: number | null;

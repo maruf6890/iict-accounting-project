@@ -27,7 +27,7 @@ export function SectionBlock(props: SectionBlockProps) {
           <ChevronRight size={15} className="text-color-muted" />
         )}
         <span className="font-mono text-xs text-color-muted">{section.code}</span>
-        <span className="text-sm font-semibold text-color-base">{section.name} ({section.nameBn})</span>
+        <span className="text-sm font-semibold text-color-base">{section.name} </span>
         <span className="ml-auto hidden gap-3 sm:flex">
           {PERIODS.map((p) => (
             <span

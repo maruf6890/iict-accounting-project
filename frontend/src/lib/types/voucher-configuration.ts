@@ -2,7 +2,6 @@ import type { TransactionType, VoucherType } from "./common";
 
 export interface VoucherConfiguration {
   voucherConfigId: number;
-  fundControlId: number;
   periodId: number;
   transactionType: TransactionType;
   voucherType: VoucherType;

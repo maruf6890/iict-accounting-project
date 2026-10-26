@@ -27,7 +27,8 @@ interface AddBudgetFormValues {
 
 interface AddBudgetModalProps {
   module: BudgetModule;
-  onCreate: (input: CreateBudgetInput) => void;
+  /** Resolve to false to keep the modal open (e.g. the save failed). */
+  onCreate: (input: CreateBudgetInput) => void | boolean | Promise<void | boolean>;
 }
 
 export function AddBudgetModal({ module, onCreate }: AddBudgetModalProps) {
@@ -53,8 +54,8 @@ export function AddBudgetModal({ module, onCreate }: AddBudgetModalProps) {
     if (!getValues("titleBn")) setValue("titleBn", suggestion.bn);
   }
 
-  function onSubmit(values: AddBudgetFormValues) {
-    onCreate({ ...values, module });
+  async function onSubmit(values: AddBudgetFormValues) {
+    if ((await onCreate({ ...values, module })) === false) return;
     reset();
     setOpen(false);
   }

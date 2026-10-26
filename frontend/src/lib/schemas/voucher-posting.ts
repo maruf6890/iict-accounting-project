@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const voucherPostingFilterSchema = z
   .object({
-    fundControlIds: z.array(z.number().int()).min(1, "Select at least one fund control"),
     transactionType: z.enum(["PAYMENT", "RECEIVE", "ADJUSTMENT", "TRANSFER"]).optional(),
     voucherDateFrom: z.string().min(1, "From date is required"),
     voucherDateTo: z.string().min(1, "To date is required"),

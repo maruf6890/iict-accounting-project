@@ -1,5 +1,5 @@
 import { nextId } from "./id";
-import { ExpenseCategory, ExpenseLineItem, ExpensePeriodValue } from "./types";
+import { ExpenseCategory, ExpenseGroup, ExpenseLineItem, ExpensePeriodValue } from "./types";
 
 export function emptyPeriodValue(): ExpensePeriodValue {
   return {
@@ -32,5 +32,15 @@ export function emptyCategory(code = "", name = ""): ExpenseCategory {
     name,
     collapsed: false,
     lineItems: [emptyLineItem()],
+  };
+}
+
+export function emptyGroup(code = "", name = ""): ExpenseGroup {
+  return {
+    id: nextId("grp"),
+    code,
+    name,
+    collapsed: false,
+    categories: [emptyCategory()],
   };
 }

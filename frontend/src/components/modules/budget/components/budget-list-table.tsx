@@ -18,14 +18,18 @@ import {
 } from "@/components/ui/tooltip";
 import { formatDate } from "@/lib/budget/format";
 import type { BudgetListItem } from "@/lib/types/budget";
-import { Download, Eye, Pencil } from "lucide-react";
+import { Download, Eye, Loader2, Trash2 } from "lucide-react";
+import { BUDGET_STATUS_CLASS, BUDGET_STATUS_LABEL, isEditable } from "../status";
 
 interface BudgetListTableProps {
   items: BudgetListItem[];
   onDownload: (item: BudgetListItem) => void;
+  onDelete: (item: BudgetListItem) => void;
+  /** Id of the budget whose PDF is being generated. */
+  downloadingId?: string | null;
 }
 
-export function BudgetListTable({ items, onDownload }: BudgetListTableProps) {
+export function BudgetListTable({ items, onDownload, onDelete, downloadingId }: BudgetListTableProps) {
   return (
     <div className="rounded-lg border">
       <Table>
@@ -41,7 +45,6 @@ export function BudgetListTable({ items, onDownload }: BudgetListTableProps) {
         <TableBody>
           {items.map((item) => {
             const workspaceHref = `/budget/${item.id}`;
-            const editHref = `/budget/${item.id}/edit`;
 
             return (
               <TableRow key={item.id}>
@@ -70,10 +73,8 @@ export function BudgetListTable({ items, onDownload }: BudgetListTableProps) {
                 </TableCell>
 
                 <TableCell>
-                  <Badge
-                    variant={item.status === "finalized" ? "default" : "outline"}
-                  >
-                    {item.status === "finalized" ? "Finalized" : "Draft"}
+                  <Badge variant="outline" className={`border-transparent ${BUDGET_STATUS_CLASS[item.status]}`}>
+                    {BUDGET_STATUS_LABEL[item.status]}
                   </Badge>
                 </TableCell>
 
@@ -89,12 +90,13 @@ export function BudgetListTable({ items, onDownload }: BudgetListTableProps) {
         variant="secondary"
         size="icon"
         onClick={() => onDownload(item)}
-        aria-label="Download"
+        disabled={downloadingId === item.id}
+        aria-label="Download PDF"
       >
-        <Download className="h-4 w-4" />
+        {downloadingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
       </Button>
     </TooltipTrigger>
-    <TooltipContent>Download</TooltipContent>
+    <TooltipContent>Download PDF</TooltipContent>
   </Tooltip>
 
   <Tooltip>
@@ -107,6 +109,17 @@ export function BudgetListTable({ items, onDownload }: BudgetListTableProps) {
     </TooltipTrigger>
     <TooltipContent>View</TooltipContent>
   </Tooltip>
+
+  {isEditable(item.status) && (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="secondary" size="icon" onClick={() => onDelete(item)} aria-label="Delete">
+          <Trash2 className="h-4 w-4 text-destructive" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Delete draft</TooltipContent>
+    </Tooltip>
+  )}
 
 
 </div>

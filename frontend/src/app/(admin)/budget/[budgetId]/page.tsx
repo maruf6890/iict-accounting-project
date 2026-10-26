@@ -1,4 +1,6 @@
-import { BudgetDetailView } from "@/components/modules/budgets";
-export default async function IncomeBudgetWorkspacePage() {
-  return <BudgetDetailView/>;
+import { BudgetWorkspace } from "@/components/modules/budgets/budget-workspace";
+
+export default async function BudgetDetailPage({ params }: { params: Promise<{ budgetId: string }> }) {
+  const { budgetId } = await params;
+  return <BudgetWorkspace budgetId={budgetId} />;
 }

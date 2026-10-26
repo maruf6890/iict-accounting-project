@@ -2,8 +2,6 @@ import type { TransactionMode, TransactionType } from "./common";
 
 export interface VoucherPosting {
   voucherId: number;
-  fundControlId: number;
-  fundControlName: string;
   transactionType: TransactionType;
   voucherType: string;
   voucherNo: string;
@@ -18,7 +16,6 @@ export interface VoucherPosting {
 }
 
 export interface VoucherPostingFilter {
-  fundControlIds: number[];
   transactionType?: TransactionType;
   voucherDateFrom: string;
   voucherDateTo: string;

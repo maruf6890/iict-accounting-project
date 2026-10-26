@@ -210,12 +210,5 @@ export interface BudgetDocument {
   details: Record<string, DetailRow[]>;
 }
 
-/** Shape used by the list page cards */
-export interface BudgetListItem {
-  id: string;
-  title: string;
-  titleBn?: string;
-  financialYear: string;
-  status: BudgetStatus;
-  updatedAt: string;
-}
+/** Shape used by the list page: a budget as returned by GET /api/v1/budgets. */
+export type BudgetListItem = import("@/lib/api").Budget;

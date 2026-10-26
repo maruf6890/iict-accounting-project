@@ -1,7 +1,5 @@
-import { UserAccount } from "./types";
-
 interface UserAvatarProps {
-  user: Pick<UserAccount, "firstName" | "lastName" | "profilePhotoUrl">;
+  user: { firstName: string; lastName: string; profilePhotoUrl?: string | null };
   size?: number;
 }
 
@@ -9,7 +7,7 @@ export function UserAvatar({ user, size = 32 }: UserAvatarProps) {
   const initials = `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase();
 
   if (user.profilePhotoUrl) {
-    // eslint-disable-next-line @next/next/no-img-element -- preview URLs are blob: URLs, not static assets
+    // eslint-disable-next-line @next/next/no-img-element -- photos are served from /uploads by the backend
     return (
       <img
         src={user.profilePhotoUrl}

@@ -19,8 +19,8 @@ export type BankBranchFormValues = z.infer<typeof bankBranchSchema>;
 
 export const bankAccountSchema = z.object({
   branchId: z.number({ error: "Branch is required" }).int(),
-  fundControlId: z.number({ error: "Fund control is required" }).int(),
-  chartOfAccountId: z.number({ error: "Chart of account is required" }).int(),
+  fundId: z.number({ error: "Fund is required" }).int().positive("Fund is required"),
+  accountHeadId: z.string({ error: "Account head is required" }).min(1, "Account head is required"),
   accountName: z.string().min(1, "Account name is required").max(150),
   accountNumber: z.string().min(1, "Account number is required").max(60),
   accountDescription: z.string().max(255).optional(),

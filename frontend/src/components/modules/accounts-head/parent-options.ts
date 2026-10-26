@@ -1,5 +1,5 @@
 import { buildTree, descendantIds } from "./build-tree";
-import { AccountNode } from "./types";
+import { AccountHead, AccountTreeNode } from "./types";
 
 export interface ParentOption {
   label: string;
@@ -7,26 +7,27 @@ export interface ParentOption {
 }
 
 /**
- * Flattened, indented list of every node as a potential parent, excluding
- * the node being edited and all of its descendants — parenting a node under
- * its own descendant would create a cycle.
+ * Indented list of the fund's groups as possible parents. Heads can't hold
+ * children, and the node being edited plus its descendants are left out —
+ * parenting a node under its own descendant would create a cycle.
  */
-export function parentOptions(nodes: AccountNode[], excludeId?: string): ParentOption[] {
+export function parentOptions(nodes: AccountHead[], excludeId?: string): ParentOption[] {
   const excluded = new Set<string>(
     excludeId ? [excludeId, ...descendantIds(nodes, excludeId)] : []
   );
-  const tree = buildTree(nodes);
   const options: ParentOption[] = [];
 
-  function walk(list: ReturnType<typeof buildTree>, depth: number) {
+  function walk(list: AccountTreeNode[], depth: number) {
     list.forEach((n) => {
+      if (!n.isGroup) return;
       if (!excluded.has(n.id)) {
-        options.push({ label: `${"— ".repeat(depth)}${n.nameEn}`, value: n.id });
+        const code = n.code ? `${n.code} · ` : "";
+        options.push({ label: `${"— ".repeat(depth)}${code}${n.nameEn}`, value: n.id });
       }
       walk(n.children, depth + 1);
     });
   }
 
-  walk(tree, 0);
+  walk(buildTree(nodes), 0);
   return options;
 }

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 import { DeleteDialog } from "@/components/base/delete-dialog";
 import { PageHeader } from "@/components/layout/page-header";
 import { BankBranchForm } from "@/components/modules/banking/bank-branch-form";
@@ -15,6 +16,7 @@ import type { BankBranchFormValues } from "@/lib/schemas";
 import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
 
+const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
 
 export default function BankDetailPage() {
   const router = useRouter();
@@ -29,44 +31,45 @@ export default function BankDetailPage() {
   const [editingBranch, setEditingBranch] = React.useState<BankBranch | undefined>();
   const [deletingBranch, setDeletingBranch] = React.useState<BankBranch | undefined>();
 
+  // Refetches without blanking the page, so the list updates in place after a save.
+  const load = React.useCallback(async () => {
+    try {
+      const banks = await bankApi.list();
+      const selectedBank = banks.find((item) => item.bankCode === bankKey || String(item.bankId) === bankKey);
+      setBank(selectedBank);
+      setBranches(selectedBank ? await bankBranchApi.list(selectedBank.bankId) : []);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [bankKey]);
+
   React.useEffect(() => {
     if (!bankKey) {
       router.replace("/banking");
       return;
     }
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading(true);
-    Promise.all([bankApi.list(), bankBranchApi.list()]).then(([banks, bankBranches]) => {
-      const selectedBank = banks.find((item) => String(item.bankId) === bankKey);
-      setBank(selectedBank);
-      setBranches(
-        selectedBank ? bankBranches.filter((branch) => branch.bankId === selectedBank.bankId) : []
-      );
-      setLoading(false);
-    });
-  }, [bankKey, router]);
+    void load();
+  }, [bankKey, load, router]);
 
   async function submitBranch(values: BankBranchFormValues) {
     setSubmitting(true);
     try {
       if (editingBranch) await bankBranchApi.update(editingBranch.branchId, values);
       else await bankBranchApi.create(values);
+      toast.success(editingBranch ? "Branch updated" : "Branch created");
       setBranchFormOpen(false);
       setEditingBranch(undefined);
-      setLoading(true);
-      const [banks, bankBranches] = await Promise.all([bankApi.list(), bankBranchApi.list()]);
-      console.log("BANKS:", banks);
-      console.log("BRANCHES:", bankBranches);
-      const selectedBank = banks.find((item) => item.bankCode === bankKey || String(item.bankId) === bankKey);
-      setBank(selectedBank);
-      setBranches(selectedBank ? bankBranches.filter((branch) => branch.bankId === selectedBank.bankId) : []);
+      await load();
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setSubmitting(false);
     }
   }
 
-  if (loading) {
+  if (loading && !bank) {
     return <p className="text-sm text-muted">Loading…</p>;
   }
 
@@ -95,7 +98,14 @@ export default function BankDetailPage() {
         </div>
 
         <div className="flex justify-end">
-          <AppButton onClick={() => setBranchFormOpen(true)}>+ Add Branch</AppButton>
+          <AppButton
+            onClick={() => {
+              setEditingBranch(undefined);
+              setBranchFormOpen(true);
+            }}
+          >
+            + Add Branch
+          </AppButton>
         </div>
 
         <BankBranchList
@@ -129,11 +139,11 @@ export default function BankDetailPage() {
             setSubmitting(true);
             try {
               await bankBranchApi.remove(deletingBranch.branchId);
+              toast.success("Branch deleted");
               setDeletingBranch(undefined);
-              const [banks, bankBranches] = await Promise.all([bankApi.list(), bankBranchApi.list()]);
-              const selectedBank = banks.find((item) => item.bankCode === bankKey || String(item.bankId) === bankKey);
-              setBank(selectedBank);
-              setBranches(selectedBank ? bankBranches.filter((branch) => branch.bankId === selectedBank.bankId) : []);
+              await load();
+            } catch (err) {
+              toast.error(errorMessage(err));
             } finally {
               setSubmitting(false);
             }

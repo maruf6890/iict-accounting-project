@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export const chartOfAccountSchema = z.object({
-  fundControlId: z.number({ required_error: "Fund control is required" }).int(),
   parentAccountId: z.number().int().nullable().optional(),
   accountLevel: z.number().int().min(1).default(1),
   accountHead: z.string().min(1, "Account head is required").max(255),

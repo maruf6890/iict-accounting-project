@@ -1,5 +1,4 @@
 export * from "./client";
-export * from "./fund-control";
 export * from "./chart-of-accounts";
 export * from "./cost-centre";
 export * from "./accounting-period";
@@ -7,3 +6,9 @@ export * from "./banking";
 export * from "./voucher-configuration";
 export * from "./voucher";
 export * from "./users";
+export * from "./backend";
+export * from "./auth";
+export * from "./funds";
+export * from "./account-heads";
+export * from "./api-keys";
+export * from "./budgets";

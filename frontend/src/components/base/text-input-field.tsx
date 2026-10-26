@@ -132,7 +132,9 @@ export function TextInputField({
   };
 
   const fieldClassName = cn(
-    "border-base hover:border-hover focus-visible:border-hover min-h-[36px] focus-visible:outline-none  focus-visible:ring-0 ",
+    "border-base hover:border-hover focus-visible:border-hover focus-visible:outline-none focus-visible:ring-0",
+    // The textarea grows with its content, so it needs a real multi-line minimum height.
+    type === "textarea" ? "min-h-24 resize-y" : "min-h-[36px]",
     inputClassName
   );
 

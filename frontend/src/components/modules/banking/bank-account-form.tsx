@@ -7,16 +7,29 @@ import { TextInputField } from "@/components/base/text-input-field";
 import { SelectField } from "@/components/base/select-field";
 import { Button } from "@/components/ui/button";
 import { bankAccountSchema, type BankAccountFormValues } from "@/lib/schemas";
-import type { BankAccount, BankBranch, ChartOfAccount, FundControl } from "@/lib/types";
+import { accountHeadApi, type AccountHead, type Fund } from "@/lib/api";
+import type { BankAccount, BankBranch } from "@/lib/types";
 
 const DEFAULTS: BankAccountFormValues = {
   branchId: 0,
-  fundControlId: 0,
-  chartOfAccountId: 0,
+  fundId: 0,
+  accountHeadId: "",
   accountName: "",
   accountNumber: "",
   accountDescription: "",
 };
+
+const toValues = (initial?: BankAccount, initialBranchId?: number): BankAccountFormValues =>
+  initial
+    ? {
+        branchId: initial.branchId,
+        fundId: initial.fundId,
+        accountHeadId: initial.accountHeadId,
+        accountName: initial.accountName,
+        accountNumber: initial.accountNumber,
+        accountDescription: initial.accountDescription ?? "",
+      }
+    : { ...DEFAULTS, branchId: initialBranchId ?? 0 };
 
 export function BankAccountForm({
   open,
@@ -24,8 +37,7 @@ export function BankAccountForm({
   initial,
   initialBranchId,
   branches,
-  fundControls,
-  chartOfAccounts,
+  funds,
   onSubmit,
   submitting,
 }: {
@@ -34,21 +46,49 @@ export function BankAccountForm({
   initial?: BankAccount;
   initialBranchId?: number;
   branches: BankBranch[];
-  fundControls: FundControl[];
-  chartOfAccounts: ChartOfAccount[];
+  funds: Fund[];
   onSubmit: (values: BankAccountFormValues) => void;
   submitting?: boolean;
 }) {
-  const defaultValues = initial ?? { ...DEFAULTS, branchId: initialBranchId ?? 0 };
-  const { handleSubmit, control, reset, watch, formState: { errors } } = useForm<BankAccountFormValues>({
+  const { handleSubmit, control, reset, watch, setValue, formState: { errors } } = useForm<BankAccountFormValues>({
     resolver: zodResolver(bankAccountSchema),
-    defaultValues,
+    defaultValues: toValues(initial, initialBranchId),
   });
   React.useEffect(() => {
-    if (open) reset(initial ?? { ...DEFAULTS, branchId: initialBranchId ?? 0 });
+    if (open) reset(toValues(initial, initialBranchId));
   }, [open, initial, initialBranchId, reset]);
 
-  const fundControlId = watch("fundControlId");
+  // Account heads come from the selected fund; groups can't hold a bank account.
+  const fundId = watch("fundId");
+  const [heads, setHeads] = React.useState<AccountHead[]>([]);
+  const [headsLoading, setHeadsLoading] = React.useState(false);
+  React.useEffect(() => {
+    if (!open || !fundId) {
+      setHeads([]);
+      return;
+    }
+    let cancelled = false;
+    setHeadsLoading(true);
+    accountHeadApi
+      .listByFund(fundId)
+      .then((rows) => !cancelled && setHeads(rows.filter((h) => !h.isGroup)))
+      .catch(() => !cancelled && setHeads([]))
+      .finally(() => !cancelled && setHeadsLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [open, fundId]);
+
+  const fundOptions = funds
+    .filter((f) => f.isActive || f.id === initial?.fundId)
+    .map((f) => ({ label: `${f.code} · ${f.nameEn}`, value: String(f.id) }));
+
+  const headOptions = heads
+    .filter((h) => h.isActive || h.id === initial?.accountHeadId)
+    .map((h) => ({
+      label: `${h.code ? `${h.code} · ` : ""}${h.nameEn}${h.group ? ` (${h.group.nameEn})` : ""}`,
+      value: h.id,
+    }));
 
   return (
     <Modal
@@ -83,38 +123,43 @@ export function BankAccountForm({
           )}
         />
         <Controller
-          name="fundControlId"
+          name="fundId"
           control={control}
           render={({ field }) => (
             <SelectField
-              title="Fund Control"
+              title="Fund"
               required
               searchable
-              options={fundControls.map((f) => ({ label: f.fundControlName, value: String(f.fundControlId) }))}
+              options={fundOptions}
               value={field.value ? String(field.value) : undefined}
-              onChange={(v) => field.onChange(Number(v))}
-              tip={errors.fundControlId?.message}
+              onChange={(v) => {
+                field.onChange(Number(v));
+                // A head from the previous fund is no longer valid.
+                setValue("accountHeadId", "");
+              }}
+              tip={errors.fundId?.message}
             />
           )}
         />
         <Controller
-          name="chartOfAccountId"
+          name="accountHeadId"
           control={control}
           render={({ field }) => (
             <SelectField
-              title="Chart Of Account"
+              title="Account head"
+              subtitle={fundId ? "Heads in the selected fund" : "Pick a fund first"}
               required
               searchable
-              options={chartOfAccounts
-                .filter((a) => a.fundControlId === fundControlId)
-                .map((a) => ({ label: `${a.accountCode} — ${a.accountHead}`, value: String(a.accountId) }))}
-              value={field.value ? String(field.value) : undefined}
-              onChange={(v) => field.onChange(Number(v))}
-              tip={errors.chartOfAccountId?.message}
+              disabled={!fundId || headsLoading}
+              placeholder={headsLoading ? "Loading…" : undefined}
+              options={headOptions}
+              value={field.value || undefined}
+              onChange={(v) => field.onChange(v as string)}
+              tip={errors.accountHeadId?.message}
             />
           )}
         />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Controller
             name="accountName"
             control={control}

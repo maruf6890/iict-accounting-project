@@ -1,50 +1,117 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import PageWrapper from "@/components/base/PageWrapper";
+import { AppButton } from "@/components/base/AppButton";
+import { SelectField } from "@/components/base/select-field";
+import { TextInputField } from "@/components/base/text-input-field";
+import { accountHeadApi, fundApi, type Fund } from "@/lib/api";
 import { AccountFormModal } from "./account-form-modal";
 import { AccountTreeTable } from "./account-tree-table";
 import { buildTree } from "./build-tree";
 import { DeleteAccountDialog } from "./delete-account-dialog";
-import { formValuesToNode } from "./factories";
-import { seedAccounts } from "./seed-accounts";
-import { AccountFormValues, AccountNode, AccountTreeNode } from "./types";
-import PageWrapper from "@/components/base/PageWrapper";
-import { AppButton } from "@/components/base/AppButton";
+import { AccountFormValues, AccountHead, AccountTreeNode } from "./types";
 
-export interface ChartOfAccountsPageProps {
-  /** Defaults to the GL index imported from the uploaded workbook. */
-  initialAccounts?: AccountNode[];
-  /** Fires on every change with the full flat account list, for API sync. */
-  onChange?: (accounts: AccountNode[]) => void;
+const LAST_FUND_KEY = "accounts_head_fund";
+const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
+
+function readLastFund(): string | null {
+  try {
+    return localStorage.getItem(LAST_FUND_KEY);
+  } catch {
+    return null;
+  }
 }
 
-export function ChartOfAccountsPage({
-  initialAccounts = seedAccounts,
-  onChange,
-}: ChartOfAccountsPageProps) {
-  const [accounts, setAccounts] = useState<AccountNode[]>(initialAccounts);
+/** Keeps matching rows plus every ancestor, so search results still show their group. */
+function filterWithAncestors(nodes: AccountHead[], term: string): AccountHead[] {
+  const q = term.trim().toLowerCase();
+  if (!q) return nodes;
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const keep = new Set<string>();
+  for (const n of nodes) {
+    const hit = [n.code, n.nameEn, n.nameBn].some((v) => v?.toLowerCase().includes(q));
+    if (!hit) continue;
+    for (let cur: AccountHead | undefined = n; cur && !keep.has(cur.id); cur = cur.parentId ? byId.get(cur.parentId) : undefined) {
+      keep.add(cur.id);
+    }
+  }
+  return nodes.filter((n) => keep.has(n.id));
+}
+
+export function ChartOfAccountsPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [funds, setFunds] = useState<Fund[]>([]);
+  const [fundCode, setFundCode] = useState<string | null>(null);
+  const [accounts, setAccounts] = useState<AccountHead[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [mode, setMode] = useState<"create" | "edit">("create");
-  const [editingNode, setEditingNode] = useState<AccountNode | undefined>(undefined);
+  const [editingNode, setEditingNode] = useState<AccountHead | undefined>(undefined);
   const [initialParentId, setInitialParentId] = useState<string | null>(null);
+  const [deletingNode, setDeletingNode] = useState<AccountHead | null>(null);
 
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deletingNode, setDeletingNode] = useState<AccountNode | null>(null);
+  const fund = funds.find((f) => f.code === fundCode);
 
-  const tree = useMemo(() => buildTree(accounts), [accounts]);
+  // Load funds once and pick the one from ?fund=, else the last used, else the first.
+  useEffect(() => {
+    fundApi
+      .list()
+      .then((list) => {
+        setFunds(list);
+        const wanted = searchParams.get("fund") ?? readLastFund();
+        const initial = list.find((f) => f.code === wanted) ?? list.find((f) => f.isActive) ?? list[0];
+        setFundCode(initial?.code ?? null);
+        if (!initial) setLoading(false);
+      })
+      .catch((err) => {
+        toast.error(errorMessage(err));
+        setLoading(false);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const update = (next: AccountNode[]) => {
-    setAccounts(next);
-    onChange?.(next);
+  const loadAccounts = useCallback(async () => {
+    if (!fund) return;
+    setLoading(true);
+    try {
+      setAccounts(await accountHeadApi.listByFund(fund.id));
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [fund]);
+
+  useEffect(() => {
+    loadAccounts();
+  }, [loadAccounts]);
+
+  const selectFund = (code: string) => {
+    setFundCode(code);
+    setSearch("");
+    try {
+      localStorage.setItem(LAST_FUND_KEY, code);
+    } catch {
+      // remembering the fund is only a convenience
+    }
+    router.replace(`/chart-of-accounts?fund=${encodeURIComponent(code)}`, { scroll: false });
   };
 
-  const openCreate = (parentId: string | null = null) => {
+  const tree = useMemo(() => buildTree(filterWithAncestors(accounts, search)), [accounts, search]);
+
+  const openCreate = (parent: AccountTreeNode | null = null) => {
     setMode("create");
     setEditingNode(undefined);
-    setInitialParentId(parentId);
+    setInitialParentId(parent?.id ?? null);
     setModalOpen(true);
   };
 
@@ -54,69 +121,126 @@ export function ChartOfAccountsPage({
     setModalOpen(true);
   };
 
-  const handleSubmit = (values: AccountFormValues) => {
-    if (mode === "create") {
-      const node = formValuesToNode(values, undefined, accounts.length + 1);
-      update([...accounts, node]);
-    } else if (editingNode) {
-      const updated = formValuesToNode(values, editingNode, editingNode.sortOrder);
-      update(accounts.map((a) => (a.id === editingNode.id ? updated : a)));
+  const handleSubmit = async (values: AccountFormValues) => {
+    if (!fund) return;
+    setSubmitting(true);
+    const payload = {
+      fundId: fund.id,
+      code: values.code.trim() || null,
+      nameEn: values.nameEn.trim(),
+      nameBn: values.nameBn.trim() || null,
+      accountType: values.accountType,
+      parentId: values.parentId,
+      isGroup: values.isGroup,
+      isActive: values.isActive,
+    };
+    try {
+      if (mode === "create") {
+        const siblings = accounts.filter((a) => a.parentId === values.parentId);
+        await accountHeadApi.create({
+          ...payload,
+          sortOrder: siblings.reduce((max, a) => Math.max(max, a.sortOrder), 0) + 1,
+        });
+        toast.success(values.isGroup ? "Group created" : "Account head created");
+      } else if (editingNode) {
+        await accountHeadApi.update(editingNode.id, payload);
+        toast.success("Changes saved");
+      }
+      setModalOpen(false);
+      await loadAccounts();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const requestDelete = (node: AccountTreeNode) => {
-    setDeletingNode(node);
-    setDeleteOpen(true);
-  };
+  const deletingHasChildren = deletingNode ? accounts.some((a) => a.parentId === deletingNode.id) : false;
 
-  const deletingHasChildren = deletingNode
-    ? accounts.some((a) => a.parentId === deletingNode.id)
-    : false;
-
-  const confirmDelete = () => {
-    if (deletingNode && !deletingHasChildren) {
-      update(accounts.filter((a) => a.id !== deletingNode.id));
+  const confirmDelete = async () => {
+    if (!deletingNode || deletingHasChildren) return;
+    setSubmitting(true);
+    try {
+      await accountHeadApi.remove(deletingNode.id);
+      toast.success("Deleted");
+      setDeletingNode(null);
+      await loadAccounts();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setSubmitting(false);
     }
-    setDeleteOpen(false);
-    setDeletingNode(null);
   };
+
+  const groupCount = accounts.filter((a) => a.isGroup).length;
 
   return (
     <PageWrapper>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold text-color-base">Accounts Head</h1>
-          <p className="text-sm text-color-muted">
-           Create and manage your all accounts head.
-          </p>
+          <p className="text-sm text-color-muted">Groups and account heads for the selected fund.</p>
         </div>
-        <AppButton type="button" onClick={() => openCreate(null)}>
+        <AppButton type="button" onClick={() => openCreate(null)} disabled={!fund}>
           <Plus size={16} /> Add group
         </AppButton>
       </div>
 
+      <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg bg-section p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
+        <SelectField
+          title="Fund control"
+          searchable
+          options={funds.map((f) => ({
+            label: `${f.code} · ${f.nameEn}${f.isActive ? "" : " (inactive)"}`,
+            value: f.code,
+          }))}
+          value={fundCode ?? undefined}
+          onChange={(v) => selectFund(v as string)}
+        />
+        <TextInputField
+          title="Search"
+          placeholder="Code or name"
+          value={search}
+          onChange={(v) => setSearch(String(v ?? ""))}
+        />
+        <p className="pb-2 text-xs text-color-muted">
+          {groupCount} groups · {accounts.length - groupCount} heads
+        </p>
+      </div>
+
       <AccountTreeTable
         tree={tree}
+        loading={loading}
+        emptyMessage={
+          !fund
+            ? "Create a fund under Fund Control first."
+            : search
+              ? "No groups or heads match your search."
+              : "This fund has no groups yet. Add one to start."
+        }
         onEdit={openEdit}
-        onAddChild={(parentId) => openCreate(parentId)}
-        onDelete={requestDelete}
+        onAddChild={openCreate}
+        onDelete={setDeletingNode}
       />
 
       <AccountFormModal
         open={modalOpen}
         onOpenChange={setModalOpen}
         mode={mode}
+        fundName={fund ? `${fund.code} · ${fund.nameEn}` : ""}
         allNodes={accounts}
         editingNode={editingNode}
         initialParentId={initialParentId}
+        submitting={submitting}
         onSubmit={handleSubmit}
       />
 
       <DeleteAccountDialog
         node={deletingNode}
         hasChildren={deletingHasChildren}
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
+        open={!!deletingNode}
+        onOpenChange={(o) => !o && setDeletingNode(null)}
+        loading={submitting}
         onConfirm={confirmDelete}
       />
     </PageWrapper>

@@ -1,4 +1,3 @@
-import { nextId } from "./id";
 import { UserAccount, UserFormValues } from "./types";
 
 export function emptyFormValues(): UserFormValues {
@@ -7,8 +6,10 @@ export function emptyFormValues(): UserFormValues {
     lastName: "",
     email: "",
     phone: "",
+    jobTitle: "",
     password: "",
-    role: "Accountant",
+    role: "accountant",
+    isActive: true,
     permissions: [],
     profilePhoto: [],
     signature: [],
@@ -22,29 +23,12 @@ export function userToFormValues(user: UserAccount): UserFormValues {
     lastName: user.lastName,
     email: user.email,
     phone: user.phone,
+    jobTitle: user.jobTitle,
     password: "",
     role: user.role,
+    isActive: user.isActive,
     permissions: user.permissions,
     profilePhoto: [],
     signature: [],
-  };
-}
-
-/**
- * Converts submitted form values into a UserAccount. When `existing` is
- * passed (edit mode) and no new photo/signature was uploaded, the previous
- * URLs are kept rather than cleared.
- */
-export function formValuesToUser(values: UserFormValues, existing?: UserAccount): UserAccount {
-  return {
-    id: existing?.id ?? nextId("user"),
-    firstName: values.firstName,
-    lastName: values.lastName,
-    email: values.email,
-    phone: values.phone,
-    role: values.role,
-    permissions: values.permissions,
-    profilePhotoUrl: values.profilePhoto?.[0]?.previewUrl ?? existing?.profilePhotoUrl,
-    signatureUrl: values.signature?.[0]?.previewUrl ?? existing?.signatureUrl,
   };
 }

@@ -1,93 +1,81 @@
 "use client";
 
-import { useState, useEffect } from "react";
-
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import PageWrapper from "@/components/base/PageWrapper";
+import { authApi, profileApi } from "@/lib/api";
 import { AccessSummaryCard } from "./access-summary-card";
 import { ActivityLogCard } from "./activity-log-card";
 import { ChangePasswordForm } from "./change-password-form";
 import { profileToInfoValues } from "./factories";
-import { initialActivity, initialProfile } from "./initial-data";
 import { PhotoCard } from "./photo-card";
 import { ProfileHeaderCard } from "./profile-header-card";
 import { ProfileInfoForm } from "./profile-info-form";
 import { ProfileTabKey, ProfileTabs } from "./profile-tabs";
 import { SignatureCard } from "./signature-card";
 import { ActivityEntry, ChangePasswordValues, ProfileData, ProfileInfoValues } from "./types";
-import { UploadedFile } from "../accounts/types";
-import PageWrapper from "@/components/base/PageWrapper";
-import { useRouter } from "next/navigation";
 
-export interface UserProfilePageProps {
-  initialProfile?: ProfileData;
-  initialActivity?: ActivityEntry[];
-  onSaveInfo?: (values: ProfileInfoValues) => void | Promise<void>;
-  onChangePassword?: (values: ChangePasswordValues) => void | Promise<void>;
-  onUploadPhoto?: (file: UploadedFile | null) => void | Promise<void>;
-  onUploadSignature?: (file: UploadedFile | null) => void | Promise<void>;
-  onLogout?: () => void;
-}
+const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
 
-export function UserProfilePage({
-  initialProfile: seedProfile = initialProfile,
-  initialActivity: seedActivity = initialActivity,
-  onSaveInfo,
-  onChangePassword,
-  onUploadPhoto,
-  onUploadSignature,
-  onLogout,
-}: UserProfilePageProps) {
-  const [profile, setProfile] = useState<ProfileData>(seedProfile);
+export function UserProfilePage() {
+  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [activity, setActivity] = useState<ActivityEntry[]>([]);
+  const [activityLoading, setActivityLoading] = useState(true);
   const [tab, setTab] = useState<ProfileTabKey>("profile");
-  const router = useRouter();
+
+  const loadActivity = useCallback(async () => {
+    try {
+      setActivity(await profileApi.activity());
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setActivityLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const saved = localStorage.getItem("user_profile");
-    if (saved) {
-      try {
-        setProfile(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to parse user profile from localStorage", e);
-      }
-    } else {
-      localStorage.setItem("user_profile", JSON.stringify(seedProfile));
-    }
-  }, [seedProfile]);
+    authApi.me().then(setProfile).catch((err) => toast.error(errorMessage(err)));
+    loadActivity();
+  }, [loadActivity]);
+
+  const infoValues = useMemo(() => (profile ? profileToInfoValues(profile) : null), [profile]);
+
+  // Each save returns the updated profile; the API layer also refreshes the sidebar.
+  const afterSave = async (updated: ProfileData) => {
+    setProfile(updated);
+    await loadActivity();
+  };
 
   const handleSaveInfo = async (values: ProfileInfoValues) => {
-    const updated = { ...profile, ...values };
-    setProfile(updated);
-    localStorage.setItem("user_profile", JSON.stringify(updated));
-    window.dispatchEvent(new Event("user-profile-updated"));
-    await onSaveInfo?.(values);
+    await afterSave(
+      await profileApi.update({
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
+        phone: values.phone.trim(),
+      })
+    );
   };
 
-  const handleUploadPhoto = async (file: UploadedFile | null) => {
-    if (file?.previewUrl) {
-      const updated = { ...profile, profilePhotoUrl: file.previewUrl };
-      setProfile(updated);
-      localStorage.setItem("user_profile", JSON.stringify(updated));
-      window.dispatchEvent(new Event("user-profile-updated"));
-    }
-    await onUploadPhoto?.(file);
+  const handleChangePassword = async (values: ChangePasswordValues) => {
+    await profileApi.changePassword(values.currentPassword, values.newPassword);
+    // The backend signs out every session, including this one.
+    toast.success("Password changed. Sign in with your new password.");
+    await authApi.logout();
+    window.location.href = "/login";
   };
 
-  const handleUploadSignature = async (file: UploadedFile | null) => {
-    if (file?.previewUrl) {
-      const updated = { ...profile, signatureUrl: file.previewUrl };
-      setProfile(updated);
-      localStorage.setItem("user_profile", JSON.stringify(updated));
-      window.dispatchEvent(new Event("user-profile-updated"));
-    }
-    await onUploadSignature?.(file);
+  const handleLogout = async () => {
+    await authApi.logout();
+    window.location.href = "/login";
   };
 
-  const handleLogout = () => {
-    if (onLogout) {
-      onLogout();
-    } else {
-      router.push("/login");
-    }
-  };
+  if (!profile || !infoValues) {
+    return (
+      <PageWrapper>
+        <p className="text-sm text-color-muted">Loading…</p>
+      </PageWrapper>
+    );
+  }
 
   const initials = `${profile.firstName[0] ?? ""}${profile.lastName[0] ?? ""}`.toUpperCase();
 
@@ -99,32 +87,29 @@ export function UserProfilePage({
 
       {tab === "profile" && (
         <div className="space-y-4">
-          <ProfileInfoForm
-            initialValues={profileToInfoValues(profile)}
-            onSave={handleSaveInfo}
-          />
+          <ProfileInfoForm initialValues={infoValues} onSave={handleSaveInfo} />
           <div className="grid gap-4 sm:grid-cols-2">
             <PhotoCard
               currentPhotoUrl={profile.profilePhotoUrl}
               fallbackInitials={initials || "?"}
-              onSave={handleUploadPhoto}
+              onSave={async (file) => afterSave(await profileApi.uploadImage("photo", file))}
+              onRemove={async () => afterSave(await profileApi.removeImage("photo"))}
             />
             <SignatureCard
               currentSignatureUrl={profile.signatureUrl}
-              onSave={handleUploadSignature}
+              onSave={async (file) => afterSave(await profileApi.uploadImage("signature", file))}
+              onRemove={async () => afterSave(await profileApi.removeImage("signature"))}
             />
           </div>
         </div>
       )}
 
-      {tab === "security" && (
-        <ChangePasswordForm onSave={(values) => onChangePassword?.(values)} />
-      )}
+      {tab === "security" && <ChangePasswordForm onSave={handleChangePassword} />}
 
       {tab === "access" && (
         <div className="space-y-4">
           <AccessSummaryCard role={profile.role} permissions={profile.permissions} />
-          <ActivityLogCard entries={seedActivity} />
+          <ActivityLogCard entries={activity} loading={activityLoading} />
         </div>
       )}
     </PageWrapper>

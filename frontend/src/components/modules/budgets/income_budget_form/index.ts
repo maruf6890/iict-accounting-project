@@ -11,3 +11,4 @@ export * from "./category-card";
 export * from "./period-header-legend";
 export * from "./grand-total-card";
 export * from "./income-budget-form";
+export * from "./group-card";

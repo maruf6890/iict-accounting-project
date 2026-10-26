@@ -1,10 +1,10 @@
 "use client";
 
 import { DeleteDialog } from "@/components/base/delete-dialog";
-import { AccountNode } from "./types";
+import { AccountHead } from "./types";
 
 interface DeleteAccountDialogProps {
-  node: AccountNode | null;
+  node: AccountHead | null;
   hasChildren: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -28,8 +28,8 @@ export function DeleteAccountDialog({
       <DeleteDialog
         open={open}
         onOpenChange={onOpenChange}
-        title="Can't delete this account"
-        description={`"${node.nameEn}" still has child accounts under it. Move or delete those first.`}
+        title="Can't delete this group"
+        description={`"${node.nameEn}" still has rows under it. Move or delete those first, or mark the group inactive.`}
         confirmLabel="OK"
         cancelLabel="Close"
         onConfirm={() => onOpenChange(false)}
@@ -42,6 +42,11 @@ export function DeleteAccountDialog({
       open={open}
       onOpenChange={onOpenChange}
       itemName={node?.nameEn}
+      description={
+        node
+          ? `Delete "${node.nameEn}" permanently? If other systems or budgets already use it, mark it inactive instead.`
+          : undefined
+      }
       loading={loading}
       onConfirm={onConfirm}
     />

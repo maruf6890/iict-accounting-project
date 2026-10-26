@@ -1,5 +1,5 @@
 import { PERIODS } from "./periods";
-import { IncomeCategory, IncomePeriodValue, PeriodKey } from "./types";
+import { IncomeCategory, IncomeGroup, IncomePeriodValue, PeriodKey } from "./types";
 
 export function isComputed(pv: IncomePeriodValue): boolean {
   return pv.studentCount !== "" && pv.ratePerHead !== "";
@@ -45,13 +45,25 @@ export function categoryTotals(category: IncomeCategory): PeriodTotals {
   return totals;
 }
 
-export function grandTotals(categories: IncomeCategory[]): PeriodTotals {
+export function groupTotals(group: IncomeGroup): PeriodTotals {
   const totals = emptyTotals();
-  categories.forEach((c) => {
-    const ct = categoryTotals(c);
+  group.categories.forEach((cat) => {
+    const ct = categoryTotals(cat);
     PERIODS.forEach((p) => {
       totals[p.key].amount += ct[p.key].amount;
       totals[p.key].payable += ct[p.key].payable;
+    });
+  });
+  return totals;
+}
+
+export function grandTotals(groups: IncomeGroup[]): PeriodTotals {
+  const totals = emptyTotals();
+  groups.forEach((g) => {
+    const gt = groupTotals(g);
+    PERIODS.forEach((p) => {
+      totals[p.key].amount += gt[p.key].amount;
+      totals[p.key].payable += gt[p.key].payable;
     });
   });
   return totals;

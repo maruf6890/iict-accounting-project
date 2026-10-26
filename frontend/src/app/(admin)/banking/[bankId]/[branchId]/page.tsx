@@ -4,12 +4,14 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/page-header";
 import { BankAccountForm } from "@/components/modules/banking/bank-account-form";
 import { BankAccountList } from "@/components/modules/banking/bank-account-list";
+import { DeleteDialog } from "@/components/base/delete-dialog";
 import { Button } from "@/components/ui/button";
-import { bankAccountApi, bankApi, bankBranchApi, chartOfAccountsApi, fundControlApi } from "@/lib/api";
-import type { Bank, BankAccount, BankBranch, ChartOfAccount, FundControl } from "@/lib/types";
+import { bankAccountApi, bankApi, bankBranchApi, fundApi, type Fund } from "@/lib/api";
+import type { Bank, BankAccount, BankBranch } from "@/lib/types";
 import type { BankAccountFormValues } from "@/lib/schemas";
 import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
@@ -22,6 +24,8 @@ function slugify(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
+
 export default function BranchAccountsPage() {
   const router = useRouter();
   const params = useParams<{ bankId: string; branchId: string }>();
@@ -31,32 +35,31 @@ export default function BranchAccountsPage() {
   const [bank, setBank] = React.useState<Bank | undefined>();
   const [branch, setBranch] = React.useState<BankBranch | undefined>();
   const [accounts, setAccounts] = React.useState<BankAccount[]>([]);
-  const [fundControls, setFundControls] = React.useState<FundControl[]>([]);
-  const [chartOfAccounts, setChartOfAccounts] = React.useState<ChartOfAccount[]>([]);
+  const [funds, setFunds] = React.useState<Fund[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [submitting, setSubmitting] = React.useState(false);
   const [accountFormOpen, setAccountFormOpen] = React.useState(false);
+  const [editing, setEditing] = React.useState<BankAccount | undefined>();
+  const [deleting, setDeleting] = React.useState<BankAccount | undefined>();
 
   const load = React.useCallback(async () => {
     setLoading(true);
-    const [banks, bankBranches, bankAccounts, controls, accountsList] = await Promise.all([
-      bankApi.list(),
-      bankBranchApi.list(),
-      bankAccountApi.list(),
-      fundControlApi.list(),
-      chartOfAccountsApi.list(),
-    ]);
-    const selectedBank = banks.find((item) => item.bankCode === bankKey || String(item.bankId) === bankKey);
-    const selectedBranch = bankBranches.find(
-      (item) => selectedBank && item.bankId === selectedBank.bankId && (slugify(item.branchName) === branchKey || String(item.branchId) === branchKey)
-    );
+    try {
+      const [banks, bankBranches, fundList] = await Promise.all([bankApi.list(), bankBranchApi.list(), fundApi.list()]);
+      const selectedBank = banks.find((item) => item.bankCode === bankKey || String(item.bankId) === bankKey);
+      const selectedBranch = bankBranches.find(
+        (item) => selectedBank && item.bankId === selectedBank.bankId && (slugify(item.branchName) === branchKey || String(item.branchId) === branchKey)
+      );
 
-    setBank(selectedBank);
-    setBranch(selectedBranch);
-    setAccounts(selectedBranch ? bankAccounts.filter((item) => item.branchId === selectedBranch.branchId) : []);
-    setFundControls(controls);
-    setChartOfAccounts(accountsList);
-    setLoading(false);
+      setBank(selectedBank);
+      setBranch(selectedBranch);
+      setFunds(fundList);
+      setAccounts(selectedBranch ? await bankAccountApi.list({ branchId: selectedBranch.branchId }) : []);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   }, [bankKey, branchKey]);
 
   React.useEffect(() => {
@@ -71,15 +74,35 @@ export default function BranchAccountsPage() {
   async function submitAccount(values: BankAccountFormValues) {
     setSubmitting(true);
     try {
-      await bankAccountApi.create(values);
+      if (editing) await bankAccountApi.update(editing.bankAccountId, values);
+      else await bankAccountApi.create(values);
+      toast.success(editing ? "Bank account updated" : "Bank account created");
       setAccountFormOpen(false);
+      setEditing(undefined);
       await load();
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setSubmitting(false);
     }
   }
 
-  if (loading) {
+  async function deleteAccount() {
+    if (!deleting) return;
+    setSubmitting(true);
+    try {
+      await bankAccountApi.remove(deleting.bankAccountId);
+      toast.success("Bank account deleted");
+      setDeleting(undefined);
+      await load();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (loading && !branch) {
     return <p className="text-sm text-muted">Loading…</p>;
   }
 
@@ -108,25 +131,43 @@ export default function BranchAccountsPage() {
         </div>
 
         <div className="flex justify-end">
-          {/* <Button onClick={() => setAccountFormOpen(true)}>+ Add Bank Account</Button> */}
           <AppButton
-            onClick={() => setAccountFormOpen(true)}
-            loading={submitting}
-          >+ Add Bank Account</AppButton>
-
+            onClick={() => {
+              setEditing(undefined);
+              setAccountFormOpen(true);
+            }}
+          >
+            + Add Bank Account
+          </AppButton>
         </div>
 
-        <BankAccountList rows={accounts} fundControls={fundControls} chartOfAccounts={chartOfAccounts} loading={false} />
+        <BankAccountList
+          rows={accounts}
+          loading={loading}
+          onEdit={(row) => {
+            setEditing(row);
+            setAccountFormOpen(true);
+          }}
+          onDelete={(row) => setDeleting(row)}
+        />
 
         <BankAccountForm
           open={accountFormOpen}
           onOpenChange={setAccountFormOpen}
+          initial={editing}
           initialBranchId={branch.branchId}
           branches={[branch]}
-          fundControls={fundControls}
-          chartOfAccounts={chartOfAccounts}
+          funds={funds}
           submitting={submitting}
           onSubmit={submitAccount}
+        />
+
+        <DeleteDialog
+          open={!!deleting}
+          onOpenChange={(o) => !o && setDeleting(undefined)}
+          itemName={deleting?.accountName}
+          loading={submitting}
+          onConfirm={deleteAccount}
         />
       </PageWrapper>
     </div>

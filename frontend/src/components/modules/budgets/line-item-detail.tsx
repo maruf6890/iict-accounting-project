@@ -29,12 +29,9 @@ export function LineItemDetail(props: LineItemDetailProps) {
         ) : (
           <ChevronRight size={14} className="shrink-0 text-color-muted" />
         )}
-        <span className="flex-1 truncate text-sm text-color-base">{item.name} ({item.nameBn})</span>
-        {kind === "expense" && (
-          <Badge variant="secondary" className="text-[10px] font-normal">
-            {item.fundingSource}
-          </Badge>
-        )}
+        <span className="flex-1 truncate text-sm text-color-base">{item.name}{item.nameBn ? ` (${item.nameBn})` : ""}</span>
+      
+       
         <div className="flex gap-3">
           {PERIODS.map((p) => (
             <span

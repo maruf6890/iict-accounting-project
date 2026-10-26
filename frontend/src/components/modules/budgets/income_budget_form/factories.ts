@@ -1,5 +1,5 @@
 import { nextId } from "./id";
-import { IncomeCategory, IncomeLineItem, IncomePeriodValue } from "./types";
+import { IncomeCategory, IncomeGroup, IncomeLineItem, IncomePeriodValue } from "./types";
 
 export function emptyPeriodValue(): IncomePeriodValue {
   return {
@@ -32,5 +32,15 @@ export function emptyCategory(code = "", name = ""): IncomeCategory {
     showUniversityPayable: true,
     collapsed: false,
     lineItems: [emptyLineItem()],
+  };
+}
+
+export function emptyGroup(code = "", name = ""): IncomeGroup {
+  return {
+    id: nextId("grp"),
+    code,
+    name,
+    collapsed: false,
+    categories: [emptyCategory()],
   };
 }

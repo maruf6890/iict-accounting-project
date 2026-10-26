@@ -2,9 +2,8 @@ import { apiClient } from "./client";
 import type { Voucher, VoucherInput } from "@/lib/types";
 
 export const voucherApi = {
-  list: (params?: { fundControlId?: number; transactionType?: string }) => {
+  list: (params?: { transactionType?: string }) => {
     const qs = new URLSearchParams();
-    if (params?.fundControlId) qs.set("fundControlId", String(params.fundControlId));
     if (params?.transactionType) qs.set("transactionType", params.transactionType);
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return apiClient.get<Voucher[]>(`/vouchers${suffix}`);

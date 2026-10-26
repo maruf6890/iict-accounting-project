@@ -1,18 +1,14 @@
 "use client";
 import { DataTable } from "@/components/base/data-table";
-import type { BankAccount, BankBranch, ChartOfAccount, FundControl } from "@/lib/types";
+import type { BankAccount } from "@/lib/types";
 
 export function BankAccountList({
   rows,
-  fundControls,
-  chartOfAccounts,
   onEdit,
   onDelete,
   loading,
 }: {
   rows: BankAccount[];
-  fundControls: FundControl[];
-  chartOfAccounts: ChartOfAccount[];
   onEdit?: (row: BankAccount) => void;
   onDelete?: (row: BankAccount) => void;
   loading?: boolean;
@@ -27,14 +23,15 @@ export function BankAccountList({
       emptyMessage="No bank accounts yet."
       columns={[
         { header: "Account Name", accessor: (r) => <span className="font-medium">{r.accountName}</span> },
-        { header: "Account Number", accessor: (r) => r.accountNumber },
-        { header: "Fund Control", accessor: (r) => fundControls.find((f) => f.fundControlId === r.fundControlId)?.fundControlName ?? "—" },
+        { header: "Account Number", accessor: (r) => <span className="font-mono text-xs">{r.accountNumber}</span> },
         {
-          header: "Chart Of Account",
-          accessor: (r) => {
-            const coa = chartOfAccounts.find((a) => a.accountId === r.chartOfAccountId);
-            return coa ? `${coa.accountCode} — ${coa.accountHead}` : "—";
-          },
+          header: "Fund",
+          accessor: (r) => (r.fund ? `${r.fund.code} · ${r.fund.name}` : "—"),
+        },
+        {
+          header: "Account Head",
+          accessor: (r) =>
+            r.accountHead ? `${r.accountHead.code ? `${r.accountHead.code} · ` : ""}${r.accountHead.name}` : "—",
         },
       ]}
     />

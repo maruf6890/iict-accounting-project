@@ -3,10 +3,8 @@ import { vouchers, nextIdFor } from "@/lib/mock/store";
 import { voucherSchema } from "@/lib/schemas";
 
 export async function GET(req: NextRequest) {
-  const fundControlId = req.nextUrl.searchParams.get("fundControlId");
   const transactionType = req.nextUrl.searchParams.get("transactionType");
   let items = vouchers;
-  if (fundControlId) items = items.filter((v) => v.fundControlId === Number(fundControlId));
   if (transactionType) items = items.filter((v) => v.transactionType === transactionType);
   return NextResponse.json(items);
 }

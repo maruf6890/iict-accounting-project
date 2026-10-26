@@ -11,18 +11,19 @@ interface DeleteUserDialogProps {
   loading?: boolean;
 }
 
-export function DeleteUserDialog({
-  user,
-  open,
-  onOpenChange,
-  onConfirm,
-  loading,
-}: DeleteUserDialogProps) {
+/** Users are never hard-deleted: deactivating keeps their history and signs them out. */
+export function DeleteUserDialog({ user, open, onOpenChange, onConfirm, loading }: DeleteUserDialogProps) {
   return (
     <DeleteDialog
       open={open}
       onOpenChange={onOpenChange}
-      itemName={user ? `${user.firstName} ${user.lastName}` : undefined}
+      title="Deactivate user"
+      description={
+        user
+          ? `${user.firstName} ${user.lastName} will be signed out and won't be able to sign in. You can reactivate them later from Edit.`
+          : undefined
+      }
+      confirmLabel="Deactivate"
       loading={loading}
       onConfirm={onConfirm}
     />

@@ -26,6 +26,8 @@ export type IncomePeriods = Record<PeriodKey, IncomePeriodValue>;
 
 export interface IncomeLineItem {
   id: string;
+  /** Letter or economic code shown on the printed budget; carried through saves. */
+  code?: string | null;
   name: string;
   periods: IncomePeriods;
 }
@@ -35,6 +37,16 @@ export interface IncomeCategory {
   code: string;
   name: string;
   showUniversityPayable: boolean;
+  /** Printed-document column headings; carried through saves. */
+  detailLabels?: Record<string, string> | null;
   collapsed: boolean;
   lineItems: IncomeLineItem[];
 }
+export interface IncomeGroup {
+  id: string;
+  code: string;
+  name: string;
+  collapsed: boolean;
+  categories: IncomeCategory[];
+}
+ 

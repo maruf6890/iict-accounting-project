@@ -3,78 +3,77 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CategoryCard } from "./category-card";
-import { grandTotals } from "./calculations";
-import { emptyCategory } from "./factories";
-import { GrandTotalCard } from "./grand-total-card";
-import { initialIncomeCategories } from "./initial-data";
-import { PeriodHeaderLegend } from "./period-header-legend";
-import { IncomeCategory } from "./types";
 import PageWrapper from "@/components/base/PageWrapper";
+import { GroupCard } from "./group-card";
+import { grandTotals } from "./calculations";
+import { emptyGroup } from "./factories";
+import { GrandTotalCard } from "./grand-total-card";
+import { initialIncomeGroups } from "./initial-data";
+import { PeriodHeaderLegend } from "./period-header-legend";
+import { IncomeGroup } from "./types";
 
 export interface IncomeBudgetFormProps {
   /** Defaults to a small seed dataset — pass real data once wired to the API. */
-  initialCategories?: IncomeCategory[];
-  /** Fires on every change with the full categories tree, for autosave/API sync. */
-  onChange?: (categories: IncomeCategory[]) => void;
+  initialGroups?: IncomeGroup[];
+  /** Fires on every change with the full group tree, for autosave/API sync. */
+  onChange?: (groups: IncomeGroup[]) => void;
 }
 
 export function IncomeBudgetForm({
-  initialCategories = initialIncomeCategories,
+  initialGroups = initialIncomeGroups,
   onChange,
 }: IncomeBudgetFormProps) {
-  const [categories, setCategories] = useState<IncomeCategory[]>(initialCategories);
+  const [groups, setGroups] = useState<IncomeGroup[]>(initialGroups);
 
-  const update = (next: IncomeCategory[]) => {
-    setCategories(next);
+  const update = (next: IncomeGroup[]) => {
+    setGroups(next);
     onChange?.(next);
   };
 
-  const updateCategory = (index: number, updated: IncomeCategory) => {
-    const next = [...categories];
+  const updateGroup = (index: number, updated: IncomeGroup) => {
+    const next = [...groups];
     next[index] = updated;
     update(next);
   };
 
-  const removeCategory = (index: number) => update(categories.filter((_, i) => i !== index));
+  const removeGroup = (index: number) => update(groups.filter((_, i) => i !== index));
 
-  const addCategory = () => update([...categories, emptyCategory("", "")]);
+  const addGroup = () => update([...groups, emptyGroup("", "")]);
 
-  const totals = grandTotals(categories);
+  const totals = grandTotals(groups);
 
   return (
     <PageWrapper>
       <div className="mb-4">
         <h1 className="text-lg font-bold text-color-base">Income Budget</h1>
         <p className="text-sm text-color-muted">
-          Dynamic categories &amp; line items · 4 fixed budget periods · auto-calculated
-          totals
+          Groups &amp; dynamic categories &amp; line items · 4 fixed budget periods · Qty ×
+          Rate
         </p>
       </div>
 
       <PeriodHeaderLegend />
 
-      <div className="space-y-3">
-        {categories.map((cat, i) => (
-          <CategoryCard
-            key={cat.id}
-            category={cat}
-            onChange={(u) => updateCategory(i, u)}
-            onRemove={() => removeCategory(i)}
+      <div className="space-y-4">
+        {groups.map((grp, i) => (
+          <GroupCard
+            key={grp.id}
+            group={grp}
+            onChange={(u) => updateGroup(i, u)}
+            onRemove={() => removeGroup(i)}
           />
         ))}
       </div>
 
       <div className="mt-3">
-        <Button type="button" variant="outline" onClick={addCategory}>
-          <Plus size={16} /> Add category
+        <Button type="button" variant="outline" onClick={addGroup}>
+          <Plus size={16} /> Add group
         </Button>
       </div>
 
       <div className="mt-4">
         <GrandTotalCard totals={totals} />
       </div>
- 
     </PageWrapper>
   );
 }

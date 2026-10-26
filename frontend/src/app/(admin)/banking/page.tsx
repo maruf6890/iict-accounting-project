@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/page-header";
 import { DeleteDialog } from "@/components/base/delete-dialog";
 import { SelectField } from "@/components/base/select-field";
@@ -11,6 +12,8 @@ import type { Bank } from "@/lib/types";
 import type { BankFormValues } from "@/lib/schemas";
 import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
+
+const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
 
 export default function BankingPage() {
   const [banks, setBanks] = React.useState<Bank[]>([]);
@@ -24,10 +27,13 @@ export default function BankingPage() {
   const [deletingBank, setDeletingBank] = React.useState<Bank | undefined>();
 
   const load = React.useCallback(async () => {
-    setLoading(true);
-    const b = await bankApi.list();
-    setBanks(b);
-    setLoading(false);
+    try {
+      setBanks(await bankApi.list());
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   const filteredBanks = React.useMemo(() => {
@@ -54,9 +60,12 @@ export default function BankingPage() {
     try {
       if (editingBank) await bankApi.update(editingBank.bankId, values);
       else await bankApi.create(values);
+      toast.success(editingBank ? "Bank updated" : "Bank created");
       setBankFormOpen(false);
       setEditingBank(undefined);
       await load();
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -114,8 +123,11 @@ export default function BankingPage() {
           setSubmitting(true);
           try {
             await bankApi.remove(deletingBank.bankId);
+            toast.success("Bank deleted");
             setDeletingBank(undefined);
             await load();
+          } catch (err) {
+            toast.error(errorMessage(err));
           } finally {
             setSubmitting(false);
           }

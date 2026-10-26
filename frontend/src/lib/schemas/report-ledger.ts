@@ -6,7 +6,7 @@ import { z } from "zod";
 
 // SelectField always hands back a string value, so each id field is validated
 // as a required string first, then coerced to the number the mock-data layer
-// (fundControlId / accountId / periodId) actually keys on.
+// (accountId / periodId) actually keys on.
 const requiredIdField = (label: string) =>
     z
         .string()
@@ -16,7 +16,6 @@ const requiredIdField = (label: string) =>
 export const ledgerFilterSchema = z
     .object({
         periodId: requiredIdField("Financial Year"),
-        fundControlId: requiredIdField("Fund Control"),
         accountId: requiredIdField("Account Head"),
         dateFrom: z.date({ message: "Date From is required" }),
         dateTo: z.date({ message: "Date To is required" }),
@@ -32,7 +31,6 @@ export type LedgerFilterInput = z.infer<typeof ledgerFilterSchema>;
 /** Raw, pre-validation shape the form keeps in state — ids are strings (from SelectField) until Preview is clicked. */
 export interface LedgerFilterFormState {
     periodId?: string;
-    fundControlId?: string;
     accountId?: string;
     dateFrom?: Date;
     dateTo?: Date;

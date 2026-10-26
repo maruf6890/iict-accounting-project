@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export const voucherConfigurationSchema = z.object({
-  fundControlId: z.number({ required_error: "Fund control is required" }).int(),
   periodId: z.number({ required_error: "Financial year is required" }).int(),
   transactionType: z.enum(["PAYMENT", "RECEIVE", "ADJUSTMENT", "TRANSFER"]),
   voucherType: z.enum(["Debit", "Credit", "Journal", "Transfer"]),

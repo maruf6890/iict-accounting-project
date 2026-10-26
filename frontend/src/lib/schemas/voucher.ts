@@ -10,7 +10,6 @@ export const voucherDetailSchema = z.object({
 
 export const voucherSchema = z
   .object({
-    fundControlId: z.number({ required_error: "Fund control is required" }).int(),
     periodId: z.number({ required_error: "Financial year is required" }).int(),
     voucherConfigId: z.number({ required_error: "Voucher configuration is required" }).int(),
     costCentreId: z.number().int().nullable().optional(),
