@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const voucherDetailSchema = z.object({
   lineNo: z.number().int().min(1),
-  accountId: z.number({ required_error: "Account head is required" }).int(),
+  accountId: z.number({ error: "Account head is required" }).int(),
   debitAmount: z.number().min(0).default(0),
   creditAmount: z.number().min(0).default(0),
   description: z.string().max(500).optional(),
@@ -10,8 +10,8 @@ export const voucherDetailSchema = z.object({
 
 export const voucherSchema = z
   .object({
-    periodId: z.number({ required_error: "Financial year is required" }).int(),
-    voucherConfigId: z.number({ required_error: "Voucher configuration is required" }).int(),
+    periodId: z.number({ error: "Financial year is required" }).int(),
+    voucherConfigId: z.number({ error: "Voucher configuration is required" }).int(),
     costCentreId: z.number().int().nullable().optional(),
     transactionType: z.enum(["PAYMENT", "RECEIVE", "ADJUSTMENT", "TRANSFER"]),
     voucherNo: z.string().min(1, "Voucher number is required").max(40),

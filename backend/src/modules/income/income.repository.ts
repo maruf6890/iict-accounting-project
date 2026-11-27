@@ -317,14 +317,6 @@ export async function deletePeriod(lineItemId: string, periodKey: string): Promi
 
 // --- Budget-id lookups (for editability checks in the service layer) -----
 
-export async function getBudgetIdForGroup(groupId: string): Promise<string | null> {
-  const res = await query<{ budget_id: string }>(
-    `SELECT budget_id FROM income_groups WHERE id = $1`,
-    [groupId],
-  );
-  return res.rows[0]?.budget_id ?? null;
-}
-
 export async function getBudgetIdForCategory(categoryId: string): Promise<string | null> {
   const res = await query<{ budget_id: string }>(
     `SELECT g.budget_id FROM income_categories c

@@ -47,13 +47,13 @@ export function ForgotPasswordForm({ onSubmit }: ForgotPasswordFormProps) {
     return (
       <div className="flex flex-col items-center gap-3 py-2 text-center">
         <div className="flex h-11 w-11 items-center justify-center rounded-full bg-section">
-          <Mail className="h-5 w-5 text-muted" />
+          <Mail className="h-5 w-5 text-muted-foreground" />
         </div>
         <p className="text-sm text-ink">
           If an account exists for <span className="font-medium">{values.email}</span>, we&apos;ve
           sent reset instructions.
         </p>
-        <p className="text-xs text-muted">Check your inbox and spam folder.</p>
+        <p className="text-xs text-muted-foreground">Check your inbox and spam folder.</p>
       </div>
     );
   }

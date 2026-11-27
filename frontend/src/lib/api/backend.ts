@@ -1,8 +1,32 @@
 import { ApiError } from "./client";
+import { backendRequest } from "./backend-action";
+import { describeValidationError, type ErrorDetail } from "./error-details";
 
-// Requests to /api/v1/* are proxied to the Express backend by next.config.ts,
-// so the browser talks same-origin and no CORS setup is needed.
-const BASE = "/api/v1";
+// The browser never calls the backend itself: every request goes through the
+// backendRequest server action, which calls the Express API from the Next.js server.
+async function send(method: string, path: string, token: string | null, body?: string | Blob): Promise<Response> {
+  let payload: string | FormData | undefined;
+  if (body instanceof Blob) {
+    payload = new FormData();
+    payload.append("file", body);
+  } else {
+    payload = body;
+  }
+
+  let result;
+  try {
+    result = await backendRequest({ method, path, token, body: payload });
+  } catch {
+    // The action itself failed, e.g. the network dropped or the upload is over the size limit.
+    throw new ApiError("The request couldn't be sent. Check your connection and the file size.", 0);
+  }
+
+  const empty = result.status === 204 || result.status === 205 || result.status === 304;
+  return new Response(empty ? null : result.body, {
+    status: result.status,
+    headers: result.contentType ? { "Content-Type": result.contentType } : undefined,
+  });
+}
 
 const ACCESS_KEY = "auth_access_token";
 const REFRESH_KEY = "auth_refresh_token";
@@ -30,7 +54,7 @@ interface Envelope<T> {
   success: boolean;
   data: T;
   meta?: { page: number; pageSize: number; total: number; totalPages: number };
-  error?: { code: string; message: string; details?: { field?: string; message: string }[] };
+  error?: { code: string; message: string; details?: ErrorDetail[] };
 }
 
 async function parse<T>(res: Response): Promise<Envelope<T>> {
@@ -38,8 +62,9 @@ async function parse<T>(res: Response): Promise<Envelope<T>> {
   const body = (await res.json().catch(() => ({}))) as Envelope<T>;
   if (!res.ok || !body.success) {
     // Validation errors carry the useful per-field text in details.
-    const detail = body.error?.code === "VALIDATION_ERROR" ? body.error.details?.[0]?.message : undefined;
-    throw new ApiError(detail ?? body.error?.message ?? res.statusText, res.status);
+    const detail = body.error?.code === "VALIDATION_ERROR" ? body.error.details?.[0] : undefined;
+    const message = detail ? describeValidationError(detail) : body.error?.message;
+    throw new ApiError(message ?? `Request failed (${res.status})`, res.status);
   }
   return body;
 }
@@ -52,11 +77,7 @@ function refreshTokens(): Promise<boolean> {
   const refreshToken = tokenStore.getRefresh();
   if (!refreshToken) return Promise.resolve(false);
 
-  refreshing = fetch(`${BASE}/auth/refresh`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refreshToken }),
-  })
+  refreshing = send("POST", "/auth/refresh", null, JSON.stringify({ refreshToken }))
     .then((r) => parse<AuthTokens>(r))
     .then(({ data }) => {
       tokenStore.set(data);
@@ -82,20 +103,9 @@ function redirectToLogin() {
 const NO_REFRESH_PATHS = new Set(["/auth/login", "/auth/refresh", "/auth/logout", "/auth/change-password"]);
 
 async function request<T>(method: string, path: string, body?: unknown, retry = true): Promise<Envelope<T>> {
-  const headers: Record<string, string> = {};
-  // Files (photos, signatures) are sent as the raw request body with their own type.
-  const isFile = body instanceof Blob;
-  if (isFile) headers["Content-Type"] = body.type || "application/octet-stream";
-  else if (body !== undefined) headers["Content-Type"] = "application/json";
-  const token = tokenStore.getAccess();
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  const res = await fetch(`${BASE}${path}`, {
-    method,
-    headers,
-    body: isFile ? body : body === undefined ? undefined : JSON.stringify(body),
-    cache: "no-store",
-  });
+  // Files (photos, signatures) are sent as they are; everything else as JSON.
+  const payload = body instanceof Blob ? body : body === undefined ? undefined : JSON.stringify(body);
+  const res = await send(method, path, tokenStore.getAccess(), payload);
 
   if (res.status === 401 && retry && !NO_REFRESH_PATHS.has(path)) {
     if (await refreshTokens()) return request<T>(method, path, body, false);
@@ -106,11 +116,7 @@ async function request<T>(method: string, path: string, body?: unknown, retry = 
 
 /** Fetches a file (e.g. a PDF) with the access token, refreshing it once if it expired. */
 async function requestBlob(path: string, retry = true): Promise<Blob> {
-  const token = tokenStore.getAccess();
-  const res = await fetch(`${BASE}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    cache: "no-store",
-  });
+  const res = await send("GET", path, tokenStore.getAccess());
   if (res.status === 401 && retry && (await refreshTokens())) return requestBlob(path, false);
   if (!res.ok) {
     await parse(res); // throws an ApiError with the backend's message

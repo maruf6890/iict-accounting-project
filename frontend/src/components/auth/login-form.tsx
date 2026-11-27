@@ -53,7 +53,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         type="email"
         placeholder="name@sust.edu"
         value={values.email}
-        tip={errors.email}
+        error={errors.email}
         onChange={(v) => setField("email", (v as string) ?? "")}
       />
 
@@ -63,7 +63,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
           required
           type="password"
           value={values.password}
-          tip={errors.password}
+          error={errors.password}
           onChange={(v) => setField("password", (v as string) ?? "")}
         />
         <Link href="/forgot-password" className="self-end text-xs text-primary hover:underline">

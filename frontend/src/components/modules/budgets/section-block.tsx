@@ -28,11 +28,11 @@ export function SectionBlock(props: SectionBlockProps) {
         )}
         <span className="font-mono text-xs text-color-muted">{section.code}</span>
         <span className="text-sm font-semibold text-color-base">{section.name} </span>
-        <span className="ml-auto hidden gap-3 sm:flex">
+        <span className="ml-auto hidden shrink-0 gap-3 @2xl:flex">
           {PERIODS.map((p) => (
             <span
               key={p.key}
-              className="w-16 text-right text-[10px] uppercase text-color-muted"
+              className="w-20 text-right text-[10px] uppercase text-color-muted"
             >
               {p.label}
             </span>

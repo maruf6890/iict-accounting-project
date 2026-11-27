@@ -9,12 +9,14 @@ import { PageHeader } from "@/components/layout/page-header";
 import { BankAccountForm } from "@/components/modules/banking/bank-account-form";
 import { BankAccountList } from "@/components/modules/banking/bank-account-list";
 import { DeleteDialog } from "@/components/base/delete-dialog";
+import { LoadError } from "@/components/base/load-error";
 import { Button } from "@/components/ui/button";
 import { bankAccountApi, bankApi, bankBranchApi, fundApi, type Fund } from "@/lib/api";
 import type { Bank, BankAccount, BankBranch } from "@/lib/types";
 import type { BankAccountFormValues } from "@/lib/schemas";
 import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
+import { usePermissions } from "@/lib/use-permissions";
 
 function slugify(value: string) {
   return value
@@ -32,11 +34,13 @@ export default function BranchAccountsPage() {
   const bankKey = params.bankId;
   const branchKey = params.branchId;
 
+  const { canEdit } = usePermissions();
   const [bank, setBank] = React.useState<Bank | undefined>();
   const [branch, setBranch] = React.useState<BankBranch | undefined>();
   const [accounts, setAccounts] = React.useState<BankAccount[]>([]);
   const [funds, setFunds] = React.useState<Fund[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<unknown>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [accountFormOpen, setAccountFormOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<BankAccount | undefined>();
@@ -47,16 +51,19 @@ export default function BranchAccountsPage() {
     try {
       const [banks, bankBranches, fundList] = await Promise.all([bankApi.list(), bankBranchApi.list(), fundApi.list()]);
       const selectedBank = banks.find((item) => item.bankCode === bankKey || String(item.bankId) === bankKey);
-      const selectedBranch = bankBranches.find(
-        (item) => selectedBank && item.bankId === selectedBank.bankId && (slugify(item.branchName) === branchKey || String(item.branchId) === branchKey)
-      );
+      const ownBranches = bankBranches.filter((item) => item.bankId === selectedBank?.bankId);
+      // Links use the ID; the name form is only kept for old bookmarks.
+      const selectedBranch =
+        ownBranches.find((item) => String(item.branchId) === branchKey) ??
+        ownBranches.find((item) => slugify(item.branchName) === branchKey);
 
       setBank(selectedBank);
       setBranch(selectedBranch);
       setFunds(fundList);
       setAccounts(selectedBranch ? await bankAccountApi.list({ branchId: selectedBranch.branchId }) : []);
+      setLoadError(null);
     } catch (err) {
-      toast.error(errorMessage(err));
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -103,7 +110,15 @@ export default function BranchAccountsPage() {
   }
 
   if (loading && !branch) {
-    return <p className="text-sm text-muted">Loading…</p>;
+    return <p className="text-sm text-muted-foreground">Loading…</p>;
+  }
+
+  if (loadError) {
+    return (
+      <PageWrapper>
+        <LoadError error={loadError} onRetry={load} />
+      </PageWrapper>
+    );
   }
 
   if (!bank || !branch) {
@@ -130,25 +145,31 @@ export default function BranchAccountsPage() {
           </Button>
         </div>
 
-        <div className="flex justify-end">
-          <AppButton
-            onClick={() => {
-              setEditing(undefined);
-              setAccountFormOpen(true);
-            }}
-          >
-            + Add Bank Account
-          </AppButton>
-        </div>
+        {canEdit && (
+          <div className="flex justify-end">
+            <AppButton
+              onClick={() => {
+                setEditing(undefined);
+                setAccountFormOpen(true);
+              }}
+            >
+              + Add Bank Account
+            </AppButton>
+          </div>
+        )}
 
         <BankAccountList
           rows={accounts}
           loading={loading}
-          onEdit={(row) => {
-            setEditing(row);
-            setAccountFormOpen(true);
-          }}
-          onDelete={(row) => setDeleting(row)}
+          onEdit={
+            canEdit
+              ? (row) => {
+                  setEditing(row);
+                  setAccountFormOpen(true);
+                }
+              : undefined
+          }
+          onDelete={canEdit ? (row) => setDeleting(row) : undefined}
         />
 
         <BankAccountForm

@@ -40,7 +40,7 @@ export function SwitchField({
             {title}
             {required && <span className="text-destructive"> *</span>}
           </label>
-          {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+          {subtitle && <span className="text-xs text-muted-foreground">{subtitle}</span>}
         </div>
         <Switch
           id={inputId}
@@ -50,7 +50,7 @@ export function SwitchField({
           onCheckedChange={onChange}
         />
       </div>
-      {tip && <span className="text-xs text-muted">{tip}</span>}
+      {tip && <span className="text-xs text-muted-foreground">{tip}</span>}
     </div>
   );
 }

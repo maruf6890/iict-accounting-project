@@ -61,7 +61,7 @@ export function VerifyEmailForm({ email, onSubmit, onResend }: VerifyEmailFormPr
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         We sent a 6-digit code to <span className="font-medium text-ink">{email}</span>
       </p>
 
@@ -93,7 +93,7 @@ export function VerifyEmailForm({ email, onSubmit, onResend }: VerifyEmailFormPr
         type="button"
         onClick={handleResend}
         disabled={resending || cooldown > 0}
-        className="text-sm font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:text-muted disabled:no-underline"
+        className="text-sm font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline"
       >
         {cooldown > 0 ? `Resend code in ${cooldown}s` : resending ? "Resending…" : "Resend code"}
       </button>

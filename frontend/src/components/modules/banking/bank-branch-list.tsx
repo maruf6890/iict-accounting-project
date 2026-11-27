@@ -3,14 +3,6 @@ import { DataTable } from "@/components/base/data-table";
 import Link from "next/link";
 import type { BankBranch } from "@/lib/types";
 
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export function BankBranchList({
   rows,
   bankCode,
@@ -20,8 +12,8 @@ export function BankBranchList({
 }: {
   rows: BankBranch[];
   bankCode: string;
-  onEdit: (row: BankBranch) => void;
-  onDelete: (row: BankBranch) => void;
+  onEdit?: (row: BankBranch) => void;
+  onDelete?: (row: BankBranch) => void;
   loading?: boolean;
 }) {
   return (
@@ -36,7 +28,7 @@ export function BankBranchList({
         {
           header: "Branch Name",
           accessor: (r) => (
-            <Link href={`/banking/${bankCode}/${slugify(r.branchName)}`} className="font-medium text-black hover:underline">
+            <Link href={`/banking/${bankCode}/${r.branchId}`} className="font-medium text-black hover:underline">
               {r.branchName}
             </Link>
           ),

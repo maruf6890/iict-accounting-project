@@ -116,7 +116,7 @@ export function AccountFormModal({
         </div>
       }
     >
-      <form id="account-form" onSubmit={handleSubmit} className="space-y-4">
+      <form id="account-form" noValidate onSubmit={handleSubmit} className="space-y-4">
         <SwitchField
           title="This is a group"
           subtitle={
@@ -148,7 +148,7 @@ export function AccountFormModal({
             required={!values.isGroup}
             placeholder={values.isGroup ? "EXP" : "3221101"}
             value={values.code}
-            tip={errors.code}
+            error={errors.code}
             onChange={(v) => {
               setValues((s) => ({ ...s, code: String(v ?? "") }));
               setErrors((e) => ({ ...e, code: undefined }));
@@ -169,7 +169,7 @@ export function AccountFormModal({
           title="Name (English)"
           required
           value={values.nameEn}
-          tip={errors.nameEn}
+          error={errors.nameEn}
           onChange={(v) => {
             setValues((s) => ({ ...s, nameEn: String(v ?? "") }));
             setErrors((e) => ({ ...e, nameEn: undefined }));

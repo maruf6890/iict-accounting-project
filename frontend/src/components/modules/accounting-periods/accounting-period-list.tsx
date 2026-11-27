@@ -10,8 +10,8 @@ export function AccountingPeriodList({
   loading,
 }: {
   rows: AccountingPeriod[];
-  onEdit: (row: AccountingPeriod) => void;
-  onDelete: (row: AccountingPeriod) => void;
+  onEdit?: (row: AccountingPeriod) => void;
+  onDelete?: (row: AccountingPeriod) => void;
   loading?: boolean;
 }) {
   return (

@@ -4,24 +4,26 @@ import { AccountTreeNode } from "./types";
 interface AccountTreeTableProps {
   tree: AccountTreeNode[];
   loading?: boolean;
+  /** Hides the add, edit and delete buttons. */
+  readOnly?: boolean;
   emptyMessage?: string;
   onEdit: (node: AccountTreeNode) => void;
   onAddChild: (parent: AccountTreeNode) => void;
   onDelete: (node: AccountTreeNode) => void;
 }
 
-export function AccountTreeTable({ tree, loading, emptyMessage, onEdit, onAddChild, onDelete }: AccountTreeTableProps) {
+export function AccountTreeTable({ tree, loading, readOnly, emptyMessage, onEdit, onAddChild, onDelete }: AccountTreeTableProps) {
   return (
     <div className="overflow-x-auto rounded-lg border border-base bg-surface">
-      <div className="min-w-[760px]">
+      <div className="md:min-w-[760px]">
         <div className="flex items-center gap-2 bg-section px-3 py-2 text-[11px] uppercase tracking-wide text-color-muted">
           <span className="w-[14px] shrink-0" />
-          <span className="w-24 shrink-0 text-center">Code</span>
+          <span className="w-16 shrink-0 text-center md:w-24">Code</span>
           <span className="flex-1">Name</span>
-          <span className="w-24 shrink-0">Kind</span>
-          <span className="w-20 shrink-0">Type</span>
-          <span className="w-16 shrink-0">Status</span>
-          <span className="w-[92px] shrink-0 text-right">Actions</span>
+          <span className="hidden w-24 shrink-0 md:block">Kind</span>
+          <span className="hidden w-20 shrink-0 md:block">Type</span>
+          <span className="hidden w-16 shrink-0 md:block">Status</span>
+          {!readOnly && <span className="sticky right-0 w-8 shrink-0 overflow-hidden bg-section text-right text-transparent sm:w-[92px] sm:text-inherit">Actions</span>}
         </div>
 
         {!loading &&
@@ -30,6 +32,7 @@ export function AccountTreeTable({ tree, loading, emptyMessage, onEdit, onAddChi
               key={node.id}
               node={node}
               depth={0}
+              readOnly={readOnly}
               onEdit={onEdit}
               onAddChild={onAddChild}
               onDelete={onDelete}

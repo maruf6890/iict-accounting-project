@@ -26,10 +26,28 @@ import { PanelLeftIcon } from "lucide-react"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = "21rem"
 const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
+const SIDEBAR_WIDTH_DEFAULT = 336
+
+// The saved settings are read while the sidebar is first created, not in an effect
+// afterwards. Otherwise it appears at the default size and then slides to the saved one.
+function readSavedWidth() {
+  if (typeof window === "undefined") return SIDEBAR_WIDTH_DEFAULT
+  try {
+    const saved = parseInt(localStorage.getItem("sidebar_width") ?? "", 10)
+    return saved >= 160 && saved <= 600 ? saved : SIDEBAR_WIDTH_DEFAULT
+  } catch {
+    return SIDEBAR_WIDTH_DEFAULT
+  }
+}
+
+function readSavedOpen(fallback: boolean) {
+  if (typeof document === "undefined") return fallback
+  const saved = document.cookie.match(new RegExp(`(?:^|; )${SIDEBAR_COOKIE_NAME}=(true|false)`))
+  return saved ? saved[1] === "true" : fallback
+}
 
 type SidebarContextProps = {
   state: "expanded" | "collapsed"
@@ -74,7 +92,7 @@ function SidebarProvider({
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
-  const [_open, _setOpen] = React.useState(defaultOpen)
+  const [_open, _setOpen] = React.useState(() => readSavedOpen(defaultOpen))
   const open = openProp ?? _open
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
@@ -117,24 +135,13 @@ function SidebarProvider({
   const state = open ? "expanded" : "collapsed"
 
   // Width resizing state & handlers
-  const [width, setWidth] = React.useState(336)
+  const [width, setWidth] = React.useState(readSavedWidth)
   const [isDragging, setIsDragging] = React.useState(false)
   const dragStartRef = React.useRef<{ x: number; w: number } | null>(null)
   const hasDraggedRef = React.useRef(false)
 
-  React.useEffect(() => {
-    const savedWidth = localStorage.getItem("sidebar_width")
-    if (savedWidth) {
-      const parsed = parseInt(savedWidth, 10)
-      if (!isNaN(parsed) && parsed >= 160 && parsed <= 600) {
-        setWidth(parsed)
-      }
-    }
-  }, [])
-
   const startResizing = React.useCallback((mouseDownEvent: React.MouseEvent) => {
     mouseDownEvent.preventDefault()
-    console.log("startResizing called, current width:", width)
     setIsDragging(true)
     hasDraggedRef.current = false
     dragStartRef.current = {
@@ -144,7 +151,6 @@ function SidebarProvider({
   }, [width])
 
   const stopResizing = React.useCallback(() => {
-    console.log("stopResizing called, final width:", width, "hasDragged:", hasDraggedRef.current)
     setIsDragging(false)
     dragStartRef.current = null
     // Save to localStorage when dragging stops
@@ -158,7 +164,6 @@ function SidebarProvider({
         let newWidth = dragStartRef.current.w + deltaX
         if (newWidth < 160) newWidth = 160
         if (newWidth > 600) newWidth = 600
-        console.log("resizing, deltaX:", deltaX, "newWidth:", newWidth)
         setWidth(newWidth)
         if (Math.abs(deltaX) > 4) {
           hasDraggedRef.current = true
@@ -302,7 +307,7 @@ function Sidebar({
 
   return (
     <div
-      className="group peer hidden text-sidebar-foreground md:block"
+      className="group peer hidden text-sidebar-foreground lg:block"
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
       data-variant={variant}
@@ -333,7 +338,7 @@ function Sidebar({
           transition: isDragging ? "none" : undefined,
         }}
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
+          "fixed inset-y-0 z-10 hidden h-svh transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] lg:flex",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"

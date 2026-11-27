@@ -2,7 +2,6 @@
 
 import { FormEvent, useState } from "react";
 import { TextInputField } from "@/components/base/text-input-field";
-import { Button } from "@/components/ui/button";
 import { emptyChangePasswordValues } from "./factories";
 import { ChangePasswordValues } from "./types";
 import { useSaveStatus } from "./use-save-status";
@@ -21,6 +20,10 @@ export function ChangePasswordForm({ onSave }: ChangePasswordFormProps) {
     e.preventDefault();
     setError(null);
 
+    if (!values.currentPassword) {
+      setError("Enter your current password.");
+      return;
+    }
     if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(values.newPassword)) {
       setError("Use at least 8 characters with upper and lower case letters and a number.");
       return;
@@ -39,6 +42,7 @@ export function ChangePasswordForm({ onSave }: ChangePasswordFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="space-y-4 rounded-xl border border-base bg-surface p-4"
     >
       <div>

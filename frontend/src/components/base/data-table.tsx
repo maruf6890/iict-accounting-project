@@ -30,11 +30,11 @@ export function DataTable<T>({ columns, rows, getRowId, onEdit, onDelete, emptyM
         <thead>
           <tr className="border-b border-base bg-section text-left">
             {columns.map((col, i) => (
-              <th key={i} className={cn("px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink whitespace-nowrap", col.className)}>
+              <th key={i} className={cn("px-2 sm:px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink whitespace-nowrap", col.className)}>
                 {col.header}
               </th>
             ))}
-            {showActions && <th className="px-4 py-2.5 w-24" />}
+            {showActions && <th className="sticky right-0 bg-section px-2 sm:w-24 sm:px-4 py-2.5" />}
           </tr>
         </thead>
         <tbody>
@@ -54,15 +54,15 @@ export function DataTable<T>({ columns, rows, getRowId, onEdit, onDelete, emptyM
           )}
           {!loading &&
             rows.map((row) => (
-              <tr key={getRowId(row)} className="border-b border-base last:border-0 hover:bg-section/60">
+              <tr key={getRowId(row)} className="border-b border-base bg-surface last:border-0 hover:bg-section">
                 {columns.map((col, i) => (
-                  <td key={i} className={cn("px-4 py-2.5 text-left text-ink whitespace-nowrap", col.className)}>
+                  <td key={i} className={cn("px-2 py-2.5 text-left text-ink sm:whitespace-nowrap sm:px-4", col.className)}>
                     {col.accessor(row)}
                   </td>
                 ))}
                 {showActions && (
-                  <td className="px-4 py-2.5">
-                    <div className="flex items-center gap-1 justify-end">
+                  <td className="sticky right-0 bg-inherit px-2 py-2.5 sm:px-4">
+                    <div className="flex flex-col items-end justify-end gap-1 sm:flex-row sm:items-center">
                       {onEdit && (
                         <Button size="icon" variant="ghost" onClick={() => onEdit(row)} aria-label="Edit">
                           <Pencil className="h-3.5 w-3.5" />

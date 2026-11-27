@@ -9,11 +9,13 @@ export function BankList({
   onEdit,
   onDelete,
   loading,
+  emptyMessage = "No banks yet.",
 }: {
   rows: Bank[];
-  onEdit: (row: Bank) => void;
-  onDelete: (row: Bank) => void;
+  onEdit?: (row: Bank) => void;
+  onDelete?: (row: Bank) => void;
   loading?: boolean;
+  emptyMessage?: string;
 }) {
   return (
     <DataTable
@@ -22,7 +24,7 @@ export function BankList({
       getRowId={(r) => r.bankId}
       onEdit={onEdit}
       onDelete={onDelete}
-      emptyMessage="No banks yet."
+      emptyMessage={emptyMessage}
       columns={[
         {
           header: "Bank Name",
@@ -35,7 +37,12 @@ export function BankList({
         { header: "Bank Code", accessor: (r) => r.bankCode },
         {
           header: "Status",
-          accessor: (r) => (r.status === "ACTIVE" ? <Badge>Active</Badge> : <Badge variant="secondary">Inactive</Badge>),
+          accessor: (r) =>
+            r.status === "ACTIVE" ? (
+              <Badge className="bg-green-100 text-green-800">Active</Badge>
+            ) : (
+              <Badge variant="secondary">Inactive</Badge>
+            ),
         },
       ]}
     />

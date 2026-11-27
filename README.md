@@ -5,10 +5,11 @@
 
 ```bash
 cp .env.example .env   # then set JWT_ACCESS_SECRET and JWT_REFRESH_SECRET (openssl rand -hex 32)
+                       # and SEED_ADMIN_PASSWORD
 docker compose up -d --build
 ```
 
-- Frontend: http://localhost:3000 — sign in with `admin@iict.local` / `ChangeMe123!` (from `.env`)
+- Frontend: http://localhost:3000 — sign in with `admin@iict.local` and your `SEED_ADMIN_PASSWORD` from `.env`
 - Backend API: http://localhost:4100, docs at http://localhost:4100/docs
 - Migrations and all seeds (see below) run automatically when the backend container starts.
 - Uploaded profile photos and signatures live in the `uploads-data` volume.
@@ -17,8 +18,8 @@ docker compose up -d --build
 
 ## Run locally (without Docker)
 
-Needs Node 22 and a local PostgreSQL. Set `DATABASE_URL` and the JWT secrets in `backend/.env`
-(copy `backend/.env.example`), then from the project root:
+Needs Node 22 and a local PostgreSQL. Set `DATABASE_URL`, the JWT secrets and `SEED_ADMIN_PASSWORD`
+in `backend/.env` (copy `backend/.env.example`), then from the project root:
 
 ```bash
 npm --prefix backend install && npm --prefix frontend install
@@ -28,6 +29,12 @@ npm run dev:backend     # http://localhost:4100
 npm run dev:frontend    # http://localhost:3000
 ```
 
+The browser doesn't call the backend directly: the Next.js server does, through a server action
+(`frontend/src/lib/api/backend-action.ts`), and `frontend/src/app/uploads` serves uploaded images.
+If the backend isn't at `http://localhost:4100`, set `BACKEND_URL` for the frontend and restart it.
+In production, put a reverse proxy in front of the frontend that sets `X-Forwarded-For` itself, because
+the backend's sign-in rate limit relies on that header.
+
 Run `npm run migrate:up` again after pulling new code; the local database doesn't upgrade itself.
 
 ## Seed data
@@ -36,7 +43,7 @@ Run `npm run migrate:up` again after pulling new code; the local database doesn'
 
 | Seed | Adds |
 |---|---|
-| `001_admin_and_permissions` | The 4 permissions and the director account `admin@iict.local` / `ChangeMe123!` (from `SEED_ADMIN_*` in `.env`) |
+| `001_admin_and_permissions` | The 4 permissions and the director account, from `SEED_ADMIN_*` in `.env` (`SEED_ADMIN_PASSWORD` is required the first time) |
 | `002_reference_data_check` | Account types: income, expense, asset, liability |
 | `003_funds_and_gl_index` | 5 funds (78754, 10001–10004) and the IICT GL index (7 groups, 92 heads) under 10001 Revenue |
 | `004_banks_and_branches` | 5 banks and their branches |

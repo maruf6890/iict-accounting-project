@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import PageWrapper from "@/components/base/PageWrapper";
+import { LoadError } from "@/components/base/load-error";
 import { authApi, profileApi } from "@/lib/api";
 import { AccessSummaryCard } from "./access-summary-card";
 import { ActivityLogCard } from "./activity-log-card";
@@ -19,6 +20,7 @@ const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "So
 
 export function UserProfilePage() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [activityLoading, setActivityLoading] = useState(true);
   const [tab, setTab] = useState<ProfileTabKey>("profile");
@@ -33,10 +35,19 @@ export function UserProfilePage() {
     }
   }, []);
 
+  const loadProfile = useCallback(async () => {
+    try {
+      setProfile(await authApi.me());
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(err);
+    }
+  }, []);
+
   useEffect(() => {
-    authApi.me().then(setProfile).catch((err) => toast.error(errorMessage(err)));
+    loadProfile();
     loadActivity();
-  }, [loadActivity]);
+  }, [loadProfile, loadActivity]);
 
   const infoValues = useMemo(() => (profile ? profileToInfoValues(profile) : null), [profile]);
 
@@ -68,6 +79,19 @@ export function UserProfilePage() {
     await authApi.logout();
     window.location.href = "/login";
   };
+
+  if (loadError && !profile) {
+    return (
+      <PageWrapper>
+        <LoadError
+          error={loadError}
+          onRetry={async () => {
+            await Promise.all([loadProfile(), loadActivity()]);
+          }}
+        />
+      </PageWrapper>
+    );
+  }
 
   if (!profile || !infoValues) {
     return (

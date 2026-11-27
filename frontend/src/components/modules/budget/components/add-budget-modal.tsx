@@ -78,7 +78,7 @@ export function AddBudgetModal({ module, onCreate }: AddBudgetModalProps) {
           </AppButton>
         }
       >
-        <form id="add-budget-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form id="add-budget-form" noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Controller
             name="financialYear"
             control={control}

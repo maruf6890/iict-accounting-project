@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { DeleteDialog } from "@/components/base/delete-dialog";
+import { LoadError } from "@/components/base/load-error";
 import { PageHeader } from "@/components/layout/page-header";
 import { BankBranchForm } from "@/components/modules/banking/bank-branch-form";
 import { BankBranchList } from "@/components/modules/banking/bank-branch-list";
@@ -15,6 +16,7 @@ import type { Bank, BankBranch } from "@/lib/types";
 import type { BankBranchFormValues } from "@/lib/schemas";
 import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
+import { usePermissions } from "@/lib/use-permissions";
 
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
 
@@ -23,9 +25,11 @@ export default function BankDetailPage() {
   const params = useParams<{ bankId: string }>();
   const bankKey = params.bankId;
 
+  const { canEdit } = usePermissions();
   const [bank, setBank] = React.useState<Bank | undefined>();
   const [branches, setBranches] = React.useState<BankBranch[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<unknown>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [branchFormOpen, setBranchFormOpen] = React.useState(false);
   const [editingBranch, setEditingBranch] = React.useState<BankBranch | undefined>();
@@ -38,8 +42,9 @@ export default function BankDetailPage() {
       const selectedBank = banks.find((item) => item.bankCode === bankKey || String(item.bankId) === bankKey);
       setBank(selectedBank);
       setBranches(selectedBank ? await bankBranchApi.list(selectedBank.bankId) : []);
+      setLoadError(null);
     } catch (err) {
-      toast.error(errorMessage(err));
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -70,7 +75,15 @@ export default function BankDetailPage() {
   }
 
   if (loading && !bank) {
-    return <p className="text-sm text-muted">Loading…</p>;
+    return <p className="text-sm text-muted-foreground">Loading…</p>;
+  }
+
+  if (loadError) {
+    return (
+      <PageWrapper>
+        <LoadError error={loadError} onRetry={load} />
+      </PageWrapper>
+    );
   }
 
   if (!bank) {
@@ -97,26 +110,32 @@ export default function BankDetailPage() {
           </Button>
         </div>
 
-        <div className="flex justify-end">
-          <AppButton
-            onClick={() => {
-              setEditingBranch(undefined);
-              setBranchFormOpen(true);
-            }}
-          >
-            + Add Branch
-          </AppButton>
-        </div>
+        {canEdit && (
+          <div className="flex justify-end">
+            <AppButton
+              onClick={() => {
+                setEditingBranch(undefined);
+                setBranchFormOpen(true);
+              }}
+            >
+              + Add Branch
+            </AppButton>
+          </div>
+        )}
 
         <BankBranchList
           rows={branches}
           bankCode={bank.bankCode}
           loading={loading}
-          onEdit={(row) => {
-            setEditingBranch(row);
-            setBranchFormOpen(true);
-          }}
-          onDelete={setDeletingBranch}
+          onEdit={
+            canEdit
+              ? (row) => {
+                  setEditingBranch(row);
+                  setBranchFormOpen(true);
+                }
+              : undefined
+          }
+          onDelete={canEdit ? setDeletingBranch : undefined}
         />
 
         <BankBranchForm

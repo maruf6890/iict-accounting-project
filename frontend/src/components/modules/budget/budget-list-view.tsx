@@ -7,9 +7,11 @@ import { AddBudgetModal, type CreateBudgetInput } from "./components/add-budget-
 import BudgetListTable from "./components/budget-list-table";
 import type { BudgetListItem, BudgetModule } from "@/lib/types/budget";
 import { budgetApi } from "@/lib/api";
+import { usePermissions } from "@/lib/use-permissions";
 import { EmptyState } from "@/components/base/EmptyState";
 import { PageHeader } from "@/components/base/PageHeader";
 import PageWrapper from "@/components/base/PageWrapper";
+import { LoadError } from "@/components/base/load-error";
 import { DeleteDialog } from "@/components/base/delete-dialog";
 import { downloadBlob } from "@/lib/budget/download";
 
@@ -20,8 +22,10 @@ interface BudgetListViewProps {
 }
 
 export function BudgetListView({ module }: BudgetListViewProps) {
+  const { canEdit } = usePermissions();
   const [budgets, setBudgets] = useState<BudgetListItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [deleting, setDeleting] = useState<BudgetListItem | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -29,8 +33,9 @@ export function BudgetListView({ module }: BudgetListViewProps) {
   const load = useCallback(async () => {
     try {
       setBudgets(await budgetApi.list());
+      setLoadError(null);
     } catch (err) {
-      toast.error(errorMessage(err));
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -83,22 +88,28 @@ export function BudgetListView({ module }: BudgetListViewProps) {
       <PageHeader
         title="Budgets"
         description="Manage your income and expense budgets for the current and upcoming financial years."
-        actions={<AddBudgetModal module={module} onCreate={handleCreate} />}
+        actions={canEdit && <AddBudgetModal module={module} onCreate={handleCreate} />}
       />
 
       {loading ? (
         <p className="text-sm text-color-muted">Loading…</p>
+      ) : loadError ? (
+        <LoadError error={loadError} onRetry={load} />
       ) : budgets.length === 0 ? (
         <EmptyState
           icon={FileText}
           title="No budgets yet"
-          description="Create a budget for a financial year, then fill in its income and expenditure."
+          description={
+            canEdit
+              ? "Create a budget for a financial year, then fill in its income and expenditure."
+              : "Budgets will appear here once they've been created."
+          }
         />
       ) : (
         <BudgetListTable
           items={budgets}
           onDownload={handleDownload}
-          onDelete={setDeleting}
+          onDelete={canEdit ? setDeleting : undefined}
           downloadingId={downloadingId}
         />
       )}

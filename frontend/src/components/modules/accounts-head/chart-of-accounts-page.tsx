@@ -5,10 +5,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import PageWrapper from "@/components/base/PageWrapper";
+import { LoadError } from "@/components/base/load-error";
 import { AppButton } from "@/components/base/AppButton";
 import { SelectField } from "@/components/base/select-field";
 import { TextInputField } from "@/components/base/text-input-field";
 import { accountHeadApi, fundApi, type Fund } from "@/lib/api";
+import { usePermissions } from "@/lib/use-permissions";
 import { AccountFormModal } from "./account-form-modal";
 import { AccountTreeTable } from "./account-tree-table";
 import { buildTree } from "./build-tree";
@@ -46,10 +48,13 @@ export function ChartOfAccountsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const { canEdit } = usePermissions();
   const [funds, setFunds] = useState<Fund[]>([]);
   const [fundCode, setFundCode] = useState<string | null>(null);
   const [accounts, setAccounts] = useState<AccountHead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fundsError, setFundsError] = useState<unknown>(null);
+  const [accountsError, setAccountsError] = useState<unknown>(null);
   const [search, setSearch] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -62,10 +67,12 @@ export function ChartOfAccountsPage() {
   const fund = funds.find((f) => f.code === fundCode);
 
   // Load funds once and pick the one from ?fund=, else the last used, else the first.
-  useEffect(() => {
+  const loadFunds = useCallback(
+    () =>
     fundApi
       .list()
       .then((list) => {
+        setFundsError(null);
         setFunds(list);
         const wanted = searchParams.get("fund") ?? readLastFund();
         const initial = list.find((f) => f.code === wanted) ?? list.find((f) => f.isActive) ?? list[0];
@@ -73,19 +80,26 @@ export function ChartOfAccountsPage() {
         if (!initial) setLoading(false);
       })
       .catch((err) => {
-        toast.error(errorMessage(err));
+        setFundsError(err);
         setLoading(false);
-      });
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    []
+  );
+
+  useEffect(() => {
+    loadFunds();
+  }, [loadFunds]);
 
   const loadAccounts = useCallback(async () => {
     if (!fund) return;
     setLoading(true);
     try {
       setAccounts(await accountHeadApi.listByFund(fund.id));
+      setAccountsError(null);
     } catch (err) {
-      toast.error(errorMessage(err));
+      setAccounts([]);
+      setAccountsError(err);
     } finally {
       setLoading(false);
     }
@@ -181,9 +195,11 @@ export function ChartOfAccountsPage() {
           <h1 className="text-lg font-bold text-color-base">Accounts Head</h1>
           <p className="text-sm text-color-muted">Groups and account heads for the selected fund.</p>
         </div>
-        <AppButton type="button" onClick={() => openCreate(null)} disabled={!fund}>
-          <Plus size={16} /> Add group
-        </AppButton>
+        {canEdit && (
+          <AppButton type="button" onClick={() => openCreate(null)} disabled={!fund}>
+            <Plus size={16} /> Add group
+          </AppButton>
+        )}
       </div>
 
       <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg bg-section p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
@@ -208,20 +224,29 @@ export function ChartOfAccountsPage() {
         </p>
       </div>
 
+      {fundsError || accountsError ? (
+        <LoadError error={fundsError ?? accountsError} onRetry={fundsError ? loadFunds : loadAccounts} />
+      ) : (
       <AccountTreeTable
         tree={tree}
         loading={loading}
+        readOnly={!canEdit}
         emptyMessage={
           !fund
-            ? "Create a fund under Fund Control first."
+            ? canEdit
+              ? "Create a fund under Fund Control first."
+              : "No funds yet."
             : search
               ? "No groups or heads match your search."
-              : "This fund has no groups yet. Add one to start."
+              : canEdit
+                ? "This fund has no groups yet. Add one to start."
+                : "This fund has no groups yet."
         }
         onEdit={openEdit}
         onAddChild={openCreate}
         onDelete={setDeletingNode}
       />
+      )}
 
       <AccountFormModal
         open={modalOpen}

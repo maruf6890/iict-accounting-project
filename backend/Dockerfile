@@ -20,6 +20,11 @@ COPY tsconfig.json ./
 COPY src ./src
 COPY docker-entrypoint.sh ./
 
+# COPY keeps the file permissions from the host. Make sure the "node" user below
+# can read the app even if the files there are private to their owner.
+RUN chmod -R a+rX package.json package-lock.json tsconfig.json src \
+  && chmod a+rx docker-entrypoint.sh
+
 # Uploaded files are written here; docker-compose mounts a volume on it.
 RUN mkdir -p /app/uploads && chown node:node /app/uploads
 ENV UPLOAD_DIR=/app/uploads

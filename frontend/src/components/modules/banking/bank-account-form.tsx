@@ -107,7 +107,7 @@ export function BankAccountForm({
         </>
       }
     >
-      <form id="bank-account-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form id="bank-account-form" noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Controller
           name="branchId"
           control={control}
@@ -118,7 +118,7 @@ export function BankAccountForm({
               options={branches.map((b) => ({ label: b.branchName, value: String(b.branchId) }))}
               value={field.value ? String(field.value) : undefined}
               onChange={(v) => field.onChange(Number(v))}
-              tip={errors.branchId?.message}
+              error={errors.branchId?.message}
             />
           )}
         />
@@ -137,7 +137,7 @@ export function BankAccountForm({
                 // A head from the previous fund is no longer valid.
                 setValue("accountHeadId", "");
               }}
-              tip={errors.fundId?.message}
+              error={errors.fundId?.message}
             />
           )}
         />
@@ -155,7 +155,7 @@ export function BankAccountForm({
               options={headOptions}
               value={field.value || undefined}
               onChange={(v) => field.onChange(v as string)}
-              tip={errors.accountHeadId?.message}
+              error={errors.accountHeadId?.message}
             />
           )}
         />
@@ -163,12 +163,12 @@ export function BankAccountForm({
           <Controller
             name="accountName"
             control={control}
-            render={({ field }) => <TextInputField title="Account Name" required value={field.value} onChange={field.onChange} tip={errors.accountName?.message} />}
+            render={({ field }) => <TextInputField title="Account Name" required value={field.value} onChange={field.onChange} error={errors.accountName?.message} />}
           />
           <Controller
             name="accountNumber"
             control={control}
-            render={({ field }) => <TextInputField title="Account Number" required value={field.value} onChange={field.onChange} tip={errors.accountNumber?.message} />}
+            render={({ field }) => <TextInputField title="Account Number" required value={field.value} onChange={field.onChange} error={errors.accountNumber?.message} />}
           />
         </div>
         <Controller

@@ -29,7 +29,7 @@ services:
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET in .env}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@iict.local}
-      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-ChangeMe123!}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?set SEED_ADMIN_PASSWORD in .env}
     volumes:
       # Profile photos and signatures, kept across rebuilds.
       - uploads-data:/app/uploads
@@ -47,7 +47,11 @@ services:
     build:
       context: ./frontend
       args:
-        BACKEND_URL: http://backend:4100
+        # Built into the pages, so rebuild after changing it.
+        NEXT_PUBLIC_API_DOCS_URL: ${API_DOCS_URL:-http://localhost:${BACKEND_PORT:-4100}/docs}
+    environment:
+      # Used by the Next.js server to call the API.
+      BACKEND_URL: http://backend:4100
     depends_on:
       backend:
         condition: service_healthy

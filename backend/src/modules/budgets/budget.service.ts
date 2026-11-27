@@ -158,16 +158,6 @@ export async function deleteBudget(id: string, userId: string): Promise<void> {
   await repo.softDelete(id, userId);
 }
 
-/** Exposed for the income/expense modules to check editability without duplicating the rule. */
-export async function assertEditable(budgetId: string): Promise<void> {
-  const budget = await requireBudget(budgetId);
-  if (budget.status !== "DRAFT") {
-    throw ApiError.conflict("This budget is not editable in its current status", [
-      { field: "status", message: `Current status is ${budget.status}. Only DRAFT budgets can be edited.` },
-    ]);
-  }
-}
-
 export async function getBudgetSummary(budgetId: string) {
   await requireBudget(budgetId);
 

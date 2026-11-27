@@ -185,20 +185,6 @@ export function fromExpenseForm(groups: expenseForm.ExpenseGroup[]): ExpenseGrou
   }));
 }
 
-/** Every group, category and line item needs a name before the backend will accept it. */
-export function findUnnamed(groups: { name: string; categories: { name: string; lineItems: { name: string }[] }[] }[]): string | null {
-  for (const [gi, g] of groups.entries()) {
-    if (!g.name.trim()) return `Group ${gi + 1} needs a name.`;
-    for (const [ci, c] of g.categories.entries()) {
-      if (!c.name.trim()) return `Category ${ci + 1} in "${g.name}" needs a name.`;
-      for (const [li, item] of c.lineItems.entries()) {
-        if (!item.name.trim()) return `Line item ${li + 1} in "${c.name}" needs a name.`;
-      }
-    }
-  }
-  return null;
-}
-
 // --- Detail view -----------------------------------------------------------
 
 export function toIncomeDisplay(groups: IncomeGroupData[]): BudgetGroup<IncomeLineItem>[] {

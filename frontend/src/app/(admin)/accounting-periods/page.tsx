@@ -1,17 +1,22 @@
 "use client";
 import * as React from "react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/page-header";
 import { AccountingPeriodList } from "@/components/modules/accounting-periods/accounting-period-list";
 import { AccountingPeriodForm } from "@/components/modules/accounting-periods/accounting-period-form";
 import { DeleteDialog } from "@/components/base/delete-dialog";
+import { LoadError } from "@/components/base/load-error";
 import { accountingPeriodApi } from "@/lib/api";
+import { usePermissions } from "@/lib/use-permissions";
 import type { AccountingPeriod } from "@/lib/types";
 import type { AccountingPeriodFormValues } from "@/lib/schemas";
 import PageWrapper from "@/components/base/PageWrapper";
 
 export default function AccountingPeriodsPage() {
+  const { canEdit } = usePermissions();
   const [rows, setRows] = React.useState<AccountingPeriod[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<unknown>(null);
   const [formOpen, setFormOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<AccountingPeriod | undefined>();
   const [deleting, setDeleting] = React.useState<AccountingPeriod | undefined>();
@@ -19,8 +24,14 @@ export default function AccountingPeriodsPage() {
 
   const load = React.useCallback(async () => {
     setLoading(true);
-    setRows(await accountingPeriodApi.list());
-    setLoading(false);
+    try {
+      setRows(await accountingPeriodApi.list());
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(err);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   React.useEffect(() => {
@@ -32,9 +43,12 @@ export default function AccountingPeriodsPage() {
     try {
       if (editing) await accountingPeriodApi.update(editing.periodId, values);
       else await accountingPeriodApi.create(values);
+      toast.success(editing ? "Period updated" : "Period created");
       setFormOpen(false);
       setEditing(undefined);
       await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setSubmitting(false);
     }
@@ -45,8 +59,11 @@ export default function AccountingPeriodsPage() {
     setSubmitting(true);
     try {
       await accountingPeriodApi.remove(deleting.periodId);
+      toast.success("Period deleted");
       setDeleting(undefined);
       await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setSubmitting(false);
     }
@@ -56,22 +73,34 @@ export default function AccountingPeriodsPage() {
     <PageWrapper>
       <PageHeader
         title="Accounting Periods"
-        description="Fiscal years from 2017-18 through 2026-27."
+        description="Fiscal years and their start and end dates."
         actionLabel="Add Period"
-        onAction={() => {
-          setEditing(undefined);
-          setFormOpen(true);
-        }}
+        onAction={
+          canEdit
+            ? () => {
+                setEditing(undefined);
+                setFormOpen(true);
+              }
+            : undefined
+        }
       />
+      {loadError ? (
+        <LoadError error={loadError} onRetry={load} />
+      ) : (
       <AccountingPeriodList
         rows={rows}
         loading={loading}
-        onEdit={(row) => {
-          setEditing(row);
-          setFormOpen(true);
-        }}
-        onDelete={(row) => setDeleting(row)}
+        onEdit={
+          canEdit
+            ? (row) => {
+                setEditing(row);
+                setFormOpen(true);
+              }
+            : undefined
+        }
+        onDelete={canEdit ? (row) => setDeleting(row) : undefined}
       />
+      )}
       <AccountingPeriodForm open={formOpen} onOpenChange={setFormOpen} initial={editing} submitting={submitting} onSubmit={handleSubmit} />
       <DeleteDialog
         open={!!deleting}

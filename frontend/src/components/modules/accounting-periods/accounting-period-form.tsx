@@ -104,7 +104,7 @@ export function AccountingPeriodForm({
         </>
       }
     >
-      <form id="period-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form id="period-form" noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
         {yearName && <p className="text-sm text-muted-foreground">Year: {yearName}</p>}
         <div className="grid grid-cols-2 gap-2">
           <DatePicker

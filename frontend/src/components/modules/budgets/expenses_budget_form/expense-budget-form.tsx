@@ -4,31 +4,22 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GroupCard } from "./group-card";
-import { grandTotals, PeriodTotals } from "./calculations";
+import { grandTotals } from "./calculations";
 import { emptyGroup } from "./factories";
 import { GrandTotalCard } from "./grand-total-card";
-import { initialExpenseGroups } from "./initial-data";
 import { PeriodHeaderLegend } from "./period-header-legend";
-import { PERIODS } from "./periods";
 
 import { ExpenseGroup } from "./types";
 
 export interface ExpenseBudgetFormProps {
-  /** Defaults to a small seed dataset — pass real data once wired to the API. */
+  /** The saved group tree to edit. Defaults to empty. */
   initialGroups?: ExpenseGroup[];
-  /**
-   * Grand total income per period, e.g. from the Income form's grandTotals()
-   * or a GET /api/budget-documents/{id} response. Omit to hide the
-   * surplus/deficit strip.
-   */
-  incomeTotals?: PeriodTotals;
   /** Fires on every change with the full group tree, for autosave/API sync. */
   onChange?: (groups: ExpenseGroup[]) => void;
 }
 
 export function ExpenseBudgetForm({
-  initialGroups = initialExpenseGroups,
-  incomeTotals,
+  initialGroups = [],
   onChange,
 }: ExpenseBudgetFormProps) {
   const [groups, setGroups] = useState<ExpenseGroup[]>(initialGroups);
@@ -51,12 +42,12 @@ export function ExpenseBudgetForm({
   const totals = grandTotals(groups);
 
   return (
-    <div className="mx-auto max-w-5xl bg-background p-4 text-color-base">
+    <div className="mx-auto max-w-5xl bg-background py-4 text-color-base sm:px-4">
       <div className="mb-4">
         <h1 className="text-lg font-bold text-color-base">Expense Budget</h1>
         <p className="text-sm text-color-muted">
-          Groups &amp; dynamic categories &amp; line items · 4 fixed budget periods · Qty ×
-          Rate auto-calculated amounts · funding source tag per row
+          Add groups, categories and line items for the four budget periods. Enter a quantity and a
+          rate to have the amount calculated, and pick a funding source for each row.
         </p>
       </div>
 
@@ -82,20 +73,7 @@ export function ExpenseBudgetForm({
       <div className="mt-4">
         <GrandTotalCard totals={totals} />
       </div>
-
-      {/* {incomeTotals && (
-        <div className="mt-3">
-          <SurplusCard incomeTotals={incomeTotals} expenseTotals={totals} />
-        </div>
-      )} */}
     </div>
   );
 }
 
-// Re-exported so consumers can build a placeholder incomeTotals without
-// importing from the income module directly.
-export function emptyIncomeTotals(): PeriodTotals {
-  const totals = {} as PeriodTotals;
-  PERIODS.forEach((p) => (totals[p.key] = 0));
-  return totals;
-}

@@ -33,6 +33,8 @@ interface SelectFieldProps {
   subtitle?: string;
   required?: boolean;
   tip?: string;
+  /** Validation message, shown under the box in place of the tip. */
+  error?: string;
   placeholder?: string;
   options: SelectOption[];
   /** Renders as a searchable multi-select with removable badges. */
@@ -53,6 +55,7 @@ export function SelectField({
   subtitle,
   required = false,
   tip,
+  error,
   placeholder,
   options,
   multiple = false,
@@ -183,7 +186,9 @@ export function SelectField({
         </Select>
       )}
 
-      {tip && <span className="text-xs text-ink">{tip}</span>}
+      {(error || tip) && (
+        <span className={cn("text-xs", error ? "text-destructive" : "text-ink")}>{error || tip}</span>
+      )}
     </div>
   );
 }

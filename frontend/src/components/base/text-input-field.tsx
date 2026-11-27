@@ -19,6 +19,8 @@ interface TextInputFieldBaseProps {
   required?: boolean;
   /** Optional helper/hint text shown under the box. */
   tip?: string;
+  /** Validation message; shown in place of the tip, and marks the box invalid. */
+  error?: string;
   /** text (default) | textarea | email | number | password */
   type?: TextInputFieldType;
   /** Only used when type="textarea". Default 4. */
@@ -27,6 +29,8 @@ interface TextInputFieldBaseProps {
   value?: TextInputFieldValue;
   /** Receives a clean string/number, or undefined when the field is empty. */
   onChange?: (value: string | number | undefined) => void;
+  /** Passed to the input, e.g. "off" or "new-password" to stop the browser filling it in. */
+  autoComplete?: string;
   id?: string;
   name?: string;
   disabled?: boolean;
@@ -69,10 +73,12 @@ export function TextInputField({
   placeholder,
   required = false,
   tip,
+  error,
   type = "text",
   rows = 4,
   value,
   onChange,
+  autoComplete,
   id,
   name,
   disabled,
@@ -81,7 +87,7 @@ export function TextInputField({
 }: TextInputFieldBaseProps) {
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
-  const tipId = tip ? `${inputId}-tip` : undefined;
+  const tipId = error || tip ? `${inputId}-tip` : undefined;
   const resolvedPlaceholder = placeholder ?? DEFAULT_PLACEHOLDERS[type];
 
   const handleChange = (
@@ -160,6 +166,7 @@ export function TextInputField({
           onChange={handleChange}
           aria-required={required}
           aria-describedby={tipId}
+          aria-invalid={!!error}
           className={fieldClassName}
         />
       ) : (
@@ -167,6 +174,7 @@ export function TextInputField({
           id={inputId}
           name={name}
           type={type === "number" ? "text" : type}
+          autoComplete={autoComplete}
           inputMode={type === "number" ? "numeric" : undefined}
           placeholder={resolvedPlaceholder}
           required={required}
@@ -177,13 +185,14 @@ export function TextInputField({
           onPaste={handlePaste}
           aria-required={required}
           aria-describedby={tipId}
+          aria-invalid={!!error}
           className={fieldClassName}
         />
       )}
 
-      {tip && (
-        <span id={tipId} className="text-xs text-ink">
-          {tip}
+      {(error || tip) && (
+        <span id={tipId} className={cn("text-xs", error ? "text-destructive" : "text-ink")}>
+          {error || tip}
         </span>
       )}
     </div>

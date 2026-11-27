@@ -315,14 +315,6 @@ export async function deletePeriod(lineItemId: string, periodKey: string): Promi
 
 // --- Budget-id lookups ------------------------------------------------
 
-export async function getBudgetIdForGroup(groupId: string): Promise<string | null> {
-  const res = await query<{ budget_id: string }>(
-    `SELECT budget_id FROM expense_groups WHERE id = $1`,
-    [groupId],
-  );
-  return res.rows[0]?.budget_id ?? null;
-}
-
 export async function getBudgetIdForCategory(categoryId: string): Promise<string | null> {
   const res = await query<{ budget_id: string }>(
     `SELECT g.budget_id FROM expense_categories c

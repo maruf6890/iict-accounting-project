@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import PageWrapper from "@/components/base/PageWrapper";
+import { LoadError } from "@/components/base/load-error";
 import { DeleteDialog } from "@/components/base/delete-dialog";
 import { Modal } from "@/components/base/modal";
 import { TextInputField } from "@/components/base/text-input-field";
@@ -12,6 +13,7 @@ import { AppButton } from "@/components/base/AppButton";
 import { Badge } from "@/components/ui/badge";
 import { authApi, budgetApi, type BudgetStructure } from "@/lib/api";
 import { openBlob } from "@/lib/budget/download";
+import { isMissingBudget } from "./missing";
 import { BUDGET_STATUS_CLASS, BUDGET_STATUS_LABEL } from "../budget/status";
 import { expenseTotals, incomeTotals, toExpenseDisplay, toIncomeDisplay } from "./api-mapping";
 import { BudgetDetailActions, BudgetDetailView } from "./budget-detail-view";
@@ -42,6 +44,7 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
   const router = useRouter();
   const [data, setData] = useState<BudgetStructure | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [confirming, setConfirming] = useState<Confirmable | null>(null);
   const [rejecting, setRejecting] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
@@ -51,9 +54,10 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
   const load = useCallback(async () => {
     try {
       setData(await budgetApi.structure(budgetId));
+      setLoadError(null);
     } catch (err) {
-      if (err instanceof Error && "status" in err && (err as { status: number }).status === 404) setNotFound(true);
-      else toast.error(errorMessage(err));
+      if (isMissingBudget(budgetId, err)) setNotFound(true);
+      else setLoadError(err);
     }
   }, [budgetId]);
 
@@ -128,6 +132,14 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
             Back to budgets
           </Link>
         </p>
+      </PageWrapper>
+    );
+  }
+
+  if (loadError && !data) {
+    return (
+      <PageWrapper>
+        <LoadError error={loadError} onRetry={load} />
       </PageWrapper>
     );
   }

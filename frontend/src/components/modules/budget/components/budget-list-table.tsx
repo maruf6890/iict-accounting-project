@@ -24,9 +24,18 @@ import { BUDGET_STATUS_CLASS, BUDGET_STATUS_LABEL, isEditable } from "../status"
 interface BudgetListTableProps {
   items: BudgetListItem[];
   onDownload: (item: BudgetListItem) => void;
-  onDelete: (item: BudgetListItem) => void;
+  /** Omit when the user may not delete budgets. */
+  onDelete?: (item: BudgetListItem) => void;
   /** Id of the budget whose PDF is being generated. */
   downloadingId?: string | null;
+}
+
+function StatusBadge({ status }: { status: BudgetListItem["status"] }) {
+  return (
+    <Badge variant="outline" className={`border-transparent ${BUDGET_STATUS_CLASS[status]}`}>
+      {BUDGET_STATUS_LABEL[status]}
+    </Badge>
+  );
 }
 
 export function BudgetListTable({ items, onDownload, onDelete, downloadingId }: BudgetListTableProps) {
@@ -36,9 +45,9 @@ export function BudgetListTable({ items, onDownload, onDelete, downloadingId }: 
         <TableHeader>
           <TableRow>
             <TableHead className="w-[45%]">Title</TableHead>
-            <TableHead>Financial year</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Updated</TableHead>
+            <TableHead className="hidden sm:table-cell">Financial year</TableHead>
+            <TableHead className="hidden sm:table-cell">Status</TableHead>
+            <TableHead className="hidden xl:table-cell">Updated</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -48,42 +57,31 @@ export function BudgetListTable({ items, onDownload, onDelete, downloadingId }: 
 
             return (
               <TableRow key={item.id}>
-                <TableCell className="max-w-0">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Link
-                        href={workspaceHref}
-                        className="block truncate font-medium hover:underline"
-                      >
-                        {item.title}
-                      </Link>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      side="top"
-                      align="start"
-                      className="max-w-sm break-words"
-                    >
-                      {item.title}
-                    </TooltipContent>
-                  </Tooltip>
+                <TableCell className="whitespace-normal">
+                  <Link href={workspaceHref} className="break-words font-medium hover:underline">
+                    {item.title}
+                  </Link>
+                  {/* Phones show these under the title instead of in their own columns. */}
+                  <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground sm:hidden">
+                    {item.financialYear}
+                    <StatusBadge status={item.status} />
+                  </div>
                 </TableCell>
 
-                <TableCell className="whitespace-nowrap text-muted-foreground">
+                <TableCell className="hidden whitespace-nowrap text-muted-foreground sm:table-cell">
                   {item.financialYear}
                 </TableCell>
 
-                <TableCell>
-                  <Badge variant="outline" className={`border-transparent ${BUDGET_STATUS_CLASS[item.status]}`}>
-                    {BUDGET_STATUS_LABEL[item.status]}
-                  </Badge>
+                <TableCell className="hidden sm:table-cell">
+                  <StatusBadge status={item.status} />
                 </TableCell>
 
-                <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                <TableCell className="hidden whitespace-nowrap text-sm text-muted-foreground xl:table-cell">
                   {formatDate(item.updatedAt)}
                 </TableCell>
 
                 <TableCell className="text-right">
-                 <div className="flex justify-end gap-1">
+                 <div className="flex flex-col items-end justify-end gap-1 sm:flex-row">
   <Tooltip>
     <TooltipTrigger asChild>
       <Button
@@ -110,7 +108,7 @@ export function BudgetListTable({ items, onDownload, onDelete, downloadingId }: 
     <TooltipContent>View</TooltipContent>
   </Tooltip>
 
-  {isEditable(item.status) && (
+  {onDelete && isEditable(item.status) && (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button variant="secondary" size="icon" onClick={() => onDelete(item)} aria-label="Delete">

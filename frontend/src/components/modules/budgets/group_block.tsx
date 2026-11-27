@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { formatNumber } from "./format";
+import { PeriodValues } from "./period-values";
 import { PERIODS } from "./periods";
 import { SectionBlock } from "./section-block";
 import { groupTotals } from "./total";
@@ -15,10 +16,11 @@ type GroupBlockProps =
 export function GroupBlock(props: GroupBlockProps) {
   const { kind, group, defaultOpen = true } = props;
   const [open, setOpen] = useState(defaultOpen);
-  const totals = groupTotals(group);
+  // Both kinds share the shape that totalling needs.
+  const totals = groupTotals<IncomeLineItem | ExpenseLineItem>(group as BudgetGroup<IncomeLineItem | ExpenseLineItem>);
 
   return (
-    <div className="overflow-hidden rounded-2xl border-2 border-base bg-background">
+    <div className="@container overflow-hidden rounded-2xl border-2 border-base bg-background">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -34,7 +36,7 @@ export function GroupBlock(props: GroupBlockProps) {
       </button>
 
       {open && (
-        <div className="space-y-3 p-4">
+        <div className="space-y-3 p-2 @2xl:p-4">
           {kind === "income"
             ? group.sections.map((section) => (
                 <SectionBlock key={section.code} kind="income" section={section} />
@@ -45,13 +47,9 @@ export function GroupBlock(props: GroupBlockProps) {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 border-t-2 border-base bg-section px-4 py-2">
-        {PERIODS.map((p) => (
-          <div key={p.key} className="min-w-[190px] flex-1 text-right text-sm">
-            <span className="text-color-muted">Group total </span>
-            <span className="font-semibold text-color-base">{formatNumber(totals[p.key])}</span>
-          </div>
-        ))}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t-2 border-base bg-section px-3 py-2 @2xl:flex-nowrap @2xl:pr-[calc(1.75rem+1px)]">
+        <span className="flex-1 text-sm font-semibold text-color-base">Group total</span>
+        <PeriodValues values={PERIODS.map((p) => formatNumber(totals[p.key]))} />
       </div>
     </div>
   );

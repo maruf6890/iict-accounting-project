@@ -52,9 +52,6 @@ export function getBudgetCategoryLabels(financialYear?: string): Record<BudgetCa
   const currentBn = `${toBn(startYearStr)}-${toBn(endYearStr)}`;
   const nextBn = `${toBn(String(nextStartYear))}-${toBn(String(nextEndYear))}`;
 
-  const currentEn = `${startYear}-${endYear}`;
-  const nextEn = `${nextStartYear}-${nextEndYear}`;
-
   return {
     approved: `Approved budget /অনুমোদিত বাজেট (${currentBn})`,
     actual: `Actual /প্রকৃত আয়/ব্যয় (${currentBn})`,

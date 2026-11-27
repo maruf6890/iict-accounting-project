@@ -21,7 +21,9 @@ const envSchema = z.object({
   MAX_UPLOAD_BYTES: z.coerce.number().int().positive().default(2 * 1024 * 1024),
 
   SEED_ADMIN_EMAIL: z.string().email().default("admin@iict.local"),
-  SEED_ADMIN_PASSWORD: z.string().min(8).default("ChangeMe123!"),
+  // No default: it's only needed when the seed creates the first admin account.
+  // A blank value in .env counts as not set.
+  SEED_ADMIN_PASSWORD: z.preprocess((value) => value || undefined, z.string().min(8).optional()),
   SEED_ADMIN_FIRST_NAME: z.string().default("System"),
   SEED_ADMIN_LAST_NAME: z.string().default("Admin"),
 });

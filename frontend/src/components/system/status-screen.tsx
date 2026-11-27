@@ -73,10 +73,10 @@ export function StatusScreen({
         </div>
       )}
       {code && (
-        <span className="text-sm font-semibold uppercase tracking-wide text-muted">{code}</span>
+        <span className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{code}</span>
       )}
       <h1 className="text-xl font-semibold text-ink">{title}</h1>
-      {description && <p className="max-w-sm text-sm text-muted">{description}</p>}
+      {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
 
       {(primaryAction || secondaryAction) && (
         <div className="mt-2 flex items-center gap-3">
@@ -86,7 +86,7 @@ export function StatusScreen({
       )}
 
       {details && (
-        <p className="mt-4 max-w-md truncate rounded-md bg-section px-3 py-1.5 text-xs text-muted">
+        <p className="mt-4 max-w-md truncate rounded-md bg-section px-3 py-1.5 text-xs text-muted-foreground">
           {details}
         </p>
       )}

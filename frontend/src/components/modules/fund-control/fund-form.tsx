@@ -81,13 +81,13 @@ export function FundForm({
         </div>
       }
     >
-      <form id="fund-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form id="fund-form" noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
         <TextInputField
           title="Code"
           required
           placeholder="78754"
           value={values.code}
-          tip={errors.code}
+          error={errors.code}
           onChange={(v) => set("code", String(v ?? ""))}
         />
         <TextInputField
@@ -95,7 +95,7 @@ export function FundForm({
           required
           placeholder="Further Development of SUST"
           value={values.nameEn}
-          tip={errors.nameEn}
+          error={errors.nameEn}
           onChange={(v) => set("nameEn", String(v ?? ""))}
         />
         <TextInputField

@@ -72,10 +72,10 @@ export function Combobox({
             className
           )}
         >
-          <span className={cn("truncate", !selected && "text-muted")}>
+          <span className={cn("truncate", !selected && "text-muted-foreground")}>
             {selected?.label ?? placeholder}
           </span>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted" />
+          <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] border-base bg-overlay p-0">

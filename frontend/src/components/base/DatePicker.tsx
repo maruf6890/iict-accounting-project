@@ -28,6 +28,8 @@ export function DatePicker({
 }) {
   const generatedId = React.useId()
   const inputId = id ?? generatedId
+  const [open, setOpen] = React.useState(false)
+  const thisYear = new Date().getFullYear()
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
@@ -37,7 +39,7 @@ export function DatePicker({
           {required && <span className="text-destructive"> *</span>}
         </label>
       )}
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             id={inputId}
@@ -53,8 +55,14 @@ export function DatePicker({
           <Calendar
             mode="single"
             selected={date}
-            onSelect={setDate}
+            onSelect={(next) => {
+              setDate(next)
+              setOpen(false)
+            }}
             defaultMonth={date}
+            captionLayout="dropdown"
+            startMonth={new Date(2000, 0)}
+            endMonth={new Date(thisYear + 10, 11)}
           />
         </PopoverContent>
       </Popover>

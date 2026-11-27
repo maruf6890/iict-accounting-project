@@ -4,9 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import PageWrapper from "@/components/base/PageWrapper";
+import { LoadError } from "@/components/base/load-error";
 import PageHeader from "@/components/base/PageHeader";
 import { AppButton } from "@/components/base/AppButton";
 import { authApi, userApi, type UpdateUserInput } from "@/lib/api";
+import { usePermissions } from "@/lib/use-permissions";
 import { DeleteUserDialog } from "./delete-user-dialog";
 import { emptyFormValues, userToFormValues } from "./factories";
 import { UserAccount, UserFormValues } from "./types";
@@ -32,8 +34,10 @@ function changedFields(user: UserAccount, values: UserFormValues): UpdateUserInp
 }
 
 export function AccountsPage() {
+  const { canManageUsers } = usePermissions();
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [mode, setMode] = useState<"create" | "edit">("create");
@@ -44,8 +48,9 @@ export function AccountsPage() {
   const load = useCallback(async () => {
     try {
       setUsers(await userApi.list());
+      setLoadError(null);
     } catch (err) {
-      toast.error(errorMessage(err));
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -147,12 +152,17 @@ export function AccountsPage() {
         title="User Accounts"
         description="Manage users, roles, and permissions across the budget system"
         actions={
-          <AppButton type="button" onClick={openCreate}>
-            <Plus size={16} /> Add user
-          </AppButton>
+          canManageUsers && (
+            <AppButton type="button" onClick={openCreate}>
+              <Plus size={16} /> Add user
+            </AppButton>
+          )
         }
       />
 
+      {loadError ? (
+        <LoadError error={loadError} onRetry={load} />
+      ) : (
       <UserTable
         users={users}
         loading={loading}
@@ -160,6 +170,7 @@ export function AccountsPage() {
         onEdit={openEdit}
         onDeactivate={setDeactivatingUser}
       />
+      )}
 
       <UserFormModal
         open={modalOpen}

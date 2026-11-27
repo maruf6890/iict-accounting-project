@@ -1,9 +1,11 @@
 "use client";
 
-import { ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CategoryCard } from "./category-card";
+import { RemoveButton } from "../remove-button";
+import { isBlankCategory, plural } from "../describe-removal";
 import { fmt, groupTotals } from "./calculations";
 import { emptyCategory } from "./factories";
 import { PERIODS } from "./periods";
@@ -32,9 +34,11 @@ export function GroupCard({ group, onChange, onRemove }: GroupCardProps) {
 
   return (
     <div className="overflow-hidden rounded-2xl border-2 border-base bg-background">
-      <div className="flex items-center gap-2 border-b-2 border-base bg-section px-4 py-3">
+      <div className="flex flex-wrap items-center gap-2 border-b-2 border-base bg-section px-3 py-3 sm:flex-nowrap sm:px-4">
         <button
           type="button"
+          aria-label={`${group.collapsed ? "Expand" : "Collapse"} group ${group.name}`}
+          aria-expanded={!group.collapsed}
           onClick={() => onChange({ ...group, collapsed: !group.collapsed })}
           className="text-color-muted hover:text-color-base"
         >
@@ -43,22 +47,35 @@ export function GroupCard({ group, onChange, onRemove }: GroupCardProps) {
         <Input
           value={group.code}
           onChange={(e) => onChange({ ...group, code: e.target.value })}
-          placeholder="Group code"
+          placeholder="Code"
+          aria-label="Group code"
+          maxLength={20}
           className="h-8 w-20 text-center text-sm font-semibold"
         />
         <Input
           value={group.name}
           onChange={(e) => onChange({ ...group, name: e.target.value })}
           placeholder="Group name (e.g. General Expenditure)"
-          className="h-9 flex-1 border-none bg-transparent text-base font-bold shadow-none focus-visible:ring-0"
+          aria-label="Group name"
+          maxLength={300}
+          className="order-last h-9 basis-full border-base bg-surface text-base font-bold shadow-none sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0 sm:border-none sm:bg-transparent sm:focus-visible:ring-0"
         />
-        <Button type="button" variant="ghost" size="icon" onClick={onRemove} title="Remove group">
-          <Trash2 size={16} className="text-destructive" />
-        </Button>
+        <span className="ml-auto sm:hidden" />
+        <RemoveButton
+          label="Remove group"
+          itemName={group.name.trim() || "Unnamed group"}
+          contents={`its ${plural(group.categories.length, "category", "categories")} (${plural(
+            group.categories.reduce((n, c) => n + c.lineItems.length, 0),
+            "line item"
+          )})`}
+          blank={!group.code.trim() && !group.name.trim() && group.categories.every(isBlankCategory)}
+          iconSize={16}
+          onRemove={onRemove}
+        />
       </div>
 
       {!group.collapsed && (
-        <div className="space-y-3 p-4">
+        <div className="space-y-3 p-2 sm:p-4">
           {group.categories.map((cat, i) => (
             <CategoryCard
               key={cat.id}

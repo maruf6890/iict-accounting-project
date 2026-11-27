@@ -89,21 +89,6 @@ export function requirePermission(...codes: string[]) {
   };
 }
 
-/** Requires the authenticated user's role to be one of the given roles. */
-export function requireRole(...roles: string[]) {
-  return (req: Request, _res: Response, next: NextFunction): void => {
-    if (!req.user) {
-      next(ApiError.unauthorized());
-      return;
-    }
-    if (!roles.includes(req.user.role)) {
-      next(ApiError.forbidden(`Requires role: ${roles.join(" or ")}`));
-      return;
-    }
-    next();
-  };
-}
-
 const API_KEY_HEADER = "x-api-key";
 
 /**

@@ -20,12 +20,13 @@ export function PeriodCell({ value, onChange, showUniversityPayable }: PeriodCel
     onChange({ ...value, [field]: v });
 
   return (
-    <div className="min-w-[190px] flex-1 rounded-md border border-base bg-section p-2">
+    <div className="min-w-[190px] flex-1 rounded-md border border-base bg-section p-2 [&_input:invalid]:border-destructive">
       <div className="grid grid-cols-2 gap-1.5">
         <Field label="Batch/Term" className="col-span-2">
           <Input
             value={value.batchLabel}
             onChange={(e) => update("batchLabel", e.target.value)}
+            maxLength={200}
             placeholder="e.g. 8th batch"
             className="h-7 text-sm"
           />
@@ -33,6 +34,7 @@ export function PeriodCell({ value, onChange, showUniversityPayable }: PeriodCel
         <Field label="Count">
           <Input
             type="number"
+            min={0}
             value={value.studentCount}
             onChange={(e) => update("studentCount", e.target.value)}
             placeholder="—"
@@ -42,6 +44,7 @@ export function PeriodCell({ value, onChange, showUniversityPayable }: PeriodCel
         <Field label="Rate/head">
           <Input
             type="number"
+            min={0}
             value={value.ratePerHead}
             onChange={(e) => update("ratePerHead", e.target.value)}
             placeholder="—"
@@ -59,6 +62,7 @@ export function PeriodCell({ value, onChange, showUniversityPayable }: PeriodCel
           ) : (
             <Input
               type="number"
+              min={0}
               value={value.amount}
               onChange={(e) => update("amount", e.target.value)}
               placeholder="0"
@@ -73,8 +77,10 @@ export function PeriodCell({ value, onChange, showUniversityPayable }: PeriodCel
           <Field label="Univ. %" className="w-16">
             <Input
               type="number"
+              min={0}
               value={value.universityPayablePercent}
               onChange={(e) => update("universityPayablePercent", e.target.value)}
+              max={100}
               className="h-7 text-sm"
             />
           </Field>

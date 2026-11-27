@@ -54,7 +54,7 @@ export function BankBranchForm({
         </>
       }
     >
-      <form id="branch-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form id="branch-form" noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Controller
           name="bankId"
           control={control}
@@ -65,14 +65,14 @@ export function BankBranchForm({
               options={banks.map((b) => ({ label: b.bankName, value: String(b.bankId) }))}
               value={field.value ? String(field.value) : undefined}
               onChange={(v) => field.onChange(Number(v))}
-              tip={errors.bankId?.message}
+              error={errors.bankId?.message}
             />
           )}
         />
         <Controller
           name="branchName"
           control={control}
-          render={({ field }) => <TextInputField title="Branch Name" required value={field.value} onChange={field.onChange} tip={errors.branchName?.message} />}
+          render={({ field }) => <TextInputField title="Branch Name" required value={field.value} onChange={field.onChange} error={errors.branchName?.message} />}
         />
         <Controller
           name="address"
@@ -88,7 +88,7 @@ export function BankBranchForm({
           <Controller
             name="email"
             control={control}
-            render={({ field }) => <TextInputField title="Email" type="email" value={field.value} onChange={field.onChange} tip={errors.email?.message} />}
+            render={({ field }) => <TextInputField title="Email" type="email" value={field.value} onChange={field.onChange} error={errors.email?.message} />}
           />
         </div>
       </form>

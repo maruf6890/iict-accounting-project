@@ -220,7 +220,7 @@ export function FileUploadField({
           {title}
           {required && <span className="text-destructive"> *</span>}
         </label>
-        {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+        {subtitle && <span className="text-xs text-muted-foreground">{subtitle}</span>}
       </div>
 
       <div
@@ -244,11 +244,11 @@ export function FileUploadField({
           disabled && "pointer-events-none cursor-not-allowed opacity-50"
         )}
       >
-        <UploadCloud className="h-8 w-8 text-muted" />
+        <UploadCloud className="h-8 w-8 text-muted-foreground" />
         <div className="text-sm text-ink">
           <span className="font-medium">Click to upload</span> or drag and drop
         </div>
-        <div className="text-xs text-muted">
+        <div className="text-xs text-muted-foreground">
           {humanizeAccept(accept)}
           {maxSizeMB ? ` · Up to ${maxSizeMB}MB` : ""}
           {multiple && maxFiles ? ` · Up to ${maxFiles} files` : ""}
@@ -286,17 +286,17 @@ export function FileUploadField({
                   />
                 ) : (
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-subsection">
-                    <Icon className="h-5 w-5 text-muted" />
+                    <Icon className="h-5 w-5 text-muted-foreground" />
                   </div>
                 )}
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-sm text-ink">{entry.file.name}</span>
-                  <span className="text-xs text-muted">{formatBytes(entry.file.size)}</span>
+                  <span className="text-xs text-muted-foreground">{formatBytes(entry.file.size)}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => removeFile(entry.id)}
-                  className="shrink-0 rounded p-1 text-muted hover:bg-subsection hover:text-ink"
+                  className="shrink-0 rounded p-1 text-muted-foreground hover:bg-subsection hover:text-ink"
                   aria-label={`Remove ${entry.file.name}`}
                 >
                   <X className="h-4 w-4" />
@@ -307,7 +307,7 @@ export function FileUploadField({
         </div>
       )}
 
-      {tip && <span className="text-xs text-muted">{tip}</span>}
+      {tip && <span className="text-xs text-muted-foreground">{tip}</span>}
     </div>
   );
 }

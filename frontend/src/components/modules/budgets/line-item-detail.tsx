@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { PERIODS } from "./periods";
 import { ExpenseLineItem, IncomeLineItem } from "./types";
 import { IncomeDetailCell } from "./income-detail-cell";
 import { ExpenseDetailCell } from "./expense-detail-cell";
 import { formatNumber } from "./format";
+import { PeriodValues } from "./period-values";
 
 type LineItemDetailProps =
   | { kind: "income"; item: IncomeLineItem }
@@ -22,26 +22,19 @@ export function LineItemDetail(props: LineItemDetailProps) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-section"
+        aria-expanded={open}
+        className="flex w-full flex-wrap items-start gap-x-2 gap-y-1.5 px-3 py-2 text-left hover:bg-section @2xl:flex-nowrap @2xl:items-center"
       >
         {open ? (
-          <ChevronDown size={14} className="shrink-0 text-color-muted" />
+          <ChevronDown size={14} className="mt-0.5 shrink-0 text-color-muted @2xl:mt-0" />
         ) : (
-          <ChevronRight size={14} className="shrink-0 text-color-muted" />
+          <ChevronRight size={14} className="mt-0.5 shrink-0 text-color-muted @2xl:mt-0" />
         )}
-        <span className="flex-1 truncate text-sm text-color-base">{item.name}{item.nameBn ? ` (${item.nameBn})` : ""}</span>
-      
-       
-        <div className="flex gap-3">
-          {PERIODS.map((p) => (
-            <span
-              key={p.key}
-              className="w-16 shrink-0 text-right text-xs font-medium tabular-nums text-color-base"
-            >
-              {formatNumber(item.periods[p.key].amount)}
-            </span>
-          ))}
-        </div>
+        <span className="min-w-0 flex-1 break-words text-sm text-color-base">
+          {item.name}
+          {item.nameBn ? ` (${item.nameBn})` : ""}
+        </span>
+        <PeriodValues values={PERIODS.map((p) => formatNumber(item.periods[p.key].amount))} />
       </button>
 
       {open && (

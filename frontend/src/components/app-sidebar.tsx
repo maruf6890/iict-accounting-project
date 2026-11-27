@@ -3,7 +3,6 @@
 import * as React from "react"
 
 import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
 
 import {
   Sidebar,
@@ -13,47 +12,21 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
 } from "@/components/ui/sidebar"
 import { TooltipProvider } from "./ui/tooltip"
 import {
-  LandmarkIcon,
-  WalletIcon,
-  BanknoteIcon,
   Settings2Icon,
   Coins,
   User,
-  User2Icon,
   LogOutIcon
 } from "lucide-react";
 import Image from "next/image"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 import Link from "next/link"
 import { authApi } from "@/lib/api"
+import { usePermissions } from "@/lib/use-permissions"
 
 export const data = {
-  user: {
-    name: "Accountant",
-    email: "accountant@sust.edu",
-    avatar: "/avatars/dipok-paul.jpg",
-  },
-  teams: [
-    {
-      name: "Further Development of SUST",
-      logo: <LandmarkIcon />,
-      plan: "UGC ADP Grant",
-    },
-    {
-      name: "Revenue",
-      logo: <WalletIcon />,
-      plan: "Recurring",
-    },
-    {
-      name: "Capital Fund",
-      logo: <BanknoteIcon />,
-      plan: "Restricted",
-    },
-  ],
   navMain: [
     {
       title: "Setup",
@@ -62,39 +35,49 @@ export const data = {
       isActive: true,
       items: [
         { title: "Fund Control", url: "/fund-control" },
-        { title: "Accounts Head ", url: "/chart-of-accounts" },
-        { title: "Bank Account Information", url: "/banking" },
-        { title: "Accounting Period", url: "/accounting-periods" },
+        { title: "Accounts Head", url: "/chart-of-accounts" },
+        { title: "Banking", url: "/banking" },
+        { title: "Accounting Periods", url: "/accounting-periods" },
         { title: "API Keys", url: "/api-keys" }
       ],
     },
     {
-      title: "Budget",
+      title: "Budgets",
       url: "/budget",
       icon: <Coins />
     },
     {
-      title: "User Account",
+      title: "User Accounts",
       url: "/user-accounts",
       icon: <User />
     },
   ],
 };
 
+const MANAGE_USER_PAGES = new Set(["/api-keys", "/user-accounts"]);
+
+function readProfile() {
+  const current = typeof window === "undefined" ? null : authApi.currentUser()
+  return {
+    name: current ? `${current.firstName} ${current.lastName}`.trim() : "",
+    email: current?.email ?? "",
+    avatar: current?.profilePhotoUrl ?? undefined,
+  }
+}
+
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   // The signed-in user, kept in localStorage by the API layer and refreshed on
   // login, on every protected page load, and after profile edits.
-  const [user, setUser] = React.useState({ name: "", email: "", avatar: "" as string | undefined })
+  const [user, setUser] = React.useState(readProfile)
+
+  const { canManageUsers } = usePermissions()
+  const allowed = (item: { url: string }) => canManageUsers || !MANAGE_USER_PAGES.has(item.url)
+  const navItems = data.navMain
+    .filter(allowed)
+    .map((item) => ({ ...item, items: item.items?.filter(allowed) }))
 
   React.useEffect(() => {
-    const loadProfile = () => {
-      const current = authApi.currentUser()
-      setUser({
-        name: current ? `${current.firstName} ${current.lastName}`.trim() : "",
-        email: current?.email ?? "",
-        avatar: current?.profilePhotoUrl ?? undefined,
-      })
-    }
+    const loadProfile = () => setUser(readProfile())
 
     const onStorage = (e: StorageEvent) => {
       if (e.key === "user_profile") {
@@ -126,14 +109,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 className="size-6.5 object-contain"
               />
             </div>
-            <h1 className="truncate !text-base font-extrabold uppercase text-ink group-data-[collapsible=icon]:hidden">
-              Finance
-            </h1>
+            <span className="truncate text-base font-extrabold text-ink group-data-[collapsible=icon]:hidden">
+              IICT Accounts
+            </span>
           </div>
         </SidebarHeader>
 
         <SidebarContent>
-          <NavMain items={data.navMain} />
+          <NavMain items={navItems} />
         </SidebarContent>
 
         <SidebarFooter>

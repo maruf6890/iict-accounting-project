@@ -8,19 +8,18 @@ import { GroupCard } from "./group-card";
 import { grandTotals } from "./calculations";
 import { emptyGroup } from "./factories";
 import { GrandTotalCard } from "./grand-total-card";
-import { initialIncomeGroups } from "./initial-data";
 import { PeriodHeaderLegend } from "./period-header-legend";
 import { IncomeGroup } from "./types";
 
 export interface IncomeBudgetFormProps {
-  /** Defaults to a small seed dataset — pass real data once wired to the API. */
+  /** The saved group tree to edit. Defaults to empty. */
   initialGroups?: IncomeGroup[];
   /** Fires on every change with the full group tree, for autosave/API sync. */
   onChange?: (groups: IncomeGroup[]) => void;
 }
 
 export function IncomeBudgetForm({
-  initialGroups = initialIncomeGroups,
+  initialGroups = [],
   onChange,
 }: IncomeBudgetFormProps) {
   const [groups, setGroups] = useState<IncomeGroup[]>(initialGroups);
@@ -47,8 +46,8 @@ export function IncomeBudgetForm({
       <div className="mb-4">
         <h1 className="text-lg font-bold text-color-base">Income Budget</h1>
         <p className="text-sm text-color-muted">
-          Groups &amp; dynamic categories &amp; line items · 4 fixed budget periods · Qty ×
-          Rate
+          Add groups, categories and line items for the four budget periods. Enter a count and a
+          rate per head to have the amount calculated.
         </p>
       </div>
 

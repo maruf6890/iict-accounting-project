@@ -5,21 +5,26 @@ import { Copy, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/page-header";
 import { DataTable } from "@/components/base/data-table";
+import { LoadError } from "@/components/base/load-error";
 import { DeleteDialog } from "@/components/base/delete-dialog";
 import { Modal } from "@/components/base/modal";
 import { TextInputField } from "@/components/base/text-input-field";
 import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
 import { apiKeyApi, type ApiKey } from "@/lib/api";
+import { usePermissions } from "@/lib/use-permissions";
 
-const API_DOCS_URL = process.env.NEXT_PUBLIC_API_DOCS_URL ?? "http://localhost:4100/docs";
+const API_DOCS_URL =
+  process.env.NEXT_PUBLIC_API_DOCS_URL ?? (process.env.NODE_ENV === "development" ? "http://localhost:4100/docs" : "");
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
 const formatDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "Never";
 
 export default function ApiKeysPage() {
+  const { canManageUsers } = usePermissions();
   const [rows, setRows] = React.useState<ApiKey[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<unknown>(null);
   const [createOpen, setCreateOpen] = React.useState(false);
   const [name, setName] = React.useState("");
   const [nameError, setNameError] = React.useState<string>();
@@ -31,8 +36,9 @@ export default function ApiKeysPage() {
     setLoading(true);
     try {
       setRows(await apiKeyApi.list());
+      setLoadError(null);
     } catch (err) {
-      toast.error(errorMessage(err));
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -80,22 +86,35 @@ export default function ApiKeysPage() {
         title="API Keys"
         description="Read-only keys that let other systems fetch funds, groups and account heads."
         actionLabel="Create key"
-        onAction={() => {
-          setName("");
-          setNameError(undefined);
-          setCreateOpen(true);
-        }}
+        onAction={
+          canManageUsers
+            ? () => {
+                setName("");
+                setNameError(undefined);
+                setCreateOpen(true);
+              }
+            : undefined
+        }
       />
 
       <div className="mb-4 rounded-lg bg-section p-3 text-sm text-color-muted">
         Send the key in an <code className="font-mono text-xs">X-API-Key</code> header, for example{" "}
-        <code className="font-mono text-xs">GET /api/v1/funds/78754/tree</code>. Full reference at{" "}
-        <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-          the API docs
-        </a>
-        .
+        <code className="font-mono text-xs">GET /api/v1/funds/78754/tree</code>.
+        {API_DOCS_URL && (
+          <>
+            {" "}
+            Full reference at{" "}
+            <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+              the API docs
+            </a>
+            .
+          </>
+        )}
       </div>
 
+      {loadError ? (
+        <LoadError error={loadError} onRetry={load} />
+      ) : (
       <DataTable
         rows={rows}
         loading={loading}
@@ -112,7 +131,7 @@ export default function ApiKeysPage() {
             accessor: (r) => (
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                  r.isActive ? "bg-green-100 text-green-800" : "bg-section text-muted"
+                  r.isActive ? "bg-green-100 text-green-800" : "bg-section text-muted-foreground"
                 }`}
               >
                 {r.isActive ? "Active" : "Revoked"}
@@ -121,6 +140,7 @@ export default function ApiKeysPage() {
           },
         ]}
       />
+      )}
 
       <Modal
         open={createOpen}
@@ -139,13 +159,13 @@ export default function ApiKeysPage() {
           </div>
         }
       >
-        <form id="api-key-form" onSubmit={handleCreate}>
+        <form id="api-key-form" noValidate onSubmit={handleCreate}>
           <TextInputField
             title="System name"
             required
             placeholder="University finance system"
             value={name}
-            tip={nameError}
+            error={nameError}
             onChange={(v) => {
               setName(String(v ?? ""));
               setNameError(undefined);

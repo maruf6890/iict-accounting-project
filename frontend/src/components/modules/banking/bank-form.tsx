@@ -49,16 +49,16 @@ export function BankForm({
         </>
       }
     >
-      <form id="bank-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form id="bank-form" noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Controller
           name="bankName"
           control={control}
-          render={({ field }) => <TextInputField title="Bank Name" required value={field.value} onChange={field.onChange} tip={errors.bankName?.message} />}
+          render={({ field }) => <TextInputField title="Bank Name" required value={field.value} onChange={field.onChange} error={errors.bankName?.message} />}
         />
         <Controller
           name="bankCode"
           control={control}
-          render={({ field }) => <TextInputField title="Bank Code" required value={field.value} onChange={field.onChange} tip={errors.bankCode?.message} />}
+          render={({ field }) => <TextInputField title="Bank Code" required value={field.value} onChange={field.onChange} error={errors.bankCode?.message} />}
         />
         <Controller
           name="status"

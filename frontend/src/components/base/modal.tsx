@@ -52,7 +52,7 @@ export function Modal({
         showCloseButton={false}
         style={{ width }}
         className={cn(
-          "max-h-[90vh] max-w-6xl! overflow-y-auto",
+          "max-h-[90vh] max-w-[calc(100vw-2rem)]! overflow-y-auto",
           className
         )}
       >

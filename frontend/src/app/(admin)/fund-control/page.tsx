@@ -5,16 +5,22 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/page-header";
 import { DataTable } from "@/components/base/data-table";
+import { LoadError } from "@/components/base/load-error";
 import { DeleteDialog } from "@/components/base/delete-dialog";
+import { Modal } from "@/components/base/modal";
+import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
 import { FundForm } from "@/components/modules/fund-control/fund-form";
 import { fundApi, type Fund, type FundInput } from "@/lib/api";
+import { usePermissions } from "@/lib/use-permissions";
 
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
 
 export default function FundControlPage() {
+  const { canEdit } = usePermissions();
   const [rows, setRows] = React.useState<Fund[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<unknown>(null);
   const [formOpen, setFormOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Fund | undefined>();
   const [deleting, setDeleting] = React.useState<Fund | undefined>();
@@ -24,8 +30,9 @@ export default function FundControlPage() {
     setLoading(true);
     try {
       setRows(await fundApi.list());
+      setLoadError(null);
     } catch (err) {
-      toast.error(errorMessage(err));
+      setLoadError(err);
     } finally {
       setLoading(false);
     }
@@ -74,21 +81,32 @@ export default function FundControlPage() {
         title="Fund Control"
         description="Funds own their groups and account heads."
         actionLabel="Add Fund"
-        onAction={() => {
-          setEditing(undefined);
-          setFormOpen(true);
-        }}
+        onAction={
+          canEdit
+            ? () => {
+                setEditing(undefined);
+                setFormOpen(true);
+              }
+            : undefined
+        }
       />
+      {loadError ? (
+        <LoadError error={loadError} onRetry={load} />
+      ) : (
       <DataTable
         rows={rows}
         loading={loading}
         getRowId={(r) => r.id}
-        emptyMessage="Add your first fund to start building its accounts."
-        onEdit={(row) => {
-          setEditing(row);
-          setFormOpen(true);
-        }}
-        onDelete={(row) => setDeleting(row)}
+        emptyMessage={canEdit ? "Add your first fund to start building its accounts." : "No funds yet."}
+        onEdit={
+          canEdit
+            ? (row) => {
+                setEditing(row);
+                setFormOpen(true);
+              }
+            : undefined
+        }
+        onDelete={canEdit ? (row) => setDeleting(row) : undefined}
         columns={[
           { header: "Code", accessor: (r) => <span className="font-mono text-xs">{r.code}</span> },
           {
@@ -96,7 +114,7 @@ export default function FundControlPage() {
             accessor: (r) => (
               <div>
                 <p className="font-medium">{r.nameEn}</p>
-                {r.nameBn && <p className="text-xs text-muted">{r.nameBn}</p>}
+                {r.nameBn && <p className="text-xs text-muted-foreground">{r.nameBn}</p>}
               </div>
             ),
           },
@@ -114,7 +132,7 @@ export default function FundControlPage() {
             accessor: (r) => (
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                  r.isActive ? "bg-green-100 text-green-800" : "bg-section text-muted"
+                  r.isActive ? "bg-green-100 text-green-800" : "bg-section text-muted-foreground"
                 }`}
               >
                 {r.isActive ? "Active" : "Inactive"}
@@ -123,6 +141,7 @@ export default function FundControlPage() {
           },
         ]}
       />
+      )}
 
       <FundForm
         open={formOpen}
@@ -133,14 +152,17 @@ export default function FundControlPage() {
       />
 
       {deletingHasHeads ? (
-        <DeleteDialog
+        <Modal
           open
           onOpenChange={(o) => !o && setDeleting(undefined)}
           title="Can't delete this fund"
           description={`"${deleting!.nameEn}" still has ${deleting!.groupCount} groups and ${deleting!.headCount} account heads. Edit the fund and switch it to inactive instead.`}
-          confirmLabel="OK"
-          cancelLabel="Close"
-          onConfirm={() => setDeleting(undefined)}
+          width="420px"
+          footer={
+            <AppButton type="button" onClick={() => setDeleting(undefined)}>
+              OK
+            </AppButton>
+          }
         />
       ) : (
         <DeleteDialog

@@ -3,7 +3,6 @@ export * from "./periods";
 export * from "./id";
 export * from "./factories";
 export * from "./calculations";
-export * from "./initial-data";
 export * from "./field";
 export * from "./period-cell";
 export * from "./line-item-row";

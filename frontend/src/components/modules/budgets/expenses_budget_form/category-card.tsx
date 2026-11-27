@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { categoryTotals, fmt } from "./calculations";
 import { emptyLineItem } from "./factories";
 import { nextId } from "./id";
 import { LineItemRow } from "./line-item-row";
+import { RemoveButton } from "../remove-button";
+import { isBlankCategory, plural } from "../describe-removal";
 import { PERIODS } from "./periods";
 import { ExpenseCategory, ExpenseLineItem } from "./types";
 
@@ -40,9 +42,11 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
 
   return (
     <div className="overflow-hidden rounded-xl border border-base bg-surface">
-      <div className="flex items-center gap-2 border-b border-base bg-section px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-base bg-section px-2 py-2 sm:flex-nowrap sm:px-3">
         <button
           type="button"
+          aria-label={`${category.collapsed ? "Expand" : "Collapse"} category ${category.name}`}
+          aria-expanded={!category.collapsed}
           onClick={() => onChange({ ...category, collapsed: !category.collapsed })}
           className="text-color-muted hover:text-color-base"
         >
@@ -52,21 +56,30 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
           value={category.code}
           onChange={(e) => onChange({ ...category, code: e.target.value })}
           placeholder="Code"
+          aria-label="Category code"
+          maxLength={20}
           className="h-8 w-14 text-center text-sm"
         />
         <Input
           value={category.name}
           onChange={(e) => onChange({ ...category, name: e.target.value })}
           placeholder="Category name (e.g. Capital Expenditure)"
-          className="h-8 flex-1 border-none bg-transparent text-sm font-semibold shadow-none focus-visible:ring-0"
+          aria-label="Category name"
+          maxLength={300}
+          className="order-last h-8 basis-full border-base bg-surface text-sm font-semibold shadow-none sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0 sm:border-none sm:bg-transparent sm:focus-visible:ring-0"
         />
-        <Button type="button" variant="ghost" size="icon" onClick={onRemove} title="Remove category">
-          <Trash2 size={14} className="text-destructive" />
-        </Button>
+        <span className="ml-auto sm:hidden" />
+        <RemoveButton
+          label="Remove category"
+          itemName={category.name.trim() || "Unnamed category"}
+          contents={`its ${plural(category.lineItems.length, "line item")}`}
+          blank={isBlankCategory(category)}
+          onRemove={onRemove}
+        />
       </div>
 
       {!category.collapsed && (
-        <div className="space-y-2 p-3">
+        <div className="space-y-2 p-2 sm:p-3">
           {category.lineItems.map((item, i) => (
             <LineItemRow
               key={item.id}

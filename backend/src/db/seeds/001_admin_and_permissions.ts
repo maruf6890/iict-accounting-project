@@ -28,6 +28,9 @@ export const seedPermissionsAdmin: Seed = {
       return;
     }
 
+    if (!env.SEED_ADMIN_PASSWORD) {
+      throw new Error("Set SEED_ADMIN_PASSWORD (at least 8 characters) to create the first admin account.");
+    }
     const passwordHash = await hashPassword(env.SEED_ADMIN_PASSWORD);
 
     const inserted = await pool.query<{ id: string }>(
