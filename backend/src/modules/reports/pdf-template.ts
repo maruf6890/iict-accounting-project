@@ -231,7 +231,14 @@ function renderIncomeCategory(category: IncomeGroup["categories"][number]): stri
   const header = `<tr class="category-row"><td class="code"${ownCodes ? "" : ` rowspan="${span}"`}>${esc(category.code)}</td><td colspan="2" class="bold">${esc(category.name)}</td>${PERIOD_KEYS.map(
     (k) =>
       (labels
-        ? (["batchLabel", "count", "rate", "amount"] as const).map((f) => `<td class="sublabel">${esc(labels[f] ?? "")}</td>`).join("")
+        ? (["batchLabel", "count", "rate", "amount"] as const).map((f) => {
+            const custom = labels[f]?.trim();
+            const defaultLabel = INCOME_LABELS[f];
+            const text = custom && custom !== defaultLabel
+              ? `${esc(defaultLabel)}<br><strong>${esc(custom)}</strong>`
+              : esc(custom || defaultLabel);
+            return `<td class="sublabel">${text}</td>`;
+          }).join("")
         : `<td colspan="4"></td>`) +
       `<td class="num total" rowspan="${span}">${fig(totals[k])}</td><td class="num" rowspan="${span}">${fig(payable[k])}</td>`,
   ).join("")}</tr>`;
@@ -313,7 +320,17 @@ function renderExpenseCategory(category: ExpenseGroup["categories"][number]): st
   const header = `<tr class="category-row"><td class="code"${ownCodes ? "" : ` rowspan="${span}"`}>${esc(category.code)}</td><td colspan="2" class="bold">${esc(category.name)}</td>${PERIOD_KEYS.map(
     (k) =>
       (labels
-        ? `<td class="sublabel">${esc(labels.quantity ?? "")}</td><td class="sublabel">${esc(labels.rate ?? "")}</td><td class="sublabel">মোট টাকা</td>`
+        ? (() => {
+            const quantity = labels.quantity?.trim();
+            const rate = labels.rate?.trim();
+            const quantityText = quantity && quantity !== "পরিমাণ"
+              ? `পরিমাণ<br><strong>${esc(quantity)}</strong>`
+              : esc(quantity || "পরিমাণ");
+            const rateText = rate && rate !== "হার"
+              ? `হার<br><strong>${esc(rate)}</strong>`
+              : esc(rate || "হার");
+            return `<td class="sublabel">${quantityText}</td><td class="sublabel">${rateText}</td><td class="sublabel">মোট টাকা</td>`;
+          })()
         : `<td colspan="3"></td>`) + `<td class="num total" rowspan="${span}">${fig(totals[k])}</td>`,
   ).join("")}<td class="remarks" rowspan="${span}">${remarks}</td></tr>`;
 

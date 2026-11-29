@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, ChevronRight, Plus, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { categoryTotals, fmt } from "./calculations";
@@ -20,6 +21,15 @@ interface CategoryCardProps {
 
 export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps) {
   const totals = categoryTotals(category);
+  const [showColumnEditor, setShowColumnEditor] = useState(false);
+
+  const updateDetailLabel = (field: "quantity" | "rate", value: string) => {
+    const labels = { ...(category.detailLabels ?? {}) };
+    const trimmed = value.trim();
+    if (trimmed) labels[field] = trimmed;
+    else delete labels[field];
+    onChange({ ...category, detailLabels: Object.keys(labels).length ? labels : null });
+  };
 
   const updateLineItem = (index: number, updated: ExpenseLineItem) => {
     const lineItems = [...category.lineItems];
@@ -80,6 +90,37 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
 
       {!category.collapsed && (
         <div className="space-y-2 p-2 sm:p-3">
+          <div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowColumnEditor((visible) => !visible)}
+              aria-expanded={showColumnEditor}
+            >
+              <Settings2 size={14} /> Customize PDF column names
+            </Button>
+            {showColumnEditor && (
+              <div className="mt-2 grid gap-2 rounded-lg border border-base bg-section p-3 sm:grid-cols-2">
+                {([
+                  ["quantity", "পরিমাণ"],
+                  ["rate", "হার"],
+                ] as const).map(([field, defaultLabel]) => (
+                  <label key={field} className="text-xs text-color-muted">
+                    <span>PDF column name</span>
+                    <Input
+                      value={category.detailLabels?.[field] ?? ""}
+                      onChange={(e) => updateDetailLabel(field, e.target.value)}
+                      placeholder={`Default: ${defaultLabel}`}
+                      aria-label={`PDF column name for ${defaultLabel}`}
+                      maxLength={120}
+                      className="mt-1 h-8 bg-surface text-sm"
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
           {category.lineItems.map((item, i) => (
             <LineItemRow
               key={item.id}
