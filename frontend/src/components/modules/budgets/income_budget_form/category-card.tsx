@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +11,7 @@ import { emptyLineItem } from "./factories";
 import { nextId } from "./id";
 import { LineItemRow } from "./line-item-row";
 import { RemoveButton } from "../remove-button";
+import { ColumnHeadingsPanel, ColumnHeadingsToggle, INCOME_HEADING_FIELDS } from "../column-headings";
 import { AccountHeadPicker, headDisplayName } from "../account-head-picker";
 import { isBlankCategory, plural } from "../describe-removal";
 import { PERIODS } from "./periods";
@@ -22,6 +25,7 @@ interface CategoryCardProps {
 
 export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps) {
   const totals = categoryTotals(category);
+  const [headingsOpen, setHeadingsOpen] = useState(false);
 
   const updateLineItem = (index: number, updated: IncomeLineItem) => {
     const lineItems = [...category.lineItems];
@@ -80,6 +84,11 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
           />
           univ. payable col
         </label>
+        <ColumnHeadingsToggle
+          labels={category.detailLabels}
+          open={headingsOpen}
+          onToggle={() => setHeadingsOpen((o) => !o)}
+        />
         <RemoveButton
           label="Remove category"
           itemName={category.name.trim() || "Unnamed category"}
@@ -88,6 +97,14 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
           onRemove={onRemove}
         />
       </div>
+
+      {headingsOpen && (
+        <ColumnHeadingsPanel
+          fields={INCOME_HEADING_FIELDS}
+          labels={category.detailLabels}
+          onChange={(detailLabels) => onChange({ ...category, detailLabels })}
+        />
+      )}
 
       {!category.collapsed && (
         <div className="space-y-2 p-2 sm:p-3">

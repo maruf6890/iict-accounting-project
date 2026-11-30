@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +10,7 @@ import { emptyLineItem } from "./factories";
 import { nextId } from "./id";
 import { LineItemRow } from "./line-item-row";
 import { RemoveButton } from "../remove-button";
+import { ColumnHeadingsPanel, ColumnHeadingsToggle, EXPENSE_HEADING_FIELDS } from "../column-headings";
 import { AccountHeadPicker, headDisplayName } from "../account-head-picker";
 import { isBlankCategory, plural } from "../describe-removal";
 import { PERIODS } from "./periods";
@@ -21,6 +24,7 @@ interface CategoryCardProps {
 
 export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps) {
   const totals = categoryTotals(category);
+  const [headingsOpen, setHeadingsOpen] = useState(false);
 
   const updateLineItem = (index: number, updated: ExpenseLineItem) => {
     const lineItems = [...category.lineItems];
@@ -71,6 +75,11 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
           className="order-last h-8 basis-full border-base bg-surface text-sm font-semibold shadow-none sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0"
         />
         <span className="ml-auto sm:hidden" />
+        <ColumnHeadingsToggle
+          labels={category.detailLabels}
+          open={headingsOpen}
+          onToggle={() => setHeadingsOpen((o) => !o)}
+        />
         <RemoveButton
           label="Remove category"
           itemName={category.name.trim() || "Unnamed category"}
@@ -79,6 +88,14 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
           onRemove={onRemove}
         />
       </div>
+
+      {headingsOpen && (
+        <ColumnHeadingsPanel
+          fields={EXPENSE_HEADING_FIELDS}
+          labels={category.detailLabels}
+          onChange={(detailLabels) => onChange({ ...category, detailLabels })}
+        />
+      )}
 
       {!category.collapsed && (
         <div className="space-y-2 p-2 sm:p-3">

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import PageWrapper from "@/components/base/PageWrapper";
 import { GroupCard } from "./group-card";
 import { grandTotals } from "./calculations";
 import { emptyGroup } from "./factories";
@@ -42,7 +43,7 @@ export function ExpenseBudgetForm({
   const totals = grandTotals(groups);
 
   return (
-    <div className="mx-auto max-w-5xl bg-background py-4 text-color-base sm:px-4">
+    <PageWrapper>
       <div className="mb-4">
         <h1 className="text-lg font-bold text-color-base">Expense Budget</h1>
         <p className="text-sm text-color-muted">
@@ -73,7 +74,7 @@ export function ExpenseBudgetForm({
       <div className="mt-4">
         <GrandTotalCard totals={totals} />
       </div>
-    </div>
+    </PageWrapper>
   );
 }
 
