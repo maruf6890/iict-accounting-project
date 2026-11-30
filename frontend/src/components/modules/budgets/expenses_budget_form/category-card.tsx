@@ -8,6 +8,7 @@ import { emptyLineItem } from "./factories";
 import { nextId } from "./id";
 import { LineItemRow } from "./line-item-row";
 import { RemoveButton } from "../remove-button";
+import { AccountHeadPicker, headDisplayName } from "../account-head-picker";
 import { isBlankCategory, plural } from "../describe-removal";
 import { PERIODS } from "./periods";
 import { ExpenseCategory, ExpenseLineItem } from "./types";
@@ -58,15 +59,16 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
           placeholder="Code"
           aria-label="Category code"
           maxLength={20}
-          className="h-8 w-14 text-center text-sm"
+          className="h-8 w-20 text-center text-sm"
         />
-        <Input
+        <AccountHeadPicker
+          type="expense"
           value={category.name}
-          onChange={(e) => onChange({ ...category, name: e.target.value })}
-          placeholder="Category name (e.g. Capital Expenditure)"
-          aria-label="Category name"
-          maxLength={300}
-          className="order-last h-8 basis-full border-base bg-surface text-sm font-semibold shadow-none sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0 sm:border-none sm:bg-transparent sm:focus-visible:ring-0"
+          onChange={(name) => onChange({ ...category, name })}
+          // Picking an account head fills in its code and name.
+          onSelect={(head) => onChange({ ...category, code: head.code ?? "", name: headDisplayName(head) })}
+          placeholder="Category name: type to search account heads (e.g. Capital Expenditure)"
+          className="order-last h-8 basis-full border-base bg-surface text-sm font-semibold shadow-none sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0"
         />
         <span className="ml-auto sm:hidden" />
         <RemoveButton

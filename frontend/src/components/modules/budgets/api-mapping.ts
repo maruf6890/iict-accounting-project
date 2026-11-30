@@ -57,7 +57,14 @@ export function toIncomeForm(groups: IncomeGroupData[]): incomeForm.IncomeGroup[
                 studentCount: str(p.count),
                 ratePerHead: str(p.rate),
                 amount: p.amount ? str(p.amount) : "",
-                universityPayablePercent: p.universityPayablePercent === null ? "20" : str(p.universityPayablePercent),
+                // A cell with figures but no percentage has no university share; keep it that way.
+                // Only empty cells get the 20% default, for figures typed into them later.
+                universityPayablePercent:
+                  p.universityPayablePercent !== null
+                    ? str(p.universityPayablePercent)
+                    : p.amount || p.count || p.rate || p.batchLabel
+                      ? ""
+                      : "20",
               },
             ];
           })

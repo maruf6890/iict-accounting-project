@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Plus } from "lucide-react";
 import { AppButton } from "@/components/base/AppButton";
@@ -9,7 +9,9 @@ import { TextInputField } from "@/components/base/text-input-field";
 import { Combobox } from "@/components/base/combobox";
 
 import type { BudgetModule } from "@/lib/types/budget";
-import { getFinancialYearOptions, suggestBudgetTitles } from "@/lib/budget/financial-year";
+import { suggestBudgetTitles } from "@/lib/budget/financial-year";
+import { accountingPeriodApi } from "@/lib/api";
+import type { AccountingPeriod } from "@/lib/types";
 
 
 export interface CreateBudgetInput {
@@ -33,13 +35,36 @@ interface AddBudgetModalProps {
 
 export function AddBudgetModal({ module, onCreate }: AddBudgetModalProps) {
   const [open, setOpen] = useState(false);
-  const yearOptions = getFinancialYearOptions();
+  // Financial years come from the open accounting periods, newest first.
+  const [periods, setPeriods] = useState<AccountingPeriod[] | null>(null);
+  const [periodsError, setPeriodsError] = useState(false);
+
+  useEffect(() => {
+    if (!open || periods) return;
+    let cancelled = false;
+    setPeriodsError(false);
+    accountingPeriodApi
+      .list()
+      .then((rows) => !cancelled && setPeriods(rows))
+      .catch(() => !cancelled && setPeriodsError(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [open, periods]);
+
+  const yearOptions = useMemo(
+    () =>
+      (periods ?? [])
+        .filter((p) => !p.isClosed)
+        .sort((a, b) => b.periodStart.localeCompare(a.periodStart))
+        .map((p) => ({ label: p.yearName, value: p.yearName })),
+    [periods],
+  );
 
   const {
     control,
     handleSubmit,
     setValue,
-    getValues,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<AddBudgetFormValues>({
@@ -47,11 +72,12 @@ export function AddBudgetModal({ module, onCreate }: AddBudgetModalProps) {
   });
 
 
+  // The titles always follow the selected year; they can still be edited afterwards.
   function handleYearChange(year: string, onChange: (value: string) => void) {
     onChange(year);
     const suggestion = suggestBudgetTitles(year);
-    if (!getValues("title")) setValue("title", suggestion.en);
-    if (!getValues("titleBn")) setValue("titleBn", suggestion.bn);
+    setValue("title", suggestion.en, { shouldValidate: !!year });
+    setValue("titleBn", suggestion.bn, { shouldValidate: !!year });
   }
 
   async function onSubmit(values: AddBudgetFormValues) {
@@ -92,8 +118,23 @@ export function AddBudgetModal({ module, onCreate }: AddBudgetModalProps) {
                   options={yearOptions}
                   value={field.value}
                   onChange={(v) => handleYearChange(v ?? "", field.onChange)}
-                  placeholder="Select financial year"
+                  placeholder={periods || periodsError ? "Select financial year" : "Loading accounting periods…"}
+                  disabled={!periods}
+                  emptyText="No matching accounting period."
                 />
+                {periodsError && (
+                  <p className="mt-1 text-xs text-destructive">
+                    Couldn&apos;t load accounting periods.{" "}
+                    <button type="button" className="underline" onClick={() => setPeriods(null)}>
+                      Retry
+                    </button>
+                  </p>
+                )}
+                {periods && yearOptions.length === 0 && (
+                  <p className="mt-1 text-xs text-color-muted">
+                    No open accounting periods. Add one under Accounting Periods first.
+                  </p>
+                )}
                 {errors.financialYear && (
                   <p className="mt-1 text-xs text-destructive">
                     {errors.financialYear.message}

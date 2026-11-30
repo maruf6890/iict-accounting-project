@@ -15,17 +15,17 @@ function userId(req: Request): string {
 }
 
 export const listBudgetsHandler = asyncHandler(async (req: Request, res: Response) => {
-  const result = await service.listBudgets(req.query as unknown as ListBudgetsQuery);
+  const result = await service.listBudgets(req.query as unknown as ListBudgetsQuery, userId(req));
   res.status(200).json({ success: true, ...result });
 });
 
 export const getBudgetHandler = asyncHandler(async (req: Request, res: Response) => {
-  const budget = await service.getBudget(req.params.id);
+  const budget = await service.getBudget(req.params.id, userId(req));
   res.status(200).json({ success: true, data: budget });
 });
 
 export const getBudgetSummaryHandler = asyncHandler(async (req: Request, res: Response) => {
-  const summary = await service.getBudgetSummary(req.params.id);
+  const summary = await service.getBudgetSummary(req.params.id, userId(req));
   res.status(200).json({ success: true, data: summary });
 });
 

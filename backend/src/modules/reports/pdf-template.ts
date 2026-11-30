@@ -29,18 +29,49 @@ import { toBnDate, toBnDigits, BN_STATUS_LABELS } from "@/utils/bn-format";
 
 let cachedFontFaceCss: string | null = null;
 
-/** Inlines Noto Sans Bengali (from @fontsource) so the PDF needs no network access. */
+/**
+ * Optional SolaimanLipi font files, kept with the code so the PDF needs no
+ * network access: src/assets/fonts/SolaimanLipi*.ttf (or .otf/.woff/.woff2).
+ * A file whose name contains "bold" is used for bold text; otherwise the
+ * browser makes the regular face bold.
+ */
+const CUSTOM_FONT_DIR = path.join(__dirname, "..", "..", "assets", "fonts");
+const CUSTOM_FONT_FAMILY = "SolaimanLipi";
+
+function findCustomFonts(): { file: string; weight: number }[] {
+  if (!fs.existsSync(CUSTOM_FONT_DIR)) return [];
+  const files = fs.readdirSync(CUSTOM_FONT_DIR).filter((f) => /^solaiman.*\.(ttf|otf|woff2?)$/i.test(f));
+  const regular = files.find((f) => !/bold/i.test(f));
+  const bold = files.find((f) => /bold/i.test(f));
+  return [
+    ...(regular ? [{ file: regular, weight: 400 }] : []),
+    ...(bold ? [{ file: bold, weight: 700 }] : []),
+  ];
+}
+
+const FONT_FORMATS: Record<string, string> = { ttf: "truetype", otf: "opentype", woff: "woff", woff2: "woff2" };
+
+/** The CSS font stack: SolaimanLipi when its file is present, with Noto Sans Bengali as the fallback. */
+const fontStack = () =>
+  findCustomFonts().length ? `'${CUSTOM_FONT_FAMILY}', 'Noto Sans Bengali', sans-serif` : "'Noto Sans Bengali', sans-serif";
+
+/** Inlines the fonts (SolaimanLipi if present, and Noto Sans Bengali from @fontsource) into the page. */
 function getFontFaceCss(): string {
   if (cachedFontFaceCss) return cachedFontFaceCss;
   const fontsDir = path.join(require.resolve("@fontsource/noto-sans-bengali/package.json"), "..", "files");
   const font = (weight: number) =>
     fs.readFileSync(path.join(fontsDir, `noto-sans-bengali-bengali-${weight}-normal.woff2`)).toString("base64");
-  cachedFontFaceCss = [400, 700]
-    .map(
-      (w) => `@font-face { font-family: 'Noto Sans Bengali'; font-style: normal; font-weight: ${w};
+  const noto = [400, 700].map(
+    (w) => `@font-face { font-family: 'Noto Sans Bengali'; font-style: normal; font-weight: ${w};
         src: url(data:font/woff2;base64,${font(w)}) format('woff2'); }`,
-    )
-    .join("\n");
+  );
+  const custom = findCustomFonts().map(({ file, weight }) => {
+    const ext = file.split(".").pop()!.toLowerCase();
+    const data = fs.readFileSync(path.join(CUSTOM_FONT_DIR, file)).toString("base64");
+    return `@font-face { font-family: '${CUSTOM_FONT_FAMILY}'; font-style: normal; font-weight: ${weight};
+        src: url(data:font/${ext};base64,${data}) format('${FONT_FORMATS[ext]}'); }`;
+  });
+  cachedFontFaceCss = [...custom, ...noto].join("\n");
   return cachedFontFaceCss;
 }
 
@@ -62,16 +93,23 @@ const letter = (i: number) => LETTERS[i] ?? toBnDigits(String(i + 1));
 /**
  * The letter cell of each line item. An item's own code wins over the automatic
  * ক, খ, গ …; consecutive items sharing a code are merged into one tall cell
- * (an empty string means "covered by the cell above").
+ * (an empty string means "covered by the cell above"). When a category uses
+ * letters, an item without one belongs to the letter above it, as on the
+ * paper budget; when none of its items has a letter, each gets the next one.
  */
 function letterCells(items: { code: string | null }[]): string[] {
+  const usesCodes = items.some((item) => item.code?.trim());
   const letters: string[] = [];
   let auto = 0;
-  for (const item of items) letters.push(item.code?.trim() || letter(auto++));
+  for (const item of items) {
+    const own = item.code?.trim();
+    const previous = letters[letters.length - 1];
+    letters.push(own || (usesCodes && previous ? previous : letter(auto++)));
+  }
   return letters.map((l, i) => {
-    if (i > 0 && letters[i - 1] === l && items[i].code) return "";
+    if (usesCodes && i > 0 && letters[i - 1] === l) return "";
     let span = 1;
-    while (items[i].code && letters[i + span] === l) span++;
+    while (usesCodes && letters[i + span] === l) span++;
     return `<td class="letter"${span > 1 ? ` rowspan="${span}"` : ""}>${esc(l)}</td>`;
   });
 }
@@ -370,10 +408,10 @@ export function renderBudgetReportHtml(data: BudgetReportData): string {
   @page {
     size: legal landscape;
     margin: 10mm 8mm 10mm 8mm;
-    @top-right { content: "পৃষ্ঠা: " counter(page, bengali); font-family: 'Noto Sans Bengali'; font-size: 8px; }
+    @top-right { content: "পৃষ্ঠা: " counter(page, bengali); font-family: ${fontStack()}; font-size: 8px; }
   }
   * { box-sizing: border-box; }
-  body { font-family: 'Noto Sans Bengali', sans-serif; font-size: 8px; color: #000; margin: 0; }
+  body { font-family: ${fontStack()}; font-size: 8px; color: #000; margin: 0; }
   .doc-header { text-align: center; margin-bottom: 6px; }
   .doc-header .institute { font-size: 14px; font-weight: 700; }
   .doc-header .doc-title { font-size: 12px; font-weight: 700; margin-top: 2px; }

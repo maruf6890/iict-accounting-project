@@ -1,5 +1,6 @@
 import { ApiError } from "@/utils/ApiError";
 import * as repo from "./budget.repository";
+import { requireVisibleBudget } from "./budget-access";
 import type { BudgetRow } from "./budget.repository";
 import type {
   CreateBudgetBody,
@@ -26,8 +27,8 @@ function toDto(row: BudgetRow) {
   };
 }
 
-export async function listBudgets(filters: ListBudgetsQuery) {
-  const { rows, total } = await repo.list(filters);
+export async function listBudgets(filters: ListBudgetsQuery, userId: string) {
+  const { rows, total } = await repo.list(filters, userId);
   return {
     data: rows.map(toDto),
     meta: {
@@ -39,14 +40,12 @@ export async function listBudgets(filters: ListBudgetsQuery) {
   };
 }
 
-async function requireBudget(id: string): Promise<BudgetRow> {
-  const row = await repo.findById(id);
-  if (!row || row.deleted_at) throw ApiError.notFound("Budget not found");
-  return row;
+function requireBudget(id: string, userId: string): Promise<BudgetRow> {
+  return requireVisibleBudget(id, userId);
 }
 
-export async function getBudget(id: string) {
-  return toDto(await requireBudget(id));
+export async function getBudget(id: string, userId: string) {
+  return toDto(await requireBudget(id, userId));
 }
 
 export async function createBudget(body: CreateBudgetBody, userId: string) {
@@ -62,7 +61,7 @@ export async function createBudget(body: CreateBudgetBody, userId: string) {
 
 /** Budgets can only have their core fields edited while still a DRAFT. */
 export async function updateBudget(id: string, body: UpdateBudgetBody, userId: string) {
-  const existing = await requireBudget(id);
+  const existing = await requireBudget(id, userId);
   if (existing.status !== "DRAFT") {
     throw ApiError.conflict("Only DRAFT budgets can be edited directly", [
       { field: "status", message: `Current status is ${existing.status}` },
@@ -103,14 +102,14 @@ function assertTransition(from: string, to: string): void {
 }
 
 export async function submitBudget(id: string, userId: string) {
-  const existing = await requireBudget(id);
+  const existing = await requireBudget(id, userId);
   assertTransition(existing.status, "SUBMITTED");
   const updated = await repo.setStatus(id, "SUBMITTED", userId);
   return toDto(updated as BudgetRow);
 }
 
 export async function approveBudget(id: string, userId: string) {
-  const existing = await requireBudget(id);
+  const existing = await requireBudget(id, userId);
   assertTransition(existing.status, "APPROVED");
   const updated = await repo.setStatus(id, "APPROVED", userId, {
     approvedAt: new Date(),
@@ -120,7 +119,7 @@ export async function approveBudget(id: string, userId: string) {
 }
 
 export async function rejectBudget(id: string, userId: string, reason?: string) {
-  const existing = await requireBudget(id);
+  const existing = await requireBudget(id, userId);
   assertTransition(existing.status, "REJECTED");
 
   const details = reason ? { ...existing.details, rejectionReason: reason } : existing.details;
@@ -131,21 +130,21 @@ export async function rejectBudget(id: string, userId: string, reason?: string) 
 
 /** Sends a REJECTED budget back to DRAFT so its line items can be revised. */
 export async function reviseBudget(id: string, userId: string) {
-  const existing = await requireBudget(id);
+  const existing = await requireBudget(id, userId);
   assertTransition(existing.status, "DRAFT");
   const updated = await repo.setStatus(id, "DRAFT", userId);
   return toDto(updated as BudgetRow);
 }
 
 export async function archiveBudget(id: string, userId: string) {
-  const existing = await requireBudget(id);
+  const existing = await requireBudget(id, userId);
   assertTransition(existing.status, "ARCHIVED");
   const updated = await repo.setStatus(id, "ARCHIVED", userId);
   return toDto(updated as BudgetRow);
 }
 
 export async function deleteBudget(id: string, userId: string): Promise<void> {
-  const existing = await requireBudget(id);
+  const existing = await requireBudget(id, userId);
   if (existing.status !== "DRAFT") {
     const hint =
       existing.status === "ARCHIVED"
@@ -158,8 +157,8 @@ export async function deleteBudget(id: string, userId: string): Promise<void> {
   await repo.softDelete(id, userId);
 }
 
-export async function getBudgetSummary(budgetId: string) {
-  await requireBudget(budgetId);
+export async function getBudgetSummary(budgetId: string, userId: string) {
+  await requireBudget(budgetId, userId);
 
   const [incomeRows, expenseRows] = await Promise.all([
     repo.getIncomeTotalsByPeriod(budgetId),

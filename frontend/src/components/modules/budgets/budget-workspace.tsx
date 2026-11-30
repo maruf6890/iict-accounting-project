@@ -160,6 +160,7 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
       ? {
           onEditIncome: () => router.push(`/budget/${budgetId}/edit?type=income`),
           onEditExpense: () => router.push(`/budget/${budgetId}/edit?type=expense`),
+          // Drafts are only visible to their creator, so this is the creator submitting.
           onSubmit: () => setConfirming("submit"),
           onDelete: () => setConfirming("delete"),
         }

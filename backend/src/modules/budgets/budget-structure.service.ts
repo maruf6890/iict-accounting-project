@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg";
 import { query, withTransaction } from "@/config/db";
 import { ApiError } from "@/utils/ApiError";
-import * as budgetRepo from "./budget.repository";
+import { canSeeBudget, requireVisibleBudget } from "./budget-access";
 import type { ExpenseSectionBody, IncomeSectionBody } from "./budget-structure.schema";
 
 const PERIOD_KEYS = ["approved", "actual", "revised", "proposed"] as const;
@@ -129,9 +129,8 @@ async function loadSection(budgetId: string, kind: "income" | "expense") {
   }));
 }
 
-export async function getBudgetStructure(budgetId: string) {
-  const budget = await budgetRepo.findById(budgetId);
-  if (!budget || budget.deleted_at) throw ApiError.notFound("Budget not found");
+export async function getBudgetStructure(budgetId: string, userId: string) {
+  const budget = await requireVisibleBudget(budgetId, userId);
   const [income, expense] = await Promise.all([loadSection(budgetId, "income"), loadSection(budgetId, "expense")]);
   return {
     budget: {
@@ -153,12 +152,12 @@ export async function getBudgetStructure(budgetId: string) {
 
 /** Locks the budget row for the rest of the transaction and checks it's still a draft. */
 async function lockEditableBudget(client: PoolClient, budgetId: string, userId: string) {
-  const res = await client.query<{ status: string; deleted_at: Date | null }>(
-    "SELECT status, deleted_at FROM budgets WHERE id = $1 FOR UPDATE",
+  const res = await client.query<{ status: string; deleted_at: Date | null; created_by: string }>(
+    "SELECT status, deleted_at, created_by FROM budgets WHERE id = $1 FOR UPDATE",
     [budgetId],
   );
   const budget = res.rows[0];
-  if (!budget || budget.deleted_at) throw ApiError.notFound("Budget not found");
+  if (!budget || budget.deleted_at || !canSeeBudget(budget, userId)) throw ApiError.notFound("Budget not found");
   if (budget.status !== "DRAFT") {
     throw ApiError.conflict("This budget is not editable in its current status", [
       { field: "status", message: `Current status is ${budget.status}. Only DRAFT budgets can be edited.` },
@@ -208,7 +207,7 @@ export async function replaceIncomeSection(budgetId: string, body: IncomeSection
       }
     }
   });
-  return getBudgetStructure(budgetId);
+  return getBudgetStructure(budgetId, userId);
 }
 
 export async function replaceExpenseSection(budgetId: string, body: ExpenseSectionBody, userId: string) {
@@ -249,5 +248,5 @@ export async function replaceExpenseSection(budgetId: string, body: ExpenseSecti
       }
     }
   });
-  return getBudgetStructure(budgetId);
+  return getBudgetStructure(budgetId, userId);
 }

@@ -48,12 +48,17 @@ export interface TitleSuggestion {
 }
 
 
+/**
+ * Title for a budget whose proposed year is `financialYear` (an accounting
+ * period name such as "2026-2027"); the revised year is the one before it.
+ */
 export function suggestBudgetTitles(financialYear: string): TitleSuggestion {
-  const proposedStart = parseInt(financialYear.split("-")[0], 10);
-  if (Number.isNaN(proposedStart)) return { en: "", bn: "" };
+  const match = financialYear.match(/\d{4}/);
+  if (!match) return { en: "", bn: "" };
+  const proposedStart = Number(match[0]);
 
   const revisedYear = formatYear(proposedStart - 1);
-  const proposedYear = financialYear;
+  const proposedYear = formatYear(proposedStart);
 
   return {
     en: `${revisedYear} Revised Budget and ${proposedYear} Proposed Original Budget`,

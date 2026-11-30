@@ -1,6 +1,5 @@
-import { ApiError } from "@/utils/ApiError";
-import * as budgetRepo from "@/modules/budgets/budget.repository";
 import { getBudgetStructure } from "@/modules/budgets/budget-structure.service";
+import { requireVisibleBudget } from "@/modules/budgets/budget-access";
 import { query } from "@/config/db";
 import { readStoredImageAsDataUri } from "@/utils/file-storage";
 
@@ -159,10 +158,9 @@ export interface BudgetReportData {
   expense: ExpenseGroup[];
 }
 
-export async function getBudgetReportData(budgetId: string): Promise<BudgetReportData> {
-  const row = await budgetRepo.findById(budgetId);
-  if (!row || row.deleted_at) throw ApiError.notFound("Budget not found");
-  const structure = await getBudgetStructure(budgetId);
+export async function getBudgetReportData(budgetId: string, userId: string): Promise<BudgetReportData> {
+  const row = await requireVisibleBudget(budgetId, userId);
+  const structure = await getBudgetStructure(budgetId, userId);
   const details = (row.details ?? {}) as Record<string, unknown>;
 
   let approval: BudgetReportData["approval"] = null;

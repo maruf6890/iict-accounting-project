@@ -1,5 +1,5 @@
 import { ApiError } from "@/utils/ApiError";
-import * as budgetRepo from "@/modules/budgets/budget.repository";
+import { requireVisibleBudget } from "@/modules/budgets/budget-access";
 import * as repo from "./expense.repository";
 import type {
   CreateExpenseCategoryBody,
@@ -11,14 +11,12 @@ import type {
   UpsertExpenseLineItemPeriodBody,
 } from "./expense.schema";
 
-async function requireBudget(budgetId: string) {
-  const budget = await budgetRepo.findById(budgetId);
-  if (!budget || budget.deleted_at) throw ApiError.notFound("Budget not found");
-  return budget;
+function requireBudget(budgetId: string, userId: string) {
+  return requireVisibleBudget(budgetId, userId);
 }
 
-async function assertBudgetEditableById(budgetId: string): Promise<void> {
-  const budget = await requireBudget(budgetId);
+async function assertBudgetEditableById(budgetId: string, userId: string): Promise<void> {
+  const budget = await requireBudget(budgetId, userId);
   if (budget.status !== "DRAFT") {
     throw ApiError.conflict("This budget is not editable in its current status", [
       { field: "status", message: `Current status is ${budget.status}. Only DRAFT budgets can be edited.` },
@@ -82,14 +80,14 @@ function periodToDto(row: repo.ExpenseLineItemPeriodRow) {
 
 // --- Groups ---------------------------------------------------------------
 
-export async function listGroups(budgetId: string) {
-  await requireBudget(budgetId);
+export async function listGroups(budgetId: string, userId: string) {
+  await requireBudget(budgetId, userId);
   const rows = await repo.listGroupsByBudget(budgetId);
   return rows.map(groupToDto);
 }
 
-export async function createGroup(body: CreateExpenseGroupBody) {
-  await assertBudgetEditableById(body.budgetId);
+export async function createGroup(body: CreateExpenseGroupBody, userId: string) {
+  await assertBudgetEditableById(body.budgetId, userId);
   const created = await repo.insertGroup({
     budgetId: body.budgetId,
     code: body.code ?? null,
@@ -100,19 +98,20 @@ export async function createGroup(body: CreateExpenseGroupBody) {
   return groupToDto(created);
 }
 
-async function requireGroup(id: string) {
+async function requireGroup(id: string, userId: string) {
   const group = await repo.findGroupById(id);
   if (!group) throw ApiError.notFound("Expense group not found");
+  await requireBudget(group.budget_id, userId);
   return group;
 }
 
-export async function getGroup(id: string) {
-  return groupToDto(await requireGroup(id));
+export async function getGroup(id: string, userId: string) {
+  return groupToDto(await requireGroup(id, userId));
 }
 
-export async function updateGroup(id: string, body: UpdateExpenseGroupBody) {
-  const group = await requireGroup(id);
-  await assertBudgetEditableById(group.budget_id);
+export async function updateGroup(id: string, body: UpdateExpenseGroupBody, userId: string) {
+  const group = await requireGroup(id, userId);
+  await assertBudgetEditableById(group.budget_id, userId);
   const updated = await repo.updateGroup(id, {
     code: body.code === undefined ? undefined : body.code,
     name: body.name,
@@ -123,9 +122,9 @@ export async function updateGroup(id: string, body: UpdateExpenseGroupBody) {
   return groupToDto(updated);
 }
 
-export async function deleteGroup(id: string) {
-  const group = await requireGroup(id);
-  await assertBudgetEditableById(group.budget_id);
+export async function deleteGroup(id: string, userId: string) {
+  const group = await requireGroup(id, userId);
+  await assertBudgetEditableById(group.budget_id, userId);
   if (await repo.groupHasCategories(id)) {
     throw ApiError.conflict("Cannot delete a group that still has categories", [
       { field: "id", message: "Delete its categories first" },
@@ -136,15 +135,15 @@ export async function deleteGroup(id: string) {
 
 // --- Categories -------------------------------------------------------------
 
-export async function listCategories(groupId: string) {
-  await requireGroup(groupId);
+export async function listCategories(groupId: string, userId: string) {
+  await requireGroup(groupId, userId);
   const rows = await repo.listCategoriesByGroup(groupId);
   return rows.map(categoryToDto);
 }
 
-export async function createCategory(body: CreateExpenseCategoryBody) {
-  const group = await requireGroup(body.groupId);
-  await assertBudgetEditableById(group.budget_id);
+export async function createCategory(body: CreateExpenseCategoryBody, userId: string) {
+  const group = await requireGroup(body.groupId, userId);
+  await assertBudgetEditableById(group.budget_id, userId);
   const created = await repo.insertCategory({
     groupId: body.groupId,
     code: body.code ?? null,
@@ -155,20 +154,22 @@ export async function createCategory(body: CreateExpenseCategoryBody) {
   return categoryToDto(created);
 }
 
-async function requireCategory(id: string) {
+async function requireCategory(id: string, userId: string) {
   const category = await repo.findCategoryById(id);
   if (!category) throw ApiError.notFound("Expense category not found");
+  const budgetId = await repo.getBudgetIdForCategory(id);
+  if (budgetId) await requireBudget(budgetId, userId);
   return category;
 }
 
-export async function getCategory(id: string) {
-  return categoryToDto(await requireCategory(id));
+export async function getCategory(id: string, userId: string) {
+  return categoryToDto(await requireCategory(id, userId));
 }
 
-export async function updateCategory(id: string, body: UpdateExpenseCategoryBody) {
-  await requireCategory(id);
+export async function updateCategory(id: string, body: UpdateExpenseCategoryBody, userId: string) {
+  await requireCategory(id, userId);
   const budgetId = await repo.getBudgetIdForCategory(id);
-  if (budgetId) await assertBudgetEditableById(budgetId);
+  if (budgetId) await assertBudgetEditableById(budgetId, userId);
 
   const updated = await repo.updateCategory(id, {
     code: body.code === undefined ? undefined : body.code,
@@ -180,10 +181,10 @@ export async function updateCategory(id: string, body: UpdateExpenseCategoryBody
   return categoryToDto(updated);
 }
 
-export async function deleteCategory(id: string) {
-  await requireCategory(id);
+export async function deleteCategory(id: string, userId: string) {
+  await requireCategory(id, userId);
   const budgetId = await repo.getBudgetIdForCategory(id);
-  if (budgetId) await assertBudgetEditableById(budgetId);
+  if (budgetId) await assertBudgetEditableById(budgetId, userId);
   if (await repo.categoryHasLineItems(id)) {
     throw ApiError.conflict("Cannot delete a category that still has line items", [
       { field: "id", message: "Delete its line items first" },
@@ -194,16 +195,16 @@ export async function deleteCategory(id: string) {
 
 // --- Line items -----------------------------------------------------------
 
-export async function listLineItems(categoryId: string) {
-  await requireCategory(categoryId);
+export async function listLineItems(categoryId: string, userId: string) {
+  await requireCategory(categoryId, userId);
   const rows = await repo.listLineItemsByCategory(categoryId);
   return rows.map(lineItemToDto);
 }
 
-export async function createLineItem(body: CreateExpenseLineItemBody) {
-  await requireCategory(body.categoryId);
+export async function createLineItem(body: CreateExpenseLineItemBody, userId: string) {
+  await requireCategory(body.categoryId, userId);
   const budgetId = await repo.getBudgetIdForCategory(body.categoryId);
-  if (budgetId) await assertBudgetEditableById(budgetId);
+  if (budgetId) await assertBudgetEditableById(budgetId, userId);
 
   const created = await repo.insertLineItem({
     categoryId: body.categoryId,
@@ -216,20 +217,22 @@ export async function createLineItem(body: CreateExpenseLineItemBody) {
   return lineItemToDto(created);
 }
 
-async function requireLineItem(id: string) {
+async function requireLineItem(id: string, userId: string) {
   const item = await repo.findLineItemById(id);
   if (!item) throw ApiError.notFound("Expense line item not found");
+  const budgetId = await repo.getBudgetIdForLineItem(id);
+  if (budgetId) await requireBudget(budgetId, userId);
   return item;
 }
 
-export async function getLineItem(id: string) {
-  return lineItemToDto(await requireLineItem(id));
+export async function getLineItem(id: string, userId: string) {
+  return lineItemToDto(await requireLineItem(id, userId));
 }
 
-export async function updateLineItem(id: string, body: UpdateExpenseLineItemBody) {
-  await requireLineItem(id);
+export async function updateLineItem(id: string, body: UpdateExpenseLineItemBody, userId: string) {
+  await requireLineItem(id, userId);
   const budgetId = await repo.getBudgetIdForLineItem(id);
-  if (budgetId) await assertBudgetEditableById(budgetId);
+  if (budgetId) await assertBudgetEditableById(budgetId, userId);
 
   const updated = await repo.updateLineItem(id, {
     accountHeadId: body.accountHeadId === undefined ? undefined : body.accountHeadId,
@@ -242,25 +245,25 @@ export async function updateLineItem(id: string, body: UpdateExpenseLineItemBody
   return lineItemToDto(updated);
 }
 
-export async function deleteLineItem(id: string) {
-  await requireLineItem(id);
+export async function deleteLineItem(id: string, userId: string) {
+  await requireLineItem(id, userId);
   const budgetId = await repo.getBudgetIdForLineItem(id);
-  if (budgetId) await assertBudgetEditableById(budgetId);
+  if (budgetId) await assertBudgetEditableById(budgetId, userId);
   await repo.deleteLineItem(id);
 }
 
 // --- Periods ----------------------------------------------------------
 
-export async function listPeriods(lineItemId: string) {
-  await requireLineItem(lineItemId);
+export async function listPeriods(lineItemId: string, userId: string) {
+  await requireLineItem(lineItemId, userId);
   const rows = await repo.listPeriodsByLineItem(lineItemId);
   return rows.map(periodToDto);
 }
 
-export async function upsertPeriod(lineItemId: string, body: UpsertExpenseLineItemPeriodBody) {
-  await requireLineItem(lineItemId);
+export async function upsertPeriod(lineItemId: string, body: UpsertExpenseLineItemPeriodBody, userId: string) {
+  await requireLineItem(lineItemId, userId);
   const budgetId = await repo.getBudgetIdForLineItem(lineItemId);
-  if (budgetId) await assertBudgetEditableById(budgetId);
+  if (budgetId) await assertBudgetEditableById(budgetId, userId);
 
   const updated = await repo.upsertPeriod({
     lineItemId,
@@ -275,9 +278,9 @@ export async function upsertPeriod(lineItemId: string, body: UpsertExpenseLineIt
   return periodToDto(updated);
 }
 
-export async function deletePeriod(lineItemId: string, periodKey: string) {
-  await requireLineItem(lineItemId);
+export async function deletePeriod(lineItemId: string, periodKey: string, userId: string) {
+  await requireLineItem(lineItemId, userId);
   const budgetId = await repo.getBudgetIdForLineItem(lineItemId);
-  if (budgetId) await assertBudgetEditableById(budgetId);
+  if (budgetId) await assertBudgetEditableById(budgetId, userId);
   await repo.deletePeriod(lineItemId, periodKey);
 }

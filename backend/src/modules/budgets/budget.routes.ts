@@ -70,6 +70,7 @@ budgetRouter.delete(
 
 budgetRouter.post(
   "/:id/submit",
+  // Only the creator can see a DRAFT, so only the creator can submit it.
   requirePermission("edit_budget"),
   validate({ params: uuidParamSchema }),
   submitBudgetHandler,
@@ -104,7 +105,7 @@ budgetRouter.get(
   "/:id/structure",
   validate({ params: uuidParamSchema }),
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await structureService.getBudgetStructure(req.params.id) });
+    res.json({ success: true, data: await structureService.getBudgetStructure(req.params.id, req.user!.sub) });
   }),
 );
 budgetRouter.put(
@@ -198,7 +199,7 @@ registry.registerPath({
   method: "post",
   path: "/budgets/{id}/submit",
   tags: ["Budgets"],
-  summary: "Submit a DRAFT budget for approval",
+  summary: "Submit a DRAFT budget for approval (creator only)",
   security,
   request: { params: idParam },
   responses: { 200: jsonResponse(budgetDetailResponseSchema, "Budget submitted"), ...errorResponses },

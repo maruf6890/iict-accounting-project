@@ -20,9 +20,14 @@ export interface BudgetRow {
 
 export async function list(
   filters: ListBudgetsQuery,
+  viewerId: string,
 ): Promise<{ rows: BudgetRow[]; total: number }> {
   const conditions: string[] = [];
   const params: unknown[] = [];
+
+  // Drafts are private to their creator.
+  params.push(viewerId);
+  conditions.push(`(status <> 'DRAFT' OR created_by = $${params.length})`);
 
   if (!filters.includeDeleted) {
     conditions.push(`deleted_at IS NULL`);
