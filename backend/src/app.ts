@@ -11,7 +11,6 @@ import { logger } from "@/config/logger";
 import { errorHandler, notFoundHandler } from "@/middleware/errorHandler";
 import { authRouter } from "@/modules/auth/auth.routes";
 import { userRouter } from "@/modules/users/user.routes";
-import { permissionRouter } from "@/modules/permissions/permission.routes";
 import { accountHeadRouter } from "@/modules/account-heads/account-head.routes";
 import { periodRouter } from "@/modules/accounting-periods/period.routes";
 import { budgetRouter } from "@/modules/budgets/budget.routes";
@@ -19,7 +18,6 @@ import { incomeRouter } from "@/modules/income/income.routes";
 import { expenseRouter } from "@/modules/expense/expense.routes";
 import { reportRouter } from "@/modules/reports/report.routes";
 import { fundRouter } from "@/modules/funds/fund.routes";
-import { apiKeyRouter } from "@/modules/api-keys/api-key.routes";
 import { bankAccountRouter, bankRouter, branchRouter } from "@/modules/banking/banking.routes";
 import { getOpenApiDocument } from "@/openapi/generate";
 import { PUBLIC_UPLOAD_PREFIX } from "@/utils/file-storage";
@@ -74,18 +72,18 @@ export function createApp(): Express {
   const api = express.Router();
   api.use("/auth", authRouter);
   api.use("/users", userRouter);
-  api.use("/permissions", permissionRouter);
   api.use("/funds", fundRouter);
   api.use("/account-heads", accountHeadRouter);
-  api.use("/api-keys", apiKeyRouter);
   api.use("/banks", bankRouter);
   api.use("/bank-branches", branchRouter);
   api.use("/bank-accounts", bankAccountRouter);
   api.use("/accounting-periods", periodRouter);
   api.use("/budgets", budgetRouter);
+  // Reports come before income/expense: those routers are mounted at "/" and
+  // turn guests away, but guests may download the PDF of an approved budget.
+  api.use("/budgets", reportRouter);
   api.use("/", incomeRouter);
   api.use("/", expenseRouter);
-  api.use("/budgets", reportRouter);
   app.use(env.API_PREFIX, api);
 
   app.use(notFoundHandler);

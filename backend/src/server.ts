@@ -11,8 +11,8 @@ async function main(): Promise<void> {
   const app = createApp();
 
   const server = app.listen(env.PORT, () => {
-    logger.info(`🚀 Server listening on port ${env.PORT} (${env.NODE_ENV})`);
-    logger.info(`📚 API docs available at http://localhost:${env.PORT}/docs`);
+    logger.info(` Server listening on port ${env.PORT} (${env.NODE_ENV})`);
+    logger.info(` API docs available at http://localhost:${env.PORT}/docs`);
   });
 
   const shutdown = async (signal: string) => {
@@ -31,6 +31,6 @@ async function main(): Promise<void> {
 
 main().catch((err) => {
   // eslint-disable-next-line no-console
-  console.error("❌ Failed to start server:", err);
+  console.error(" Failed to start server:", err);
   process.exit(1);
 });

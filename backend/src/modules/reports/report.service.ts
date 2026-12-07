@@ -1,5 +1,5 @@
 import { getBudgetStructure } from "@/modules/budgets/budget-structure.service";
-import { requireVisibleBudget } from "@/modules/budgets/budget-access";
+import { requireVisibleBudget, type Viewer } from "@/modules/budgets/budget-access";
 import { query } from "@/config/db";
 import { readStoredImageAsDataUri } from "@/utils/file-storage";
 
@@ -72,7 +72,8 @@ const DEFAULT_LETTERHEAD: ReportLetterhead = {
   instituteNameEn: "Institute of Information and Communication Technology (IICT)",
   universityNameBn: "শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়, সিলেট",
   universityNameEn: "Shahjalal University of Science and Technology, Sylhet",
-  directorNameEn: "[Director's Name]",
+  // Filled in from the director's account when the report is built.
+  directorNameEn: "",
   directorTitleBn: "পরিচালক",
   preparedByLabelBn: "প্রস্তুতকারী",
 };
@@ -146,6 +147,12 @@ export interface BudgetReportData {
     approvedAt: string;
     signatureDataUri: string | null;
   } | null;
+  /** Who created the budget, shown in the "প্রস্তুতকারী" column with their uploaded signature. */
+  preparedBy: {
+    name: string;
+    jobTitle: string;
+    signatureDataUri: string | null;
+  } | null;
   /**
    * The surplus brought forward ("উদ্বৃত্ত") shown above the income lines,
    * from budget.details.openingBalance = { approved?, actual?, revised?, proposed? }.
@@ -158,9 +165,9 @@ export interface BudgetReportData {
   expense: ExpenseGroup[];
 }
 
-export async function getBudgetReportData(budgetId: string, userId: string): Promise<BudgetReportData> {
-  const row = await requireVisibleBudget(budgetId, userId);
-  const structure = await getBudgetStructure(budgetId, userId);
+export async function getBudgetReportData(budgetId: string, viewer: Viewer): Promise<BudgetReportData> {
+  const row = await requireVisibleBudget(budgetId, viewer);
+  const structure = await getBudgetStructure(budgetId, viewer);
   const details = (row.details ?? {}) as Record<string, unknown>;
 
   let approval: BudgetReportData["approval"] = null;
@@ -181,10 +188,32 @@ export async function getBudgetReportData(budgetId: string, userId: string): Pro
     }
   }
 
-  const letterhead =
-    details.letterhead && typeof details.letterhead === "object"
-      ? { ...DEFAULT_LETTERHEAD, ...(details.letterhead as Partial<ReportLetterhead>) }
-      : DEFAULT_LETTERHEAD;
+  let preparedBy: BudgetReportData["preparedBy"] = null;
+  const creatorRes = await query<{ first_name: string; last_name: string; job_title: string; signature_url: string | null }>(
+    "SELECT first_name, last_name, job_title, signature_url FROM users WHERE id = $1",
+    [row.created_by],
+  );
+  const creator = creatorRes.rows[0];
+  if (creator) {
+    preparedBy = {
+      name: `${creator.first_name} ${creator.last_name}`.trim(),
+      jobTitle: creator.job_title,
+      signatureDataUri: await readStoredImageAsDataUri(creator.signature_url),
+    };
+  }
+
+  // Before approval the approver's column names the director, whose account is the only one.
+  const directorRes = await query<{ first_name: string; last_name: string }>(
+    "SELECT first_name, last_name FROM users WHERE role = 'director' AND is_active LIMIT 1",
+  );
+  const director = directorRes.rows[0];
+  const directorName = director ? `${director.first_name} ${director.last_name}`.trim() : "";
+
+  const letterhead = {
+    ...DEFAULT_LETTERHEAD,
+    directorNameEn: directorName,
+    ...(details.letterhead && typeof details.letterhead === "object" ? (details.letterhead as Partial<ReportLetterhead>) : {}),
+  };
 
   return {
     budget: {
@@ -197,6 +226,7 @@ export async function getBudgetReportData(budgetId: string, userId: string): Pro
     },
     letterhead,
     approval,
+    preparedBy,
     openingBalance: readPeriodNumbers(details.openingBalance),
     openingBalanceLabel:
       typeof details.openingBalanceLabel === "string" ? details.openingBalanceLabel : "পূর্ববর্তী অর্থ বছরের উদ্বৃত্ত",

@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { Archive, CheckCircle2, Edit, MoreHorizontal, Printer, RotateCcw, Send, Trash2, XCircle } from "lucide-react";
-import { BudgetGroup, ExpenseLineItem, IncomeLineItem } from "./types";
+import { BudgetGroup, ExpenseLineItem, IncomeLineItem, PeriodKey } from "./types";
+import { PERIODS } from "./periods";
+import { BudgetSummaryPanel } from "./budget-summary-panel";
+import { fmt } from "./income_budget_form/calculations";
 import { GroupBlock } from "./group_block";
 import PageHeader from "@/components/base/PageHeader";
 import {
@@ -18,8 +21,8 @@ import { GrandTotalCard, PeriodTotals } from "./income_budget_form";
 
 /** Actions the current user may take on this budget; omitted ones aren't shown. */
 export interface BudgetDetailActions {
-  onEditIncome?: () => void;
-  onEditExpense?: () => void;
+  /** Opens the edit page, on the given tab. */
+  onEdit?: (tab?: "details" | "income" | "expense") => void;
   onPrint?: () => void;
   onSubmit?: () => void;
   onApprove?: () => void;
@@ -33,11 +36,15 @@ export interface BudgetDetailViewProps {
   incomeGroups: BudgetGroup<IncomeLineItem>[];
   expenseGroups: BudgetGroup<ExpenseLineItem>[];
   incomeTotals: PeriodTotals;
+  /** Surplus brought forward, shown above the income groups. */
+  opening?: { label: string; amounts: Partial<Record<PeriodKey, number>> } | null;
   expenseTotals: PeriodTotals;
   title: string;
   subtitle?: string;
   /** Rendered next to the title, e.g. a status badge. */
   badge?: React.ReactNode;
+  /** Shown under the page header, e.g. why the budget was rejected. */
+  notice?: React.ReactNode;
   actions?: BudgetDetailActions;
 }
 
@@ -45,17 +52,18 @@ export function BudgetDetailView({
   incomeGroups,
   expenseGroups,
   incomeTotals,
+  opening,
   expenseTotals,
   title,
   subtitle = "View and manage the income and expenditure budget for the current and upcoming financial years.",
   badge,
+  notice,
   actions = {},
 }: BudgetDetailViewProps) {
-  const [tab, setTab] = useState<"income" | "expense">("income");
+  const [tab, setTab] = useState<"income" | "expense" | "summary">("income");
 
   const editItems = [
-    actions.onEditIncome && { label: "Edit Income Budget", icon: Edit, onClick: actions.onEditIncome },
-    actions.onEditExpense && { label: "Edit Expenses Budget", icon: Edit, onClick: actions.onEditExpense },
+    actions.onEdit && { label: "Edit Budget", icon: Edit, onClick: () => actions.onEdit?.() },
   ].filter(Boolean) as MenuItem[];
   const workflowItems = [
     actions.onPrint && { label: "Print Budget (PDF)", icon: Printer, onClick: actions.onPrint },
@@ -66,7 +74,7 @@ export function BudgetDetailView({
     actions.onArchive && { label: "Archive Budget", icon: Archive, onClick: actions.onArchive },
   ].filter(Boolean) as MenuItem[];
 
-  const groups = tab === "income" ? incomeGroups : expenseGroups;
+  const groups = tab === "expense" ? expenseGroups : incomeGroups;
 
   return (
     <PageWrapper>
@@ -106,11 +114,14 @@ export function BudgetDetailView({
         }
       />
 
+      {notice}
+
       <div className="mb-3 flex gap-1 border-b border-base">
         {(
           [
             { key: "income", label: "Income" },
             { key: "expense", label: "Expenditure" },
+            { key: "summary", label: "Summary" },
           ] as const
         ).map((t) => (
           <button
@@ -126,19 +137,32 @@ export function BudgetDetailView({
         ))}
       </div>
 
-      <div className="space-y-4">
+      {tab === "summary" && (
+        <BudgetSummaryPanel incomeTotals={incomeTotals} expenseTotals={expenseTotals} opening={opening} />
+      )}
+
+      <div className={tab === "summary" ? "hidden" : "space-y-4"}>
         {groups.length === 0 && (
           <div className="rounded-lg border border-dashed border-base p-6 text-center text-sm text-color-muted">
             No {tab === "income" ? "income" : "expenditure"} entered yet.
-            {(tab === "income" ? actions.onEditIncome : actions.onEditExpense) && (
-              <Button
-                variant="link"
-                className="ml-1 h-auto p-0"
-                onClick={tab === "income" ? actions.onEditIncome : actions.onEditExpense}
-              >
+            {actions.onEdit && (
+              <Button variant="link" className="ml-1 h-auto p-0" onClick={() => actions.onEdit?.(tab === "income" ? "income" : "expense")}>
                 Start editing
               </Button>
             )}
+          </div>
+        )}
+        {tab === "income" && opening && (
+          <div className="rounded-2xl border border-base bg-background">
+            <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+              <span className="min-w-0 flex-1 text-sm font-bold text-color-base">{opening.label}</span>
+              {PERIODS.map((p) => (
+                <span key={p.key} className="min-w-[190px] flex-1 text-right text-sm">
+                  <span className="text-color-muted">{p.label} </span>
+                  <span className="font-semibold text-color-base">{fmt(opening.amounts[p.key] ?? 0)}</span>
+                </span>
+              ))}
+            </div>
           </div>
         )}
         {tab === "income"
@@ -146,7 +170,7 @@ export function BudgetDetailView({
           : expenseGroups.map((g, i) => <GroupBlock key={`${g.code}-${i}`} kind="expense" group={g} />)}
       </div>
 
-      <div className="mt-4">
+      <div className={tab === "summary" ? "hidden" : "mt-4"}>
         {tab === "income" ? (
           <GrandTotalCard totals={incomeTotals} title="Total Income" />
         ) : (

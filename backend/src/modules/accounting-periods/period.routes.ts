@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { validate } from "@/middleware/validate";
-import { requireAuth, requirePermission } from "@/middleware/auth";
+import { requireAuth, staffOnly, accountantOnly } from "@/middleware/auth";
 import { registry, bearerAuth, errorResponses, jsonResponse } from "@/openapi/registry";
 import {
   createPeriodBodySchema,
@@ -24,7 +24,7 @@ import {
 
 export const periodRouter = Router();
 
-periodRouter.use(requireAuth);
+periodRouter.use(requireAuth, staffOnly);
 
 // Reads: anyone authenticated.
 periodRouter.get("/", validate({ query: listPeriodsQuerySchema }), listPeriodsHandler);
@@ -38,31 +38,31 @@ periodRouter.get("/:id", validate({ params: periodIdParamSchema }), getPeriodHan
 // Writes: require budget-editing permission.
 periodRouter.post(
   "/",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ body: createPeriodBodySchema }),
   createPeriodHandler,
 );
 periodRouter.patch(
   "/:id",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: periodIdParamSchema, body: updatePeriodBodySchema }),
   updatePeriodHandler,
 );
 periodRouter.post(
   "/:id/close",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: periodIdParamSchema }),
   closePeriodHandler,
 );
 periodRouter.post(
   "/:id/reopen",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: periodIdParamSchema }),
   reopenPeriodHandler,
 );
 periodRouter.delete(
   "/:id",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: periodIdParamSchema }),
   deletePeriodHandler,
 );

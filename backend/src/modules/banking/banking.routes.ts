@@ -1,8 +1,8 @@
 import { Router, type Request, type Response } from "express";
 import type { ZodTypeAny } from "zod";
 import { validate } from "@/middleware/validate";
-import { requireAuth, requireAuthOrApiKey, requirePermission } from "@/middleware/auth";
-import { registry, bearerAuth, apiKeyAuth, errorResponses, jsonResponse } from "@/openapi/registry";
+import { requireAuth, staffOnly, accountantOnly } from "@/middleware/auth";
+import { registry, bearerAuth, errorResponses, jsonResponse } from "@/openapi/registry";
 import { asyncHandler } from "@/utils/asyncHandler";
 import {
   bankAccountResponseSchema,
@@ -24,12 +24,12 @@ import {
 import * as service from "./banking.service";
 
 const id = (req: Request) => Number(req.params.id);
-const canEdit = requirePermission("edit_budget");
+const canEdit = accountantOnly;
 
 // --- Banks and branches: staff only ---
 
 export const bankRouter = Router();
-bankRouter.use(requireAuth);
+bankRouter.use(requireAuth, staffOnly);
 
 bankRouter.get("/", asyncHandler(async (_req, res) => {
   res.json({ success: true, data: await service.listBanks() });
@@ -49,7 +49,7 @@ bankRouter.delete("/:id", canEdit, validate({ params: idParamSchema }), asyncHan
 }));
 
 export const branchRouter = Router();
-branchRouter.use(requireAuth);
+branchRouter.use(requireAuth, staffOnly);
 
 branchRouter.get("/", validate({ query: listBranchesQuerySchema }), asyncHandler(async (req, res) => {
   const { bankId } = req.query as { bankId?: number };
@@ -69,10 +69,10 @@ branchRouter.delete("/:id", canEdit, validate({ params: idParamSchema }), asyncH
   res.status(204).send();
 }));
 
-// --- Bank accounts: readable by external systems with an API key ---
+// --- Bank accounts ---
 
 export const bankAccountRouter = Router();
-bankAccountRouter.use(requireAuthOrApiKey);
+bankAccountRouter.use(requireAuth, staffOnly);
 
 bankAccountRouter.get("/", validate({ query: listBankAccountsQuerySchema }), asyncHandler(async (req: Request, res: Response) => {
   res.json({ success: true, data: await service.listBankAccounts(req.query as unknown as ListBankAccountsQuery) });
@@ -94,7 +94,6 @@ bankAccountRouter.delete("/:id", canEdit, validate({ params: idParamSchema }), a
 // --- OpenAPI ---
 
 const staff = [{ [bearerAuth.name]: [] }];
-const staffOrKey = [{ [bearerAuth.name]: [] }, { [apiKeyAuth.name]: [] }];
 
 function documentCrud(opts: {
   path: string;
@@ -147,5 +146,5 @@ documentCrud({
 documentCrud({
   path: "/bank-accounts", tag: "Bank Accounts", noun: "bank account", item: bankAccountResponseSchema,
   create: createBankAccountBodySchema, update: updateBankAccountBodySchema, listQuery: listBankAccountsQuerySchema,
-  readSecurity: staffOrKey,
+  readSecurity: staff,
 });

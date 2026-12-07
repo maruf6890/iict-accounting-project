@@ -70,7 +70,15 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
           value={category.name}
           onChange={(name) => onChange({ ...category, name })}
           // Picking an account head fills in its code and name.
-          onSelect={(head) => onChange({ ...category, code: head.code ?? "", name: headDisplayName(head) })}
+          onSelect={(head) =>
+            onChange({
+              ...category,
+              code: head.code ?? "",
+              name: headDisplayName(head),
+              // The head's standard column headings, when it has any.
+              ...(head.detailLabels ? { detailLabels: head.detailLabels } : {}),
+            })
+          }
           placeholder="Category name: type to search account heads (e.g. Capital Expenditure)"
           className="order-last h-8 basis-full border-base bg-surface text-sm font-semibold shadow-none sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0"
         />

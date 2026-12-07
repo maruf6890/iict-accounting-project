@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Modal } from "./modal";
 
 interface DeleteDialogProps {
@@ -46,27 +47,21 @@ export function DeleteDialog({
       width={width}
       footer={
         <>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            disabled={loading}
-            className="rounded-md border border-base bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-hover disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} disabled={loading}>
             {cancelLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
             onClick={onConfirm}
             disabled={loading}
-            className="flex items-center gap-2 rounded-md bg-destructive px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="bg-destructive text-white hover:bg-destructive/90"
           >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {loading && <Loader2 className="animate-spin" />}
             {confirmLabel}
-          </button>
+          </Button>
         </>
       }
-    >
-      
-    </Modal>
+    />
   );
 }

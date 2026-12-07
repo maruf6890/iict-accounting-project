@@ -1352,6 +1352,7 @@ export const income: IncomeSectionBody = {
 export const expense: ExpenseSectionBody = {
   "groups": [
     {
+      "code": "ক",
       "name": "একাডেমিক ও রাজস্ব ব্যয়",
       "categories": [
         {
@@ -3106,6 +3107,7 @@ export const expense: ExpenseSectionBody = {
       ]
     },
     {
+      "code": "খ",
       "name": "মূলধনী ব্যয়",
       "categories": [
         {
@@ -3684,6 +3686,7 @@ export const expense: ExpenseSectionBody = {
       ]
     },
     {
+      "code": "গ",
       "name": "অন্যান্য ব্যয়",
       "categories": [
         {

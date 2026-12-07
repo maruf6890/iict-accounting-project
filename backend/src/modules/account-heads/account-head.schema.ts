@@ -4,6 +4,12 @@ import { registry } from "@/openapi/registry";
 export const ACCOUNT_TYPE_VALUES = ["income", "expense", "asset", "liability"] as const;
 export const accountTypeCodeSchema = z.enum(ACCOUNT_TYPE_VALUES);
 
+/** Default column headings for the head's detailed budget page, keyed by field (count, rate, ...). */
+const detailLabelsSchema = z
+  .record(z.string().trim().max(120))
+  .nullable()
+  .openapi({ description: "Default column headings; null clears them" });
+
 export const createAccountHeadBodySchema = registry.register(
   "CreateAccountHeadRequest",
   z.object({
@@ -31,6 +37,7 @@ export const updateAccountHeadBodySchema = registry.register(
     isGroup: z.boolean().optional(),
     sortOrder: z.number().int().min(0).optional(),
     isActive: z.boolean().optional(),
+    detailLabels: detailLabelsSchema.optional(),
   }),
 );
 export type UpdateAccountHeadBody = z.infer<typeof updateAccountHeadBodySchema>;
@@ -78,6 +85,7 @@ export const accountHeadResponseSchema = registry.register(
     group: refSchema.nullable().openapi({ description: "The group this row sits under (null for top-level groups)" }),
     isActive: z.boolean(),
     sortOrder: z.number(),
+    detailLabels: z.record(z.string()).nullable(),
     createdAt: z.string(),
     updatedAt: z.string(),
   }),

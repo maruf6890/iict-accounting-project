@@ -1,8 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { ApiError } from "@/utils/ApiError";
-import { verifyAccessToken, type AccessTokenPayload } from "@/utils/jwt";
-import { findActiveApiKey } from "@/modules/api-keys/api-key.repository";
+import { verifyAccessToken, type AccessTokenPayload, type UserRole } from "@/utils/jwt";
 import { findCurrentAccess } from "@/modules/auth/auth.repository";
 
 declare global {
@@ -10,8 +9,6 @@ declare global {
   namespace Express {
     interface Request {
       user?: AccessTokenPayload;
-      /** Set when the request was authenticated with an API key instead of a user token. */
-      apiKey?: { id: string; name: string };
     }
   }
 }
@@ -26,8 +23,8 @@ function extractBearerToken(req: Request): string | null {
 
 /**
  * Requires a valid access token. Populates req.user on success.
- * The account's active flag, role and permissions are re-read from the
- * database on every request, so deactivating a user or changing their access
+ * The account's active flag and role are re-read from the
+ * database on every request, so deactivating a user or changing their role
  * applies immediately rather than when their 15-minute token expires.
  */
 export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
@@ -59,61 +56,32 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
         next(ApiError.unauthorized("Session has been signed out"));
         return;
       }
-      req.user = { ...payload, role: access.role, permissions: access.permissions };
+      req.user = { ...payload, role: access.role };
       next();
     })
     .catch(next);
 }
 
 /**
- * Requires the authenticated user to have ALL of the given permission
- * codes. `director` role is treated as a super-role with full access.
+ * Requires the authenticated user to hold one of the given roles.
  * Must run after requireAuth.
  */
-export function requirePermission(...codes: string[]) {
+export function requireRole(...roles: UserRole[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {
       next(ApiError.unauthorized());
       return;
     }
-    if (req.user.role === "director") {
-      next();
-      return;
-    }
-    const missing = codes.filter((c) => !req.user!.permissions.includes(c));
-    if (missing.length > 0) {
-      next(ApiError.forbidden(`Missing required permission(s): ${missing.join(", ")}`));
+    if (!roles.includes(req.user.role)) {
+      next(ApiError.forbidden("Your role does not allow this action"));
       return;
     }
     next();
   };
 }
 
-const API_KEY_HEADER = "x-api-key";
-
-/**
- * Lets external systems read with an `X-API-Key` header; everything else
- * falls back to requireAuth. API keys are read-only: they never get a user,
- * so requirePermission still blocks them from writes.
- */
-export function requireAuthOrApiKey(req: Request, res: Response, next: NextFunction): void {
-  const key = req.headers[API_KEY_HEADER];
-  if (typeof key !== "string" || key.length === 0) {
-    requireAuth(req, res, next);
-    return;
-  }
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    next(ApiError.forbidden("API keys are read-only"));
-    return;
-  }
-  findActiveApiKey(key)
-    .then((apiKey) => {
-      if (!apiKey) {
-        next(ApiError.unauthorized("Invalid or revoked API key"));
-        return;
-      }
-      req.apiKey = apiKey;
-      next();
-    })
-    .catch(next);
-}
+/** Director and accountant: everyone except the read-only guest. */
+export const staffOnly = requireRole("director", "accountant");
+/** Day-to-day accounting work; the director only reviews. */
+export const accountantOnly = requireRole("accountant");
+export const directorOnly = requireRole("director");

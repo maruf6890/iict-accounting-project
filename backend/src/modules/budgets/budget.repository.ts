@@ -1,4 +1,5 @@
 import { query } from "@/config/db";
+import type { UserRole } from "@/utils/jwt";
 import type { ListBudgetsQuery } from "./budget.schema";
 
 export interface BudgetRow {
@@ -20,16 +21,21 @@ export interface BudgetRow {
 
 export async function list(
   filters: ListBudgetsQuery,
-  viewerId: string,
+  viewer: { id: string; role: UserRole },
 ): Promise<{ rows: BudgetRow[]; total: number }> {
   const conditions: string[] = [];
   const params: unknown[] = [];
 
-  // Drafts are private to their creator.
-  params.push(viewerId);
-  conditions.push(`(status <> 'DRAFT' OR created_by = $${params.length})`);
+  if (viewer.role === "guest") {
+    // Guests see approved budgets only.
+    conditions.push(`status = 'APPROVED'`);
+  } else {
+    // Drafts are private to their creator.
+    params.push(viewer.id);
+    conditions.push(`(status <> 'DRAFT' OR created_by = $${params.length})`);
+  }
 
-  if (!filters.includeDeleted) {
+  if (!filters.includeDeleted || viewer.role === "guest") {
     conditions.push(`deleted_at IS NULL`);
   }
   if (filters.status) {
@@ -62,6 +68,18 @@ export async function list(
   );
 
   return { rows: rowsRes.rows, total };
+}
+
+/** Name and job title of each creator, for showing who prepared a budget. */
+export async function findCreators(userIds: string[]): Promise<Map<string, { name: string; title: string }>> {
+  const map = new Map<string, { name: string; title: string }>();
+  if (userIds.length === 0) return map;
+  const res = await query<{ id: string; first_name: string; last_name: string; job_title: string }>(
+    "SELECT id, first_name, last_name, job_title FROM users WHERE id = ANY($1::uuid[])",
+    [userIds],
+  );
+  for (const u of res.rows) map.set(u.id, { name: `${u.first_name} ${u.last_name}`.trim(), title: u.job_title });
+  return map;
 }
 
 export async function findById(id: string): Promise<BudgetRow | null> {

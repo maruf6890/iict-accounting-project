@@ -16,7 +16,7 @@ import type { Bank, BankAccount, BankBranch } from "@/lib/types";
 import type { BankAccountFormValues } from "@/lib/schemas";
 import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
-import { usePermissions } from "@/lib/use-permissions";
+import { useRole } from "@/lib/use-role";
 
 function slugify(value: string) {
   return value
@@ -34,7 +34,7 @@ export default function BranchAccountsPage() {
   const bankKey = params.bankId;
   const branchKey = params.branchId;
 
-  const { canEdit } = usePermissions();
+  const { canEdit } = useRole();
   const [bank, setBank] = React.useState<Bank | undefined>();
   const [branch, setBranch] = React.useState<BankBranch | undefined>();
   const [accounts, setAccounts] = React.useState<BankAccount[]>([]);

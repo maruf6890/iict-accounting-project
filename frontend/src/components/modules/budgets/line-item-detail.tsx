@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { PERIODS } from "./periods";
+import { usePeriodSubs } from "./period-years";
 import { ExpenseLineItem, IncomeLineItem } from "./types";
 import { IncomeDetailCell } from "./income-detail-cell";
 import { ExpenseDetailCell } from "./expense-detail-cell";
@@ -16,6 +17,7 @@ type LineItemDetailProps =
 export function LineItemDetail(props: LineItemDetailProps) {
   const { kind, item } = props;
   const [open, setOpen] = useState(false);
+  const subs = usePeriodSubs(true);
 
   return (
     <div className="border-t border-base">
@@ -42,7 +44,7 @@ export function LineItemDetail(props: LineItemDetailProps) {
           {PERIODS.map((p) => (
             <div key={p.key} className="min-w-[170px] flex-1">
               <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-color-muted">
-                {p.label} <span className="font-normal normal-case">· {p.sub}</span>
+                {p.label} <span className="font-normal normal-case">· {subs?.[p.key] ?? p.sub}</span>
               </div>
               {kind === "income" ? (
                 <IncomeDetailCell

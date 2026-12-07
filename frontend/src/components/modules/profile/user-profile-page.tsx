@@ -132,7 +132,7 @@ export function UserProfilePage() {
 
       {tab === "access" && (
         <div className="space-y-4">
-          <AccessSummaryCard role={profile.role} permissions={profile.permissions} />
+          <AccessSummaryCard role={profile.role} />
           <ActivityLogCard entries={activity} loading={activityLoading} />
         </div>
       )}

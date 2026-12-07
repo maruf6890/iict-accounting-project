@@ -28,26 +28,26 @@ export function DataTable<T>({ columns, rows, getRowId, onEdit, onDelete, emptyM
     <div className="overflow-x-auto rounded-lg border border-base bg-surface">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-base bg-section text-left">
+          <tr className="border-b border-base bg-section text-left text-[11px] uppercase tracking-wide text-color-muted">
             {columns.map((col, i) => (
-              <th key={i} className={cn("px-2 sm:px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink whitespace-nowrap", col.className)}>
+              <th key={i} className={cn("px-3 py-2 text-left font-medium whitespace-nowrap", col.className)}>
                 {col.header}
               </th>
             ))}
-            {showActions && <th className="sticky right-0 bg-section px-2 sm:w-24 sm:px-4 py-2.5" />}
+            {showActions && <th className="sticky right-0 bg-section px-3 py-2 sm:w-24" />}
           </tr>
         </thead>
         <tbody>
           {loading && (
             <tr>
-              <td colSpan={columns.length + (showActions ? 1 : 0)} className="px-4 py-8 text-center text-muted-foreground font-medium">
+              <td colSpan={columns.length + (showActions ? 1 : 0)} className="px-3 py-6 text-center text-color-muted">
                 Loading…
               </td>
             </tr>
           )}
           {!loading && rows.length === 0 && (
             <tr>
-              <td colSpan={columns.length + (showActions ? 1 : 0)} className="px-4 py-8 text-center text-muted-foreground font-medium">
+              <td colSpan={columns.length + (showActions ? 1 : 0)} className="px-3 py-6 text-center text-color-muted">
                 {emptyMessage}
               </td>
             </tr>
@@ -56,20 +56,20 @@ export function DataTable<T>({ columns, rows, getRowId, onEdit, onDelete, emptyM
             rows.map((row) => (
               <tr key={getRowId(row)} className="border-b border-base bg-surface last:border-0 hover:bg-section">
                 {columns.map((col, i) => (
-                  <td key={i} className={cn("px-2 py-2.5 text-left text-ink sm:whitespace-nowrap sm:px-4", col.className)}>
+                  <td key={i} className={cn("px-3 py-2 text-left text-ink sm:whitespace-nowrap", col.className)}>
                     {col.accessor(row)}
                   </td>
                 ))}
                 {showActions && (
-                  <td className="sticky right-0 bg-inherit px-2 py-2.5 sm:px-4">
+                  <td className="sticky right-0 bg-inherit px-3 py-2">
                     <div className="flex flex-col items-end justify-end gap-1 sm:flex-row sm:items-center">
                       {onEdit && (
-                        <Button size="icon" variant="ghost" onClick={() => onEdit(row)} aria-label="Edit">
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(row)} aria-label="Edit">
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                       )}
                       {onDelete && (
-                        <Button size="icon" variant="ghost" onClick={() => onDelete(row)} aria-label="Delete">
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onDelete(row)} aria-label="Delete">
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       )}

@@ -16,7 +16,7 @@ import type { Bank, BankBranch } from "@/lib/types";
 import type { BankBranchFormValues } from "@/lib/schemas";
 import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
-import { usePermissions } from "@/lib/use-permissions";
+import { useRole } from "@/lib/use-role";
 
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
 
@@ -25,7 +25,7 @@ export default function BankDetailPage() {
   const params = useParams<{ bankId: string }>();
   const bankKey = params.bankId;
 
-  const { canEdit } = usePermissions();
+  const { canEdit } = useRole();
   const [bank, setBank] = React.useState<Bank | undefined>();
   const [branches, setBranches] = React.useState<BankBranch[]>([]);
   const [loading, setLoading] = React.useState(true);

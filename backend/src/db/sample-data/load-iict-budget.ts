@@ -11,9 +11,9 @@ import { budgetMeta, expense, income } from "./iict-budget-2026-27";
  * An existing draft with the same title is updated in place; with
  * `onlyIfMissing`, any existing budget of that title is left untouched
  * (used by the seed, so it never overwrites edits made in the app).
- * Drafts are visible only to their creator. The owner is `ownerEmail` if given,
- * otherwise the seeded admin (SEED_ADMIN_EMAIL in .env), otherwise the first
- * active director.
+ * The owner is `ownerEmail` if given, otherwise the seeded accountant
+ * (SEED_ACCOUNTANT_EMAIL in .env), otherwise the seeded admin, otherwise the
+ * first active director.
  * Returns the budget id, or null when skipped.
  */
 export async function loadIictBudget({
@@ -22,8 +22,9 @@ export async function loadIictBudget({
 }: { onlyIfMissing?: boolean; ownerEmail?: string } = {}): Promise<string | null> {
   const byEmail = (email: string) =>
     query<{ id: string }>("SELECT id FROM users WHERE lower(email) = lower($1) AND is_active LIMIT 1", [email]);
-  let owner = await byEmail(ownerEmail ?? env.SEED_ADMIN_EMAIL);
+  let owner = await byEmail(ownerEmail ?? env.SEED_ACCOUNTANT_EMAIL);
   if (!owner.rows[0] && ownerEmail) throw new Error(`No active user with email ${ownerEmail}.`);
+  if (!owner.rows[0]) owner = await byEmail(env.SEED_ADMIN_EMAIL);
   if (!owner.rows[0]) {
     owner = await query<{ id: string }>("SELECT id FROM users WHERE role = 'director' AND is_active ORDER BY created_at LIMIT 1");
   }
@@ -85,7 +86,7 @@ export async function loadIictBudget({
   return budgetId;
 }
 
-//   npm run load:sample-budget                          (owned by SEED_ADMIN_EMAIL from .env)
+//   npm run load:sample-budget                          (owned by SEED_ACCOUNTANT_EMAIL from .env)
 //   npm run load:sample-budget -- --owner=you@sust.edu  (owned by that user)
 if (require.main === module) {
   const ownerArg = process.argv.find((a) => a.startsWith("--owner="));

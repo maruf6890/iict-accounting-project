@@ -5,7 +5,7 @@ import { renderBudgetReportHtml } from "./pdf-template";
 import { renderHtmlToPdf } from "./pdf-renderer";
 
 export const getBudgetPdfHandler = asyncHandler(async (req: Request, res: Response) => {
-  const data = await getBudgetReportData(req.params.id, req.user!.sub);
+  const data = await getBudgetReportData(req.params.id, { id: req.user!.sub, role: req.user!.role });
   const html = renderBudgetReportHtml(data);
   const pdfBuffer = await renderHtmlToPdf(html);
 

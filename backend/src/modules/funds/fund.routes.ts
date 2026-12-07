@@ -1,8 +1,8 @@
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { validate } from "@/middleware/validate";
-import { requireAuthOrApiKey, requirePermission } from "@/middleware/auth";
-import { registry, bearerAuth, apiKeyAuth, errorResponses, jsonResponse } from "@/openapi/registry";
+import { requireAuth, staffOnly, accountantOnly } from "@/middleware/auth";
+import { registry, bearerAuth, errorResponses, jsonResponse } from "@/openapi/registry";
 import { asyncHandler } from "@/utils/asyncHandler";
 import { accountHeadTreeNodeSchema } from "@/modules/account-heads/account-head.schema";
 import {
@@ -24,8 +24,8 @@ import * as service from "./fund.service";
 
 export const fundRouter = Router();
 
-// Reads: any signed-in user, or an external system with an API key.
-fundRouter.use(requireAuthOrApiKey);
+// Staff only: guests can see approved budgets and nothing else.
+fundRouter.use(requireAuth, staffOnly);
 
 fundRouter.get(
   "/",
@@ -72,10 +72,10 @@ fundRouter.get(
   }),
 );
 
-// Writes: require budget-editing permission (API keys never pass this).
+// Writes: accountants only; the director reviews but never records.
 fundRouter.post(
   "/",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ body: createFundBodySchema }),
   asyncHandler(async (req: Request, res: Response) => {
     res.status(201).json({ success: true, data: await service.createFund(req.body as CreateFundBody) });
@@ -84,7 +84,7 @@ fundRouter.post(
 
 fundRouter.patch(
   "/:code",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: fundCodeParamSchema, body: updateFundBodySchema }),
   asyncHandler(async (req: Request, res: Response) => {
     const fund = await service.updateFund(req.params.code, req.body as UpdateFundBody);
@@ -94,7 +94,7 @@ fundRouter.patch(
 
 fundRouter.delete(
   "/:code",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: fundCodeParamSchema }),
   asyncHandler(async (req: Request, res: Response) => {
     await service.deleteFund(req.params.code);
@@ -103,7 +103,7 @@ fundRouter.delete(
 );
 
 const writeSecurity = [{ [bearerAuth.name]: [] }];
-const readSecurity = [{ [bearerAuth.name]: [] }, { [apiKeyAuth.name]: [] }];
+const readSecurity = [{ [bearerAuth.name]: [] }];
 const codeParam = z.object({ code: z.string().openapi({ example: "78754" }) });
 
 registry.registerPath({

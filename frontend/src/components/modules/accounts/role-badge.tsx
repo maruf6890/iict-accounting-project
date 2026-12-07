@@ -5,8 +5,6 @@ import { Role } from "./types";
 const ROLE_VARIANT: Record<Role, "default" | "secondary" | "outline"> = {
   director: "default",
   accountant: "secondary",
-  officer: "outline",
-  teacher: "outline",
   guest: "outline",
 };
 

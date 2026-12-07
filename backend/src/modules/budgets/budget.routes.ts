@@ -1,13 +1,14 @@
 import { Router } from "express";
 import { z } from "zod";
 import { validate, uuidParamSchema } from "@/middleware/validate";
-import { requireAuth, requirePermission } from "@/middleware/auth";
+import { requireAuth, accountantOnly, directorOnly } from "@/middleware/auth";
 import { registry, bearerAuth, errorResponses, jsonResponse } from "@/openapi/registry";
 import {
   budgetDetailResponseSchema,
   budgetListResponseSchema,
   budgetSummaryResponseSchema,
   createBudgetBodySchema,
+  duplicateBudgetBodySchema,
   listBudgetsQuerySchema,
   rejectBudgetBodySchema,
   updateBudgetBodySchema,
@@ -17,6 +18,7 @@ import {
   archiveBudgetHandler,
   createBudgetHandler,
   deleteBudgetHandler,
+  duplicateBudgetHandler,
   getBudgetHandler,
   getBudgetSummaryHandler,
   listBudgetsHandler,
@@ -51,51 +53,57 @@ budgetRouter.get(
 
 budgetRouter.post(
   "/",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ body: createBudgetBodySchema }),
   createBudgetHandler,
 );
 budgetRouter.patch(
   "/:id",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: uuidParamSchema, body: updateBudgetBodySchema }),
   updateBudgetHandler,
 );
 budgetRouter.delete(
   "/:id",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   deleteBudgetHandler,
 );
 
 budgetRouter.post(
+  "/:id/duplicate",
+  accountantOnly,
+  validate({ params: uuidParamSchema, body: duplicateBudgetBodySchema }),
+  duplicateBudgetHandler,
+);
+
+budgetRouter.post(
   "/:id/submit",
-  // Only the creator can see a DRAFT, so only the creator can submit it.
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   submitBudgetHandler,
 );
 budgetRouter.post(
   "/:id/approve",
-  requirePermission("audit_budget_bills"),
+  directorOnly,
   validate({ params: uuidParamSchema }),
   approveBudgetHandler,
 );
 budgetRouter.post(
   "/:id/reject",
-  requirePermission("audit_budget_bills"),
+  directorOnly,
   validate({ params: uuidParamSchema, body: rejectBudgetBodySchema }),
   rejectBudgetHandler,
 );
 budgetRouter.post(
   "/:id/revise",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   reviseBudgetHandler,
 );
 budgetRouter.post(
   "/:id/archive",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   archiveBudgetHandler,
 );
@@ -105,12 +113,12 @@ budgetRouter.get(
   "/:id/structure",
   validate({ params: uuidParamSchema }),
   asyncHandler(async (req, res) => {
-    res.json({ success: true, data: await structureService.getBudgetStructure(req.params.id, req.user!.sub) });
+    res.json({ success: true, data: await structureService.getBudgetStructure(req.params.id, { id: req.user!.sub, role: req.user!.role }) });
   }),
 );
 budgetRouter.put(
   "/:id/income",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: uuidParamSchema, body: incomeSectionBodySchema }),
   asyncHandler(async (req, res) => {
     if (!req.user) throw ApiError.unauthorized();
@@ -120,7 +128,7 @@ budgetRouter.put(
 );
 budgetRouter.put(
   "/:id/expense",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: uuidParamSchema, body: expenseSectionBodySchema }),
   asyncHandler(async (req, res) => {
     if (!req.user) throw ApiError.unauthorized();
@@ -197,9 +205,22 @@ registry.registerPath({
 
 registry.registerPath({
   method: "post",
+  path: "/budgets/{id}/duplicate",
+  tags: ["Budgets"],
+  summary: "Copy a budget and its whole income/expense tree into a new DRAFT owned by you",
+  security,
+  request: {
+    params: idParam,
+    body: { content: { "application/json": { schema: duplicateBudgetBodySchema } } },
+  },
+  responses: { 201: jsonResponse(budgetDetailResponseSchema, "The new draft"), ...errorResponses },
+});
+
+registry.registerPath({
+  method: "post",
   path: "/budgets/{id}/submit",
   tags: ["Budgets"],
-  summary: "Submit a DRAFT budget for approval (creator only)",
+  summary: "Submit a DRAFT budget for the director's approval",
   security,
   request: { params: idParam },
   responses: { 200: jsonResponse(budgetDetailResponseSchema, "Budget submitted"), ...errorResponses },

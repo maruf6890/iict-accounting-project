@@ -1,11 +1,12 @@
 import type { ActivityEntry, BackendUser } from "@/lib/api";
-import type { Permission, Role, UploadedFile } from "../accounts/types";
+import type { UploadedFile } from "@/components/base/file-upload-field";
+import type { Role } from "../accounts/types";
 
 // ---------------------------------------------------------------------------
 // Types for the User Profile module (self-service: "my account"), as
-// distinct from the Accounts module (admin manages everyone). Role and
-// Permission are read-only here — reused from the accounts module rather
-// than redeclared, since they're the same underlying concepts.
+// distinct from the Accounts module (admin manages everyone). Role is
+// read-only here — reused from the accounts module rather
+// than redeclared, since it is the same underlying concept.
 // ---------------------------------------------------------------------------
 
 /** The signed-in user, as returned by GET /api/v1/auth/me. */
@@ -24,4 +25,4 @@ export interface ChangePasswordValues {
   confirmPassword: string;
 }
 
-export type { ActivityEntry, Permission, Role, UploadedFile };
+export type { ActivityEntry, Role, UploadedFile };

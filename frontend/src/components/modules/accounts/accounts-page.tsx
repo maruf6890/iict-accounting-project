@@ -8,7 +8,7 @@ import { LoadError } from "@/components/base/load-error";
 import PageHeader from "@/components/base/PageHeader";
 import { AppButton } from "@/components/base/AppButton";
 import { authApi, userApi, type UpdateUserInput } from "@/lib/api";
-import { usePermissions } from "@/lib/use-permissions";
+import { useRole } from "@/lib/use-role";
 import { DeleteUserDialog } from "./delete-user-dialog";
 import { emptyFormValues, userToFormValues } from "./factories";
 import { UserAccount, UserFormValues } from "./types";
@@ -16,8 +16,6 @@ import { UserFormModal } from "./user-form-modal";
 import { UserTable } from "./user-table";
 
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
-
-const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 /** Only the fields that actually changed, so unrelated rules (e.g. role checks) aren't triggered. */
 function changedFields(user: UserAccount, values: UserFormValues): UpdateUserInput {
@@ -27,14 +25,14 @@ function changedFields(user: UserAccount, values: UserFormValues): UpdateUserInp
   if (values.jobTitle.trim() !== user.jobTitle) changes.jobTitle = values.jobTitle.trim();
   if (values.email !== user.email) changes.email = values.email;
   if (values.phone.trim() !== user.phone) changes.phone = values.phone.trim();
-  if (values.role !== user.role) changes.role = values.role;
+  if (values.role !== user.role && values.role !== "director") changes.role = values.role;
   if (values.isActive !== user.isActive) changes.isActive = values.isActive;
   if (values.password) changes.password = values.password;
   return changes;
 }
 
 export function AccountsPage() {
-  const { canManageUsers } = usePermissions();
+  const { canManageUsers } = useRole();
   const [users, setUsers] = useState<UserAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -78,16 +76,6 @@ export function AccountsPage() {
     [editingUser]
   );
 
-  /** Uploads or removes the photo and signature after the account itself is saved. */
-  async function saveImages(userId: string, values: UserFormValues) {
-    const photo = values.profilePhoto?.[0]?.file;
-    const signature = values.signature?.[0]?.file;
-    if (photo) await userApi.uploadImage(userId, "photo", photo);
-    else if (values.removePhoto) await userApi.removeImage(userId, "photo");
-    if (signature) await userApi.uploadImage(userId, "signature", signature);
-    else if (values.removeSignature) await userApi.removeImage(userId, "signature");
-  }
-
   const handleSubmit = async (values: UserFormValues) => {
     setSubmitting(true);
     let savedUser: UserAccount | null = null;
@@ -100,31 +88,18 @@ export function AccountsPage() {
           email: values.email,
           phone: values.phone.trim(),
           password: values.password,
-          role: values.role,
-          permissionCodes: values.role === "director" ? [] : values.permissions,
+          role: values.role === "director" ? "accountant" : values.role,
         });
       } else if (editingUser) {
         const changes = changedFields(editingUser, values);
         savedUser = Object.keys(changes).length ? await userApi.update(editingUser.id, changes) : editingUser;
-        const isSelf = editingUser.id === currentUserId;
-        if (!isSelf && values.role !== "director" && !sameSet(values.permissions, editingUser.permissions)) {
-          await userApi.setPermissions(editingUser.id, values.permissions);
-        }
       }
-      if (savedUser) await saveImages(savedUser.id, values);
       toast.success(mode === "create" ? "User created" : "Changes saved");
       setModalOpen(false);
       // Editing yourself changes what the sidebar shows.
       if (savedUser?.id === currentUserId) await authApi.me().catch(() => undefined);
     } catch (err) {
-      const message = errorMessage(err);
-      // The account was saved but a follow-up step (permissions, photo, signature) failed.
-      if (savedUser && mode === "create") {
-        toast.error(`User created, but not everything was saved: ${message}`);
-        setModalOpen(false);
-      } else {
-        toast.error(message);
-      }
+      toast.error(errorMessage(err));
     } finally {
       setSubmitting(false);
       await load();
@@ -150,7 +125,7 @@ export function AccountsPage() {
     <PageWrapper>
       <PageHeader
         title="User Accounts"
-        description="Manage users, roles, and permissions across the budget system"
+        description="Create and manage director, accountant and guest accounts"
         actions={
           canManageUsers && (
             <AppButton type="button" onClick={openCreate}>
@@ -177,7 +152,6 @@ export function AccountsPage() {
         onOpenChange={setModalOpen}
         mode={mode}
         initialValues={formValues}
-        editingUser={editingUser}
         isSelf={!!editingUser && editingUser.id === currentUserId}
         submitting={submitting}
         onSubmit={handleSubmit}

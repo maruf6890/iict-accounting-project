@@ -1,5 +1,4 @@
-import type { PoolClient } from "pg";
-import { pool, query, withTransaction } from "@/config/db";
+import { pool, query } from "@/config/db";
 import type { ListUsersQuery } from "./user.schema";
 
 export interface UserRow {
@@ -81,39 +80,6 @@ export async function findByEmail(email: string): Promise<{ id: string } | null>
   return res.rows[0] ?? null;
 }
 
-export async function getPermissionCodes(userId: string): Promise<string[]> {
-  const res = await query<{ code: string }>(
-    `SELECT p.code FROM user_permissions up
-     JOIN permissions p ON p.id = up.permission_id
-     WHERE up.user_id = $1
-     ORDER BY p.id`,
-    [userId],
-  );
-  return res.rows.map((r) => r.code);
-}
-
-/** Permission codes for many users in one query (avoids one query per row in lists). */
-export async function getPermissionCodesForUsers(userIds: string[]): Promise<Map<string, string[]>> {
-  const map = new Map<string, string[]>(userIds.map((id) => [id, []]));
-  if (userIds.length === 0) return map;
-  const res = await query<{ user_id: string; code: string }>(
-    `SELECT up.user_id, p.code FROM user_permissions up
-     JOIN permissions p ON p.id = up.permission_id
-     WHERE up.user_id = ANY($1::uuid[])
-     ORDER BY p.id`,
-    [userIds],
-  );
-  for (const row of res.rows) map.get(row.user_id)?.push(row.code);
-  return map;
-}
-
-export async function countActiveDirectors(): Promise<number> {
-  const res = await query<{ count: string }>(
-    `SELECT COUNT(*) FROM users WHERE role = 'director' AND is_active`,
-  );
-  return Number(res.rows[0]?.count ?? 0);
-}
-
 export interface InsertUserParams {
   firstName: string;
   lastName: string;
@@ -122,39 +88,25 @@ export interface InsertUserParams {
   phone: string;
   passwordHash: string;
   role: string;
-  permissionCodes: string[];
 }
 
 export async function insertUser(params: InsertUserParams): Promise<UserRow> {
-  return withTransaction(async (client: PoolClient) => {
-    const res = await client.query<UserRow>(
-      `INSERT INTO users (first_name, last_name, job_title, email, phone, password_hash, role, is_active)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, true)
-       RETURNING id, first_name, last_name, job_title, email, phone, role, is_active,
-                 profile_photo_url, signature_url, created_at, updated_at`,
-      [
-        params.firstName,
-        params.lastName,
-        params.jobTitle,
-        params.email,
-        params.phone,
-        params.passwordHash,
-        params.role,
-      ],
-    );
-
-    const user = res.rows[0];
-
-    if (params.permissionCodes.length > 0) {
-      await client.query(
-        `INSERT INTO user_permissions (user_id, permission_id)
-         SELECT $1, id FROM permissions WHERE code = ANY($2::text[])`,
-        [user.id, params.permissionCodes],
-      );
-    }
-
-    return user;
-  });
+  const res = await query<UserRow>(
+    `INSERT INTO users (first_name, last_name, job_title, email, phone, password_hash, role, is_active)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, true)
+     RETURNING id, first_name, last_name, job_title, email, phone, role, is_active,
+               profile_photo_url, signature_url, created_at, updated_at`,
+    [
+      params.firstName,
+      params.lastName,
+      params.jobTitle,
+      params.email,
+      params.phone,
+      params.passwordHash,
+      params.role,
+    ],
+  );
+  return res.rows[0];
 }
 
 export interface UpdateUserParams {
@@ -207,19 +159,6 @@ export async function updateUser(id: string, params: UpdateUserParams): Promise<
     values,
   );
   return res.rows[0] ?? null;
-}
-
-export async function setPermissions(userId: string, permissionCodes: string[]): Promise<void> {
-  await withTransaction(async (client) => {
-    await client.query(`DELETE FROM user_permissions WHERE user_id = $1`, [userId]);
-    if (permissionCodes.length > 0) {
-      await client.query(
-        `INSERT INTO user_permissions (user_id, permission_id)
-         SELECT $1, id FROM permissions WHERE code = ANY($2::text[])`,
-        [userId, permissionCodes],
-      );
-    }
-  });
 }
 
 export async function softDeactivate(id: string): Promise<void> {

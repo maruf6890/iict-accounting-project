@@ -1,7 +1,8 @@
 import { backendClient } from "./backend";
 
-export type UserRole = "director" | "officer" | "accountant" | "teacher" | "guest";
-export type PermissionCode = "audit_log" | "manage_user" | "edit_budget" | "audit_budget_bills";
+export type UserRole = "director" | "accountant" | "guest";
+/** Roles that can be handed out; the single director account is created by the system. */
+export type AssignableRole = Exclude<UserRole, "director">;
 export type UserImageKind = "photo" | "signature";
 
 export interface AppUser {
@@ -16,7 +17,6 @@ export interface AppUser {
   /** Path on our own server, e.g. /uploads/profile-photos/<id>.png */
   profilePhotoUrl: string | null;
   signatureUrl: string | null;
-  permissions: PermissionCode[];
   createdAt: string;
   updatedAt: string;
 }
@@ -28,8 +28,7 @@ export interface CreateUserInput {
   email: string;
   phone: string;
   password: string;
-  role: UserRole;
-  permissionCodes: PermissionCode[];
+  role: AssignableRole;
 }
 
 export interface UpdateUserInput {
@@ -38,7 +37,7 @@ export interface UpdateUserInput {
   jobTitle?: string;
   email?: string;
   phone?: string;
-  role?: UserRole;
+  role?: AssignableRole;
   isActive?: boolean;
   /** Sets a new password and signs the user out everywhere. */
   password?: string;
@@ -57,8 +56,6 @@ export const userApi = {
   },
   create: (data: CreateUserInput) => backendClient.post<AppUser>("/users", data),
   update: (id: string, data: UpdateUserInput) => backendClient.patch<AppUser>(`/users/${id}`, data),
-  setPermissions: (id: string, permissionCodes: PermissionCode[]) =>
-    backendClient.put<AppUser>(`/users/${id}/permissions`, { permissionCodes }),
   /** Soft delete: the account is deactivated and signed out, not removed. */
   deactivate: (id: string) => backendClient.delete<void>(`/users/${id}`),
   uploadImage: (id: string, kind: UserImageKind, file: File) =>

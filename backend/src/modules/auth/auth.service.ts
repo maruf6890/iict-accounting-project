@@ -19,7 +19,7 @@ export interface LoginContext {
   userAgent?: string;
 }
 
-async function buildAuthUser(user: authRepo.UserRecord, permissions: string[]) {
+async function buildAuthUser(user: authRepo.UserRecord) {
   return {
     id: user.id,
     firstName: user.first_name,
@@ -30,16 +30,14 @@ async function buildAuthUser(user: authRepo.UserRecord, permissions: string[]) {
     phone: user.phone,
     profilePhotoUrl: user.profile_photo_url,
     signatureUrl: user.signature_url,
-    permissions,
   };
 }
 
-async function issueTokens(user: authRepo.UserRecord, permissions: string[], ctx: LoginContext) {
+async function issueTokens(user: authRepo.UserRecord, ctx: LoginContext) {
   const accessToken = signAccessToken({
     sub: user.id,
     email: user.email,
     role: user.role,
-    permissions,
   });
 
   const sessionId = uuidv4();
@@ -75,11 +73,10 @@ export async function login(email: string, password: string, ctx: LoginContext) 
     throw ApiError.unauthorized("Invalid email or password");
   }
 
-  const permissions = await authRepo.getUserPermissionCodes(user.id);
-  const tokens = await issueTokens(user, permissions, ctx);
+  const tokens = await issueTokens(user, ctx);
   await authRepo.recordActivity(user.id, "Signed in", ctx.userAgent);
 
-  return { user: await buildAuthUser(user, permissions), tokens };
+  return { user: await buildAuthUser(user), tokens };
 }
 
 export async function refresh(refreshToken: string, ctx: LoginContext) {
@@ -102,8 +99,7 @@ export async function refresh(refreshToken: string, ctx: LoginContext) {
 
   // Rotate: revoke the old session and issue a brand new access+refresh pair.
   await authRepo.revokeSession(session.id);
-  const permissions = await authRepo.getUserPermissionCodes(user.id);
-  return issueTokens(user, permissions, ctx);
+  return issueTokens(user, ctx);
 }
 
 export async function logout(refreshToken: string): Promise<void> {
@@ -118,8 +114,7 @@ export async function logout(refreshToken: string): Promise<void> {
 export async function me(userId: string) {
   const user = await authRepo.findUserById(userId);
   if (!user) throw ApiError.notFound("User not found");
-  const permissions = await authRepo.getUserPermissionCodes(user.id);
-  return buildAuthUser(user, permissions);
+  return buildAuthUser(user);
 }
 
 export async function changePassword(
@@ -140,7 +135,7 @@ export async function changePassword(
   await authRepo.recordActivity(userId, "Changed password");
 }
 
-/** Self-service profile edit. Email, role and permissions stay with administrators. */
+/** Self-service profile edit. Email and role stay with administrators. */
 export async function updateMe(userId: string, body: UpdateMeBody) {
   await userRepo.updateUser(userId, {
     firstName: body.firstName,

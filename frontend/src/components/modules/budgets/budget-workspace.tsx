@@ -12,6 +12,10 @@ import { TextInputField } from "@/components/base/text-input-field";
 import { AppButton } from "@/components/base/AppButton";
 import { Badge } from "@/components/ui/badge";
 import { authApi, budgetApi, type BudgetStructure } from "@/lib/api";
+import { accessFor } from "@/lib/use-role";
+import { RejectionNotice, hasRejection } from "./rejection-notice";
+import { PeriodYearsProvider, periodYearsOf } from "./period-years";
+import { DEFAULT_OPENING_LABEL } from "./income_budget_form/opening-balance-card";
 import { openBlob } from "@/lib/budget/download";
 import { isMissingBudget } from "./missing";
 import { BUDGET_STATUS_CLASS, BUDGET_STATUS_LABEL } from "../budget/status";
@@ -40,6 +44,14 @@ const CONFIRM_COPY: Record<Confirmable, { title: string; description: string; la
   delete: { title: "Delete budget", description: "This draft budget and everything in it will be removed.", label: "Delete", done: "Budget deleted" },
 };
 
+/** Income totals with the surplus brought forward added to each period. */
+function withOpening(totals: ReturnType<typeof incomeTotals>, opening: Partial<Record<keyof typeof totals, number>> | null) {
+  if (!opening) return totals;
+  return Object.fromEntries(
+    Object.entries(totals).map(([k, v]) => [k, { ...v, amount: v.amount + (opening[k as keyof typeof totals] ?? 0) }]),
+  ) as typeof totals;
+}
+
 export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
   const router = useRouter();
   const [data, setData] = useState<BudgetStructure | null>(null);
@@ -62,12 +74,8 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
   }, [budgetId]);
 
   useEffect(() => {
-    const me = authApi.currentUser();
-    const isDirector = me?.role === "director";
-    setPerms({
-      canEdit: isDirector || !!me?.permissions.includes("edit_budget"),
-      canAudit: isDirector || !!me?.permissions.includes("audit_budget_bills"),
-    });
+    const access = accessFor(authApi.currentUser()?.role);
+    setPerms({ canEdit: access.canEdit, canAudit: access.canApprove });
     load();
   }, [load]);
 
@@ -76,7 +84,10 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
       data && {
         income: toIncomeDisplay(data.income),
         expense: toExpenseDisplay(data.expense),
-        incomeTotals: incomeTotals(data.income),
+        incomeTotals: withOpening(incomeTotals(data.income), data.openingBalance),
+        opening: data.openingBalance
+          ? { label: data.openingBalanceLabel || DEFAULT_OPENING_LABEL, amounts: data.openingBalance }
+          : null,
         expenseTotals: expenseTotals(data.expense),
       },
     [data]
@@ -158,8 +169,7 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
     onPrint: print,
     ...(status === "DRAFT" && canEdit
       ? {
-          onEditIncome: () => router.push(`/budget/${budgetId}/edit?type=income`),
-          onEditExpense: () => router.push(`/budget/${budgetId}/edit?type=expense`),
+          onEdit: (tab) => router.push(`/budget/${budgetId}/edit?tab=${tab ?? "details"}`),
           // Drafts are only visible to their creator, so this is the creator submitting.
           onSubmit: () => setConfirming("submit"),
           onDelete: () => setConfirming("delete"),
@@ -169,22 +179,30 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
       ? { onApprove: () => setConfirming("approve"), onReject: () => setRejecting(true) }
       : {}),
     ...(status === "REJECTED" && canEdit ? { onRevise: () => setConfirming("revise") } : {}),
-    ...(status !== "ARCHIVED" && canEdit ? { onArchive: () => setConfirming("archive") } : {}),
+    ...(status !== "ARCHIVED" && status !== "APPROVED" && canEdit ? { onArchive: () => setConfirming("archive") } : {}),
   };
 
   const baseCopy = confirming ? CONFIRM_COPY[confirming] : null;
-  // Approving without an uploaded signature still works; the PDF then shows the name only.
+  // Submitting or approving without an uploaded signature still works; the PDF then shows the name only.
+  const missingSignature = !authApi.currentUser()?.signatureUrl;
   const copy =
-    confirming === "approve" && baseCopy && !authApi.currentUser()?.signatureUrl
+    confirming === "approve" && baseCopy && missingSignature
       ? {
           ...baseCopy,
           description:
             "The budget becomes final and can't be edited. You haven't uploaded a signature, so the PDF will show your name only. You can upload one on your Profile page first.",
         }
-      : baseCopy;
+      : confirming === "submit" && baseCopy && missingSignature
+        ? {
+            ...baseCopy,
+            description:
+              "The budget will be locked for editing until it's approved or sent back. You haven't uploaded a signature, so the PDF will show your name only under \"Prepared by\". You can upload one on your Profile page first.",
+          }
+        : baseCopy;
 
   return (
     <>
+      <PeriodYearsProvider years={periodYearsOf(data.budget.financialYear)}>
       <BudgetDetailView
         title={data.budget.title}
         subtitle={[data.budget.titleBn, `Financial year ${data.budget.financialYear}`].filter(Boolean).join(" · ")}
@@ -196,9 +214,25 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
         incomeGroups={display.income}
         expenseGroups={display.expense}
         incomeTotals={display.incomeTotals}
+        opening={display.opening}
+        notice={
+          hasRejection(status, data.rejectedAt) ? (
+            <RejectionNotice reason={data.rejectionReason} rejectedAt={data.rejectedAt}
+              byYou={canAudit}
+              action={
+                actions.onRevise
+                  ? { label: "Back to Draft to edit", onClick: actions.onRevise }
+                  : actions.onEdit
+                    ? { label: "Edit budget", onClick: () => actions.onEdit?.() }
+                    : undefined
+              }
+            />
+          ) : undefined
+        }
         expenseTotals={display.expenseTotals}
         actions={actions}
       />
+      </PeriodYearsProvider>
 
       <DeleteDialog
         open={!!confirming}

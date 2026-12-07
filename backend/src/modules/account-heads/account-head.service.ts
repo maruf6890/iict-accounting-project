@@ -27,6 +27,7 @@ export function toAccountHeadDto(row: AccountHeadRow) {
       : null,
     isActive: row.is_active,
     sortOrder: row.sort_order,
+    detailLabels: row.detail_labels,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
   };
@@ -125,6 +126,13 @@ export async function createAccountHead(body: CreateAccountHeadBody) {
   return toAccountHeadDto(created);
 }
 
+/** Drops blank headings; no headings left means none are set. */
+function cleanLabels(labels: UpdateAccountHeadBody["detailLabels"]) {
+  if (!labels) return labels;
+  const kept = Object.fromEntries(Object.entries(labels).filter(([, v]) => v.trim()));
+  return Object.keys(kept).length > 0 ? kept : null;
+}
+
 export async function updateAccountHead(id: string, body: UpdateAccountHeadBody) {
   const existing = await repo.findById(id);
   if (!existing) throw ApiError.notFound("Account head not found");
@@ -160,6 +168,7 @@ export async function updateAccountHead(id: string, body: UpdateAccountHeadBody)
     isGroup: body.isGroup,
     sortOrder: body.sortOrder,
     isActive: body.isActive,
+    detailLabels: cleanLabels(body.detailLabels),
   });
 
   if (!updated) throw ApiError.notFound("Account head not found");

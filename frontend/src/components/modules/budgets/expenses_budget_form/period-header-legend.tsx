@@ -1,6 +1,8 @@
 import { PERIODS } from "./periods";
+import { usePeriodSubs } from "../period-years";
 
 export function PeriodHeaderLegend() {
+  const subs = usePeriodSubs();
   return (
     <div className="mb-2 flex flex-wrap gap-2 pl-3">
       {PERIODS.map((p) => (
@@ -9,7 +11,7 @@ export function PeriodHeaderLegend() {
           className="min-w-[190px] flex-1 rounded-md bg-inverted px-2 py-1 text-center text-inverted"
         >
           <div className="text-xs font-semibold">{p.label}</div>
-          <div className="text-[10px] opacity-70">{p.sub}</div>
+          <div className="text-[10px] opacity-70">{subs?.[p.key] ?? p.sub}</div>
         </div>
       ))}
     </div>

@@ -4,14 +4,15 @@ import { ApiError } from "@/utils/ApiError";
 import * as service from "./budget.service";
 import type {
   CreateBudgetBody,
+  DuplicateBudgetBody,
   ListBudgetsQuery,
   RejectBudgetBody,
   UpdateBudgetBody,
 } from "./budget.schema";
 
-function userId(req: Request): string {
+function userId(req: Request): service.Actor {
   if (!req.user) throw ApiError.unauthorized();
-  return req.user.sub;
+  return req.user;
 }
 
 export const listBudgetsHandler = asyncHandler(async (req: Request, res: Response) => {
@@ -68,4 +69,9 @@ export const archiveBudgetHandler = asyncHandler(async (req: Request, res: Respo
 export const deleteBudgetHandler = asyncHandler(async (req: Request, res: Response) => {
   await service.deleteBudget(req.params.id, userId(req));
   res.status(204).send();
+});
+
+export const duplicateBudgetHandler = asyncHandler(async (req: Request, res: Response) => {
+  const budget = await service.duplicateBudget(req.params.id, req.body as DuplicateBudgetBody, userId(req));
+  res.status(201).json({ success: true, data: budget });
 });

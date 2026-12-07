@@ -8,11 +8,9 @@ export function emptyFormValues(): UserFormValues {
     phone: "",
     jobTitle: "",
     password: "",
+    confirmPassword: "",
     role: "accountant",
     isActive: true,
-    permissions: [],
-    profilePhoto: [],
-    signature: [],
   };
 }
 
@@ -25,10 +23,8 @@ export function userToFormValues(user: UserAccount): UserFormValues {
     phone: user.phone,
     jobTitle: user.jobTitle,
     password: "",
+    confirmPassword: "",
     role: user.role,
     isActive: user.isActive,
-    permissions: user.permissions,
-    profilePhoto: [],
-    signature: [],
   };
 }

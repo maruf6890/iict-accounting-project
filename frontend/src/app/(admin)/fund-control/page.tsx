@@ -12,12 +12,12 @@ import { AppButton } from "@/components/base/AppButton";
 import PageWrapper from "@/components/base/PageWrapper";
 import { FundForm } from "@/components/modules/fund-control/fund-form";
 import { fundApi, type Fund, type FundInput } from "@/lib/api";
-import { usePermissions } from "@/lib/use-permissions";
+import { useRole } from "@/lib/use-role";
 
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
 
 export default function FundControlPage() {
-  const { canEdit } = usePermissions();
+  const { canEdit } = useRole();
   const [rows, setRows] = React.useState<Fund[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [loadError, setLoadError] = React.useState<unknown>(null);

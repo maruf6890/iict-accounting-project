@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BankList } from "@/components/modules/banking/bank-list";
 import { BankForm } from "@/components/modules/banking/bank-form";
 import { bankApi } from "@/lib/api";
-import { usePermissions } from "@/lib/use-permissions";
+import { useRole } from "@/lib/use-role";
 import type { Bank } from "@/lib/types";
 import type { BankFormValues } from "@/lib/schemas";
 import PageWrapper from "@/components/base/PageWrapper";
@@ -18,7 +18,7 @@ import PageWrapper from "@/components/base/PageWrapper";
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
 
 export default function BankingPage() {
-  const { canEdit } = usePermissions();
+  const { canEdit } = useRole();
   const [banks, setBanks] = React.useState<Bank[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [loadError, setLoadError] = React.useState<unknown>(null);

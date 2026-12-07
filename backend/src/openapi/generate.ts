@@ -5,7 +5,6 @@ import { registry } from "./registry";
 // Importing route modules registers their paths as a side effect.
 import "@/modules/auth/auth.routes";
 import "@/modules/users/user.routes";
-import "@/modules/permissions/permission.routes";
 import "@/modules/account-heads/account-head.routes";
 import "@/modules/accounting-periods/period.routes";
 import "@/modules/budgets/budget.routes";
@@ -13,7 +12,6 @@ import "@/modules/income/income.routes";
 import "@/modules/expense/expense.routes";
 import "@/modules/reports/report.routes";
 import "@/modules/funds/fund.routes";
-import "@/modules/api-keys/api-key.routes";
 import "@/modules/banking/banking.routes";
 import { env } from "@/config/env";
 

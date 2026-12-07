@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { query } from "@/config/db";
+import type { UserRole } from "@/utils/jwt";
 
 export interface UserRecord {
   id: string;
@@ -9,7 +10,7 @@ export interface UserRecord {
   email: string;
   phone: string;
   password_hash: string;
-  role: string;
+  role: UserRole;
   is_active: boolean;
   profile_photo_url: string | null;
   signature_url: string | null;
@@ -33,16 +34,6 @@ export async function findUserById(id: string): Promise<UserRecord | null> {
     [id],
   );
   return res.rows[0] ?? null;
-}
-
-export async function getUserPermissionCodes(userId: string): Promise<string[]> {
-  const res = await query<{ code: string }>(
-    `SELECT p.code FROM user_permissions up
-     JOIN permissions p ON p.id = up.permission_id
-     WHERE up.user_id = $1`,
-    [userId],
-  );
-  return res.rows.map((r) => r.code);
 }
 
 /** Refresh tokens are stored only as a SHA-256 hash, never in plaintext. */
@@ -120,33 +111,17 @@ export async function recordActivity(userId: string, action: string, detail?: st
   ]);
 }
 
-/** Current active flag, role and permission codes, checked on every authenticated request. */
+/** Current active flag and role, checked on every authenticated request. */
 export async function findCurrentAccess(
   userId: string,
-): Promise<{ isActive: boolean; role: string; permissions: string[]; sessionsRevokedAt: Date | null } | null> {
-  const res = await query<{
-    is_active: boolean;
-    role: string;
-    permissions: string[];
-    sessions_revoked_at: Date | null;
-  }>(
-    `SELECT u.is_active, u.role, u.sessions_revoked_at,
-            COALESCE(array_agg(p.code ORDER BY p.id) FILTER (WHERE p.code IS NOT NULL), '{}') AS permissions
-     FROM users u
-     LEFT JOIN user_permissions up ON up.user_id = u.id
-     LEFT JOIN permissions p ON p.id = up.permission_id
-     WHERE u.id = $1
-     GROUP BY u.id`,
+): Promise<{ isActive: boolean; role: UserRole; sessionsRevokedAt: Date | null } | null> {
+  const res = await query<{ is_active: boolean; role: UserRole; sessions_revoked_at: Date | null }>(
+    `SELECT is_active, role, sessions_revoked_at FROM users WHERE id = $1`,
     [userId],
   );
   const row = res.rows[0];
   return row
-    ? {
-        isActive: row.is_active,
-        role: row.role,
-        permissions: row.permissions,
-        sessionsRevokedAt: row.sessions_revoked_at,
-      }
+    ? { isActive: row.is_active, role: row.role, sessionsRevokedAt: row.sessions_revoked_at }
     : null;
 }
 

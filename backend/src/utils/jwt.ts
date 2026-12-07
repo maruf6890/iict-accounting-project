@@ -1,11 +1,12 @@
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { env } from "@/config/env";
 
+export type UserRole = "director" | "accountant" | "guest";
+
 export interface AccessTokenPayload {
   sub: string; // user id
   email: string;
-  role: string;
-  permissions: string[];
+  role: UserRole;
   type: "access";
 }
 

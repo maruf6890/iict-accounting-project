@@ -11,6 +11,9 @@ export interface Budget {
   financialYear: string;
   status: BudgetStatus;
   details: Record<string, unknown>;
+  /** Who created it and their job title; set on the list and detail, null elsewhere. */
+  createdByName?: string | null;
+  createdByTitle?: string | null;
   createdAt: string;
   updatedAt: string;
   approvedAt: string | null;
@@ -75,6 +78,14 @@ export interface ExpenseGroupData extends Named {
 
 export interface BudgetStructure {
   budget: Pick<Budget, "id" | "title" | "titleBn" | "financialYear" | "status" | "updatedAt">;
+  /** Surplus brought forward (উদ্বৃত্ত) per period, added to the income. */
+  openingBalance: Partial<Record<BudgetPeriodKey, number>> | null;
+  openingBalanceLabel: string | null;
+  /** YYYY-MM-DD the actual column is up to, when the budget has one. */
+  actualAsOf: string | null;
+  /** Why the director rejected the budget, kept until it is submitted again. */
+  rejectionReason: string | null;
+  rejectedAt: string | null;
   income: IncomeGroupData[];
   expense: ExpenseGroupData[];
 }
@@ -98,11 +109,19 @@ export const budgetApi = {
   },
   create: (data: CreateBudgetInput) =>
     backendClient.post<Budget>("/budgets", { ...data, titleBn: data.titleBn || undefined }),
+  /** Changes the title, Bengali title, financial year or the actual column's date of a draft. */
+  update: (id: string, data: { title?: string; titleBn?: string | null; financialYear?: string; actualAsOf?: string | null }) =>
+    backendClient.patch<Budget>(`/budgets/${id}`, data),
+  /** Copies a budget, with all its income and expense lines, into a new draft. */
+  duplicate: (id: string) => backendClient.post<Budget>(`/budgets/${id}/duplicate`, {}),
   remove: (id: string) => backendClient.delete<void>(`/budgets/${id}`),
   structure: (id: string) => backendClient.get<BudgetStructure>(`/budgets/${id}/structure`),
   /** Replaces the whole income or expense section of a draft budget. */
-  saveIncome: (id: string, groups: IncomeGroupData[]) =>
-    backendClient.put<BudgetStructure>(`/budgets/${id}/income`, { groups }),
+  saveIncome: (
+    id: string,
+    groups: IncomeGroupData[],
+    opening?: { openingBalance: Partial<Record<BudgetPeriodKey, number>> | null; openingBalanceLabel: string | null },
+  ) => backendClient.put<BudgetStructure>(`/budgets/${id}/income`, { groups, ...opening }),
   saveExpense: (id: string, groups: ExpenseGroupData[]) =>
     backendClient.put<BudgetStructure>(`/budgets/${id}/expense`, { groups }),
   transition: (id: string, action: WorkflowAction, reason?: string) =>

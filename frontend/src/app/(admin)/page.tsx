@@ -5,10 +5,10 @@ import { Plus, ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import PageWrapper from "@/components/base/PageWrapper";
 import { Button } from "@/components/ui/button";
-import { usePermissions } from "@/lib/use-permissions";
+import { useRole } from "@/lib/use-role";
 
 export default function AdminPage() {
-  const { canEdit } = usePermissions();
+  const { canEdit } = useRole();
   const quickActions = canEdit
     ? [
         { label: "Add Bank", href: "/banking", icon: Plus },

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { validate, uuidParamSchema } from "@/middleware/validate";
-import { requireAuth, requirePermission } from "@/middleware/auth";
+import { requireAuth, staffOnly, accountantOnly } from "@/middleware/auth";
 import { registry, bearerAuth, errorResponses, jsonResponse } from "@/openapi/registry";
 import {
   createIncomeCategoryBodySchema,
@@ -46,28 +46,27 @@ import {
 } from "./income.controller";
 
 export const incomeRouter = Router();
-incomeRouter.use(requireAuth);
+incomeRouter.use(requireAuth, staffOnly);
 
-const editPerm = requirePermission("edit_budget");
 
 // Groups
 incomeRouter.get("/income-groups", validate({ query: listIncomeGroupsQuerySchema }), listGroupsHandler);
 incomeRouter.post(
   "/income-groups",
-  editPerm,
+  accountantOnly,
   validate({ body: createIncomeGroupBodySchema }),
   createGroupHandler,
 );
 incomeRouter.get("/income-groups/:id", validate({ params: uuidParamSchema }), getGroupHandler);
 incomeRouter.patch(
   "/income-groups/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema, body: updateIncomeGroupBodySchema }),
   updateGroupHandler,
 );
 incomeRouter.delete(
   "/income-groups/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   deleteGroupHandler,
 );
@@ -80,20 +79,20 @@ incomeRouter.get(
 );
 incomeRouter.post(
   "/income-categories",
-  editPerm,
+  accountantOnly,
   validate({ body: createIncomeCategoryBodySchema }),
   createCategoryHandler,
 );
 incomeRouter.get("/income-categories/:id", validate({ params: uuidParamSchema }), getCategoryHandler);
 incomeRouter.patch(
   "/income-categories/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema, body: updateIncomeCategoryBodySchema }),
   updateCategoryHandler,
 );
 incomeRouter.delete(
   "/income-categories/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   deleteCategoryHandler,
 );
@@ -106,20 +105,20 @@ incomeRouter.get(
 );
 incomeRouter.post(
   "/income-line-items",
-  editPerm,
+  accountantOnly,
   validate({ body: createIncomeLineItemBodySchema }),
   createLineItemHandler,
 );
 incomeRouter.get("/income-line-items/:id", validate({ params: uuidParamSchema }), getLineItemHandler);
 incomeRouter.patch(
   "/income-line-items/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema, body: updateIncomeLineItemBodySchema }),
   updateLineItemHandler,
 );
 incomeRouter.delete(
   "/income-line-items/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   deleteLineItemHandler,
 );
@@ -132,7 +131,7 @@ incomeRouter.get(
 );
 incomeRouter.put(
   "/income-line-items/:lineItemId/periods",
-  editPerm,
+  accountantOnly,
   validate({
     params: z.object({ lineItemId: z.string().uuid() }),
     body: upsertIncomeLineItemPeriodBodySchema,
@@ -141,7 +140,7 @@ incomeRouter.put(
 );
 incomeRouter.delete(
   "/income-line-items/:lineItemId/periods/:periodKey",
-  editPerm,
+  accountantOnly,
   validate({
     params: z.object({ lineItemId: z.string().uuid(), periodKey: periodKeySchema }),
   }),

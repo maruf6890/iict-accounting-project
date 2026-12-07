@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AccountHeadPicker, headDisplayName } from "../account-head-picker";
 import { CategoryCard } from "./category-card";
 import { RemoveButton } from "../remove-button";
 import { isBlankCategory, plural } from "../describe-removal";
@@ -33,8 +34,8 @@ export function GroupCard({ group, onChange, onRemove }: GroupCardProps) {
     onChange({ ...group, categories: [...group.categories, emptyCategory()] });
 
   return (
-    <div className="overflow-hidden rounded-2xl border-2 border-base bg-background">
-      <div className="flex flex-wrap items-center gap-2 border-b-2 border-base bg-section px-3 py-3 sm:flex-nowrap sm:px-4">
+    <div className="overflow-hidden rounded-2xl border border-base bg-background">
+      <div className="flex flex-wrap items-center gap-2 border-b border-base bg-section px-2 py-2 sm:flex-nowrap sm:px-3">
         <button
           type="button"
           aria-label={`${group.collapsed ? "Expand" : "Collapse"} group ${group.name}`}
@@ -42,7 +43,7 @@ export function GroupCard({ group, onChange, onRemove }: GroupCardProps) {
           onClick={() => onChange({ ...group, collapsed: !group.collapsed })}
           className="text-color-muted hover:text-color-base"
         >
-          {group.collapsed ? <ChevronRight size={18} /> : <ChevronDown size={18} />}
+          {group.collapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
         </button>
         <Input
           value={group.code}
@@ -50,15 +51,17 @@ export function GroupCard({ group, onChange, onRemove }: GroupCardProps) {
           placeholder="Code"
           aria-label="Group code"
           maxLength={20}
-          className="h-8 w-20 text-center text-sm font-semibold"
+          className="h-8 w-20 text-center text-sm"
         />
-        <Input
+        <AccountHeadPicker
+          type="income"
+          level="group"
           value={group.name}
-          onChange={(e) => onChange({ ...group, name: e.target.value })}
-          placeholder="Group name (e.g. General Income)"
-          aria-label="Group name"
-          maxLength={300}
-          className="order-last h-9 basis-full border-base bg-surface text-base font-bold shadow-none sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0 sm:border-none sm:bg-transparent sm:focus-visible:ring-0"
+          onChange={(name) => onChange({ ...group, name })}
+          // Picking a group fills in its code range and name.
+          onSelect={(head) => onChange({ ...group, code: head.code ?? "", name: headDisplayName(head) })}
+          placeholder="Group name: type to search groups (e.g. Fees from Students)"
+          className="order-last h-8 basis-full border-base bg-surface text-sm font-semibold shadow-none sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0"
         />
         <span className="ml-auto sm:hidden" />
         <RemoveButton
@@ -90,7 +93,7 @@ export function GroupCard({ group, onChange, onRemove }: GroupCardProps) {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 border-t-2 border-base bg-section px-4 py-2">
+      <div className="flex flex-wrap gap-2 border-t border-base bg-section px-4 py-2">
         {PERIODS.map((p) => (
           <div key={p.key} className="min-w-[190px] flex-1 text-right text-sm">
             <span className="text-color-muted">Group total </span>

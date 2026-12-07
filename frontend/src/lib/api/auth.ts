@@ -1,5 +1,5 @@
 import { backendClient, tokenStore, type AuthTokens } from "./backend";
-import type { PermissionCode, UserImageKind, UserRole } from "./users";
+import type { UserImageKind, UserRole } from "./users";
 
 export interface BackendUser {
   id: string;
@@ -11,7 +11,6 @@ export interface BackendUser {
   phone: string;
   profilePhotoUrl: string | null;
   signatureUrl: string | null;
-  permissions: PermissionCode[];
 }
 
 export interface ActivityEntry {

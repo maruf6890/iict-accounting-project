@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { validate, uuidParamSchema } from "@/middleware/validate";
-import { requireAuth, requirePermission } from "@/middleware/auth";
+import { requireAuth, staffOnly, accountantOnly } from "@/middleware/auth";
 import { registry, bearerAuth, errorResponses, jsonResponse } from "@/openapi/registry";
 import {
   createExpenseCategoryBodySchema,
@@ -46,9 +46,8 @@ import {
 } from "./expense.controller";
 
 export const expenseRouter = Router();
-expenseRouter.use(requireAuth);
+expenseRouter.use(requireAuth, staffOnly);
 
-const editPerm = requirePermission("edit_budget");
 
 // Groups
 expenseRouter.get(
@@ -58,20 +57,20 @@ expenseRouter.get(
 );
 expenseRouter.post(
   "/expense-groups",
-  editPerm,
+  accountantOnly,
   validate({ body: createExpenseGroupBodySchema }),
   createGroupHandler,
 );
 expenseRouter.get("/expense-groups/:id", validate({ params: uuidParamSchema }), getGroupHandler);
 expenseRouter.patch(
   "/expense-groups/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema, body: updateExpenseGroupBodySchema }),
   updateGroupHandler,
 );
 expenseRouter.delete(
   "/expense-groups/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   deleteGroupHandler,
 );
@@ -84,7 +83,7 @@ expenseRouter.get(
 );
 expenseRouter.post(
   "/expense-categories",
-  editPerm,
+  accountantOnly,
   validate({ body: createExpenseCategoryBodySchema }),
   createCategoryHandler,
 );
@@ -95,13 +94,13 @@ expenseRouter.get(
 );
 expenseRouter.patch(
   "/expense-categories/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema, body: updateExpenseCategoryBodySchema }),
   updateCategoryHandler,
 );
 expenseRouter.delete(
   "/expense-categories/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   deleteCategoryHandler,
 );
@@ -114,7 +113,7 @@ expenseRouter.get(
 );
 expenseRouter.post(
   "/expense-line-items",
-  editPerm,
+  accountantOnly,
   validate({ body: createExpenseLineItemBodySchema }),
   createLineItemHandler,
 );
@@ -125,13 +124,13 @@ expenseRouter.get(
 );
 expenseRouter.patch(
   "/expense-line-items/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema, body: updateExpenseLineItemBodySchema }),
   updateLineItemHandler,
 );
 expenseRouter.delete(
   "/expense-line-items/:id",
-  editPerm,
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   deleteLineItemHandler,
 );
@@ -144,7 +143,7 @@ expenseRouter.get(
 );
 expenseRouter.put(
   "/expense-line-items/:lineItemId/periods",
-  editPerm,
+  accountantOnly,
   validate({
     params: z.object({ lineItemId: z.string().uuid() }),
     body: upsertExpenseLineItemPeriodBodySchema,
@@ -153,7 +152,7 @@ expenseRouter.put(
 );
 expenseRouter.delete(
   "/expense-line-items/:lineItemId/periods/:periodKey",
-  editPerm,
+  accountantOnly,
   validate({ params: z.object({ lineItemId: z.string().uuid(), periodKey: periodKeySchema }) }),
   deletePeriodHandler,
 );

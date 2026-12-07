@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { validate, uuidParamSchema } from "@/middleware/validate";
-import { requireAuthOrApiKey, requirePermission } from "@/middleware/auth";
-import { registry, bearerAuth, apiKeyAuth, errorResponses, jsonResponse } from "@/openapi/registry";
+import { requireAuth, staffOnly, accountantOnly } from "@/middleware/auth";
+import { registry, bearerAuth, errorResponses, jsonResponse } from "@/openapi/registry";
 import {
   accountHeadDetailResponseSchema,
   accountHeadListResponseSchema,
@@ -23,8 +23,8 @@ import {
 
 export const accountHeadRouter = Router();
 
-// Reads: any signed-in user, or an external system with an API key.
-accountHeadRouter.use(requireAuthOrApiKey);
+// Staff only: guests can see approved budgets and nothing else.
+accountHeadRouter.use(requireAuth, staffOnly);
 
 const treeQuerySchema = z.object({
   fundId: z.coerce.number().int().positive().optional(),
@@ -39,28 +39,28 @@ accountHeadRouter.get(
 );
 accountHeadRouter.get("/:id", validate({ params: uuidParamSchema }), getAccountHeadHandler);
 
-// Writes: require budget-editing permission.
+// Writes: accountants only; the director reviews but never records.
 accountHeadRouter.post(
   "/",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ body: createAccountHeadBodySchema }),
   createAccountHeadHandler,
 );
 accountHeadRouter.patch(
   "/:id",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: uuidParamSchema, body: updateAccountHeadBodySchema }),
   updateAccountHeadHandler,
 );
 accountHeadRouter.delete(
   "/:id",
-  requirePermission("edit_budget"),
+  accountantOnly,
   validate({ params: uuidParamSchema }),
   deleteAccountHeadHandler,
 );
 
 const security = [{ [bearerAuth.name]: [] }];
-const readSecurity = [{ [bearerAuth.name]: [] }, { [apiKeyAuth.name]: [] }];
+const readSecurity = [{ [bearerAuth.name]: [] }];
 
 registry.registerPath({
   method: "get",

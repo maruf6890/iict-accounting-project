@@ -7,7 +7,7 @@ import { AddBudgetModal, type CreateBudgetInput } from "./components/add-budget-
 import BudgetListTable from "./components/budget-list-table";
 import type { BudgetListItem, BudgetModule } from "@/lib/types/budget";
 import { budgetApi } from "@/lib/api";
-import { usePermissions } from "@/lib/use-permissions";
+import { useRole } from "@/lib/use-role";
 import { EmptyState } from "@/components/base/EmptyState";
 import { PageHeader } from "@/components/base/PageHeader";
 import PageWrapper from "@/components/base/PageWrapper";
@@ -22,13 +22,14 @@ interface BudgetListViewProps {
 }
 
 export function BudgetListView({ module }: BudgetListViewProps) {
-  const { canEdit } = usePermissions();
+  const { canEdit } = useRole();
   const [budgets, setBudgets] = useState<BudgetListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [deleting, setDeleting] = useState<BudgetListItem | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -54,6 +55,19 @@ export function BudgetListView({ module }: BudgetListViewProps) {
     } catch (err) {
       toast.error(errorMessage(err));
       return false;
+    }
+  }
+
+  async function handleDuplicate(item: BudgetListItem) {
+    setDuplicatingId(item.id);
+    try {
+      const copy = await budgetApi.duplicate(item.id);
+      toast.success(`Created "${copy.title}" as a draft`);
+      await load();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setDuplicatingId(null);
     }
   }
 
@@ -109,6 +123,8 @@ export function BudgetListView({ module }: BudgetListViewProps) {
         <BudgetListTable
           items={budgets}
           onDownload={handleDownload}
+          onDuplicate={canEdit ? handleDuplicate : undefined}
+          duplicatingId={duplicatingId}
           onDelete={canEdit ? setDeleting : undefined}
           downloadingId={downloadingId}
         />

@@ -15,6 +15,8 @@ export interface AccountHead {
   group: { id: string; code: string | null; nameEn: string } | null;
   isActive: boolean;
   sortOrder: number;
+  /** Default column headings for this head's detailed budget page, keyed by field. */
+  detailLabels: Record<string, string> | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -29,6 +31,7 @@ export interface AccountHeadInput {
   isGroup: boolean;
   isActive: boolean;
   sortOrder?: number;
+  detailLabels?: Record<string, string> | null;
 }
 
 const PAGE_SIZE = 500;

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageWrapper from "@/components/base/PageWrapper";
+import PageHeader from "@/components/base/PageHeader";
 import { GroupCard } from "./group-card";
 import { grandTotals } from "./calculations";
 import { emptyGroup } from "./factories";
@@ -44,15 +45,12 @@ export function ExpenseBudgetForm({
 
   return (
     <PageWrapper>
-      <div className="mb-4">
-        <h1 className="text-lg font-bold text-color-base">Expense Budget</h1>
-        <p className="text-sm text-color-muted">
-          Add groups, categories and line items for the four budget periods. Enter a quantity and a
-          rate to have the amount calculated, and pick a funding source for each row.
-        </p>
-      </div>
+      <PageHeader
+        title="Expense Budget"
+        description="Add groups, categories and line items for the four budget periods. Enter a quantity and a rate to have the amount calculated, and pick a funding source for each row."
+      />
 
-      <PeriodHeaderLegend />
+      {groups.length > 0 && <PeriodHeaderLegend />}
 
       <div className="space-y-4">
         {groups.map((grp, i) => (

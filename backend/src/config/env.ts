@@ -26,6 +26,13 @@ const envSchema = z.object({
   SEED_ADMIN_PASSWORD: z.preprocess((value) => value || undefined, z.string().min(8).optional()),
   SEED_ADMIN_FIRST_NAME: z.string().default("System"),
   SEED_ADMIN_LAST_NAME: z.string().default("Admin"),
+
+  // The second initial account. Budgets are created and owned by the
+  // accountant, since the director can only review them.
+  SEED_ACCOUNTANT_EMAIL: z.string().email().default("accountant@iict.local"),
+  SEED_ACCOUNTANT_PASSWORD: z.preprocess((value) => value || undefined, z.string().min(8).optional()),
+  SEED_ACCOUNTANT_FIRST_NAME: z.string().default("System"),
+  SEED_ACCOUNTANT_LAST_NAME: z.string().default("Accountant"),
 });
 
 const parsed = envSchema.safeParse(process.env);

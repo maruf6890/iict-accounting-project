@@ -17,6 +17,7 @@ export interface AccountHeadRow {
   is_group: boolean;
   is_active: boolean;
   sort_order: number;
+  detail_labels: Record<string, string> | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -26,7 +27,7 @@ const BASE_SELECT = `
          ah.code, ah.name_en, ah.name_bn, ah.account_type_id,
          at.code AS account_type_code, ah.parent_id,
          p.code AS group_code, p.name_en AS group_name_en,
-         ah.is_group, ah.is_active, ah.sort_order,
+         ah.is_group, ah.is_active, ah.sort_order, ah.detail_labels,
          ah.created_at, ah.updated_at
   FROM account_heads ah
   JOIN account_types at ON at.id = ah.account_type_id
@@ -205,6 +206,7 @@ export interface UpdateAccountHeadParams {
   isGroup?: boolean;
   sortOrder?: number;
   isActive?: boolean;
+  detailLabels?: Record<string, string> | null;
 }
 
 export async function update(
@@ -223,6 +225,10 @@ export async function update(
     is_group: params.isGroup,
     sort_order: params.sortOrder,
     is_active: params.isActive,
+    detail_labels:
+      params.detailLabels === undefined || params.detailLabels === null
+        ? params.detailLabels
+        : JSON.stringify(params.detailLabels),
   };
 
   for (const [column, value] of Object.entries(columnMap)) {

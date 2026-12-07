@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg";
 import { query, withTransaction } from "@/config/db";
 import { ApiError } from "@/utils/ApiError";
-import { canSeeBudget, requireVisibleBudget } from "./budget-access";
+import { canSeeBudget, requireVisibleBudget, type Viewer } from "./budget-access";
 import type { ExpenseSectionBody, IncomeSectionBody } from "./budget-structure.schema";
 
 const PERIOD_KEYS = ["approved", "actual", "revised", "proposed"] as const;
@@ -129,9 +129,11 @@ async function loadSection(budgetId: string, kind: "income" | "expense") {
   }));
 }
 
-export async function getBudgetStructure(budgetId: string, userId: string) {
-  const budget = await requireVisibleBudget(budgetId, userId);
+export async function getBudgetStructure(budgetId: string, viewer: Viewer) {
+  const budget = await requireVisibleBudget(budgetId, viewer);
   const [income, expense] = await Promise.all([loadSection(budgetId, "income"), loadSection(budgetId, "expense")]);
+  const details = (budget.details ?? {}) as Record<string, unknown>;
+  const opening = details.openingBalance;
   return {
     budget: {
       id: budget.id,
@@ -141,6 +143,11 @@ export async function getBudgetStructure(budgetId: string, userId: string) {
       status: budget.status,
       updatedAt: budget.updated_at.toISOString(),
     },
+    openingBalance: opening && typeof opening === "object" ? (opening as Record<string, number>) : null,
+    openingBalanceLabel: typeof details.openingBalanceLabel === "string" ? details.openingBalanceLabel : null,
+    actualAsOf: typeof details.actualAsOf === "string" ? details.actualAsOf : null,
+    rejectionReason: typeof details.rejectionReason === "string" ? details.rejectionReason : null,
+    rejectedAt: typeof details.rejectedAt === "string" ? details.rejectedAt : null,
     income,
     expense,
   };
@@ -157,7 +164,7 @@ async function lockEditableBudget(client: PoolClient, budgetId: string, userId: 
     [budgetId],
   );
   const budget = res.rows[0];
-  if (!budget || budget.deleted_at || !canSeeBudget(budget, userId)) throw ApiError.notFound("Budget not found");
+  if (!budget || budget.deleted_at || !canSeeBudget(budget, { id: userId })) throw ApiError.notFound("Budget not found");
   if (budget.status !== "DRAFT") {
     throw ApiError.conflict("This budget is not editable in its current status", [
       { field: "status", message: `Current status is ${budget.status}. Only DRAFT budgets can be edited.` },
@@ -166,12 +173,34 @@ async function lockEditableBudget(client: PoolClient, budgetId: string, userId: 
   await client.query("UPDATE budgets SET updated_by = $2, updated_at = now() WHERE id = $1", [budgetId, userId]);
 }
 
+/** Stores the surplus brought forward in the budget's details (the PDF reads it from there). */
+async function saveOpeningBalance(client: PoolClient, budgetId: string, body: IncomeSectionBody) {
+  if (body.openingBalance === undefined && body.openingBalanceLabel === undefined) return;
+  const res = await client.query<{ details: Record<string, unknown> }>("SELECT details FROM budgets WHERE id = $1", [budgetId]);
+  const details = { ...(res.rows[0]?.details ?? {}) };
+
+  if (body.openingBalance !== undefined) {
+    const entries = Object.entries(body.openingBalance ?? {}).filter(([, v]) => typeof v === "number");
+    if (entries.length > 0) details.openingBalance = Object.fromEntries(entries);
+    else delete details.openingBalance;
+  }
+  if (body.openingBalanceLabel !== undefined) {
+    if (body.openingBalanceLabel) details.openingBalanceLabel = body.openingBalanceLabel;
+    else delete details.openingBalanceLabel;
+  }
+  // No balance means no label either.
+  if (!details.openingBalance) delete details.openingBalanceLabel;
+
+  await client.query("UPDATE budgets SET details = $2::jsonb WHERE id = $1", [budgetId, JSON.stringify(details)]);
+}
+
 const isBlankCell = (cell: Record<string, unknown> | undefined) =>
   !cell || Object.entries(cell).every(([k, v]) => v === null || v === undefined || v === "" || (k === "amount" && v === 0));
 
 export async function replaceIncomeSection(budgetId: string, body: IncomeSectionBody, userId: string) {
   await withTransaction(async (client) => {
     await lockEditableBudget(client, budgetId, userId);
+    await saveOpeningBalance(client, budgetId, body);
     await client.query("DELETE FROM income_groups WHERE budget_id = $1", [budgetId]);
 
     for (const [gi, group] of body.groups.entries()) {
@@ -207,7 +236,7 @@ export async function replaceIncomeSection(budgetId: string, body: IncomeSection
       }
     }
   });
-  return getBudgetStructure(budgetId, userId);
+  return getBudgetStructure(budgetId, { id: userId });
 }
 
 export async function replaceExpenseSection(budgetId: string, body: ExpenseSectionBody, userId: string) {
@@ -248,5 +277,5 @@ export async function replaceExpenseSection(budgetId: string, body: ExpenseSecti
       }
     }
   });
-  return getBudgetStructure(budgetId, userId);
+  return getBudgetStructure(budgetId, { id: userId });
 }

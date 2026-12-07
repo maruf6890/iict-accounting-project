@@ -5,12 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import PageWrapper from "@/components/base/PageWrapper";
+import PageHeader from "@/components/base/PageHeader";
 import { LoadError } from "@/components/base/load-error";
 import { AppButton } from "@/components/base/AppButton";
 import { SelectField } from "@/components/base/select-field";
 import { TextInputField } from "@/components/base/text-input-field";
 import { accountHeadApi, fundApi, type Fund } from "@/lib/api";
-import { usePermissions } from "@/lib/use-permissions";
+import { useRole } from "@/lib/use-role";
 import { AccountFormModal } from "./account-form-modal";
 import { AccountTreeTable } from "./account-tree-table";
 import { buildTree } from "./build-tree";
@@ -48,7 +49,7 @@ export function ChartOfAccountsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const { canEdit } = usePermissions();
+  const { canEdit } = useRole();
   const [funds, setFunds] = useState<Fund[]>([]);
   const [fundCode, setFundCode] = useState<string | null>(null);
   const [accounts, setAccounts] = useState<AccountHead[]>([]);
@@ -169,6 +170,17 @@ export function ChartOfAccountsPage() {
     }
   };
 
+  const saveHeadings = async (node: AccountHead, labels: Record<string, string> | null) => {
+    try {
+      await accountHeadApi.update(node.id, { detailLabels: labels });
+      toast.success(labels ? "Headings saved" : "Headings cleared");
+      await loadAccounts();
+    } catch (err) {
+      toast.error(errorMessage(err));
+      throw err; // keep the panel open
+    }
+  };
+
   const deletingHasChildren = deletingNode ? accounts.some((a) => a.parentId === deletingNode.id) : false;
 
   const confirmDelete = async () => {
@@ -190,19 +202,19 @@ export function ChartOfAccountsPage() {
 
   return (
     <PageWrapper>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-color-base">Accounts Head</h1>
-          <p className="text-sm text-color-muted">Groups and account heads for the selected fund.</p>
-        </div>
-        {canEdit && (
-          <AppButton type="button" onClick={() => openCreate(null)} disabled={!fund}>
-            <Plus size={16} /> Add group
-          </AppButton>
-        )}
-      </div>
+      <PageHeader
+        title="Accounts Head"
+        description="Groups and account heads for the selected fund."
+        actions={
+          canEdit && (
+            <AppButton type="button" onClick={() => openCreate(null)} disabled={!fund}>
+              <Plus size={16} /> Add group
+            </AppButton>
+          )
+        }
+      />
 
-      <div className="mb-4 grid grid-cols-1 gap-3 rounded-lg bg-section p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
+      <div className="grid grid-cols-1 gap-3 rounded-lg bg-section p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
         <SelectField
           title="Fund control"
           searchable
@@ -245,6 +257,7 @@ export function ChartOfAccountsPage() {
         onEdit={openEdit}
         onAddChild={openCreate}
         onDelete={setDeletingNode}
+        onSaveHeadings={saveHeadings}
       />
       )}
 

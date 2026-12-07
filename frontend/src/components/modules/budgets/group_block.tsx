@@ -20,11 +20,11 @@ export function GroupBlock(props: GroupBlockProps) {
   const totals = groupTotals<IncomeLineItem | ExpenseLineItem>(group as BudgetGroup<IncomeLineItem | ExpenseLineItem>);
 
   return (
-    <div className="@container overflow-hidden rounded-2xl border-2 border-base bg-background">
+    <div className="@container overflow-hidden rounded-2xl border border-base bg-background">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 border-b-2 border-base bg-section px-4 py-3 text-left"
+        className="flex w-full items-center gap-2 border-b border-base bg-section px-4 py-3 text-left"
       >
         {open ? (
           <ChevronDown size={17} className="text-color-muted" />
@@ -47,7 +47,7 @@ export function GroupBlock(props: GroupBlockProps) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t-2 border-base bg-section px-3 py-2 @2xl:flex-nowrap @2xl:pr-[calc(1.75rem+1px)]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-base bg-section px-3 py-2 @2xl:flex-nowrap @2xl:pr-[calc(1.75rem+1px)]">
         <span className="flex-1 text-sm font-semibold text-color-base">Group total</span>
         <PeriodValues values={PERIODS.map((p) => formatNumber(totals[p.key]))} />
       </div>

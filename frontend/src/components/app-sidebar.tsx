@@ -24,7 +24,7 @@ import Image from "next/image"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 import Link from "next/link"
 import { authApi } from "@/lib/api"
-import { usePermissions } from "@/lib/use-permissions"
+import { useRole } from "@/lib/use-role"
 
 export const data = {
   navMain: [
@@ -38,7 +38,6 @@ export const data = {
         { title: "Accounts Head", url: "/chart-of-accounts" },
         { title: "Banking", url: "/banking" },
         { title: "Accounting Periods", url: "/accounting-periods" },
-        { title: "API Keys", url: "/api-keys" }
       ],
     },
     {
@@ -54,7 +53,6 @@ export const data = {
   ],
 };
 
-const MANAGE_USER_PAGES = new Set(["/api-keys", "/user-accounts"]);
 
 function readProfile() {
   const current = typeof window === "undefined" ? null : authApi.currentUser()
@@ -70,11 +68,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   // login, on every protected page load, and after profile edits.
   const [user, setUser] = React.useState(readProfile)
 
-  const { canManageUsers } = usePermissions()
-  const allowed = (item: { url: string }) => canManageUsers || !MANAGE_USER_PAGES.has(item.url)
-  const navItems = data.navMain
-    .filter(allowed)
-    .map((item) => ({ ...item, items: item.items?.filter(allowed) }))
+  const { isGuest } = useRole()
+  // Guests only get the budget list; everything else is for the director and accountants.
+  const navItems = isGuest ? data.navMain.filter((item) => item.url === "/budget") : data.navMain
 
   React.useEffect(() => {
     const loadProfile = () => setUser(readProfile())

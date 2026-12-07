@@ -7,6 +7,10 @@ import { seedAccountTypesSanityCheck } from "./002_reference_data_check";
 import { seedFundsAndGlIndex } from "./003_funds_and_gl_index";
 import { seedBanksAndBranches } from "./004_banks_and_branches";
 import { seedIictBudget } from "./005_iict_budget_2026_27";
+import { seedAccountingPeriods } from "./006_accounting_periods";
+import { seedAccountHeadGroups } from "./007_account_head_groups";
+import { seedAccountHeadHeadings } from "./008_account_head_headings";
+import { seedAccountantAccount } from "./009_accountant_account";
 import { pool as appPool } from "@/config/db";
 
 export interface Seed {
@@ -14,7 +18,7 @@ export interface Seed {
   run: (pool: Pool) => Promise<void>;
 }
 
-const seeds: Seed[] = [seedPermissionsAdmin, seedAccountTypesSanityCheck, seedFundsAndGlIndex, seedBanksAndBranches, seedIictBudget];
+const seeds: Seed[] = [seedPermissionsAdmin, seedAccountTypesSanityCheck, seedFundsAndGlIndex, seedBanksAndBranches, seedIictBudget, seedAccountingPeriods, seedAccountHeadGroups, seedAccountHeadHeadings, seedAccountantAccount];
 
 async function ensureSeedTable(pool: Pool): Promise<void> {
   await pool.query(`

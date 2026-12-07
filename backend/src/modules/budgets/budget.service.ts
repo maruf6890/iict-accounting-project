@@ -1,14 +1,23 @@
 import { ApiError } from "@/utils/ApiError";
+import type { AccessTokenPayload } from "@/utils/jwt";
 import * as repo from "./budget.repository";
 import { requireVisibleBudget } from "./budget-access";
+import * as duplicate from "./budget-duplicate.service";
 import type { BudgetRow } from "./budget.repository";
 import type {
   CreateBudgetBody,
+  DuplicateBudgetBody,
   ListBudgetsQuery,
   UpdateBudgetBody,
 } from "./budget.schema";
 
-function toDto(row: BudgetRow) {
+/** The signed-in user performing the action. */
+export type Actor = Pick<AccessTokenPayload, "sub" | "role">;
+
+type Creators = Map<string, { name: string; title: string }>;
+
+function toDto(row: BudgetRow, creators?: Creators) {
+  const creator = creators?.get(row.created_by);
   return {
     id: row.id,
     title: row.title,
@@ -20,6 +29,8 @@ function toDto(row: BudgetRow) {
     updatedAt: row.updated_at.toISOString(),
     deletedAt: row.deleted_at ? row.deleted_at.toISOString() : null,
     createdBy: row.created_by,
+    createdByName: creator?.name ?? null,
+    createdByTitle: creator?.title ?? null,
     updatedBy: row.updated_by,
     deletedBy: row.deleted_by,
     approvedAt: row.approved_at ? row.approved_at.toISOString() : null,
@@ -27,10 +38,11 @@ function toDto(row: BudgetRow) {
   };
 }
 
-export async function listBudgets(filters: ListBudgetsQuery, userId: string) {
-  const { rows, total } = await repo.list(filters, userId);
+export async function listBudgets(filters: ListBudgetsQuery, actor: Actor) {
+  const { rows, total } = await repo.list(filters, { id: actor.sub, role: actor.role });
+  const creators = await repo.findCreators([...new Set(rows.map((r) => r.created_by))]);
   return {
-    data: rows.map(toDto),
+    data: rows.map((row) => toDto(row, creators)),
     meta: {
       page: filters.page,
       pageSize: filters.pageSize,
@@ -40,40 +52,49 @@ export async function listBudgets(filters: ListBudgetsQuery, userId: string) {
   };
 }
 
-function requireBudget(id: string, userId: string): Promise<BudgetRow> {
-  return requireVisibleBudget(id, userId);
+function requireBudget(id: string, actor: Actor): Promise<BudgetRow> {
+  return requireVisibleBudget(id, { id: actor.sub, role: actor.role });
 }
 
-export async function getBudget(id: string, userId: string) {
-  return toDto(await requireBudget(id, userId));
+export async function getBudget(id: string, actor: Actor) {
+  const row = await requireBudget(id, actor);
+  return toDto(row, await repo.findCreators([row.created_by]));
 }
 
-export async function createBudget(body: CreateBudgetBody, userId: string) {
+export async function createBudget(body: CreateBudgetBody, actor: Actor) {
   const created = await repo.insert({
     title: body.title,
     titleBn: body.titleBn ?? null,
     financialYear: body.financialYear,
     details: body.details,
-    createdBy: userId,
+    createdBy: actor.sub,
   });
   return toDto(created);
 }
 
 /** Budgets can only have their core fields edited while still a DRAFT. */
-export async function updateBudget(id: string, body: UpdateBudgetBody, userId: string) {
-  const existing = await requireBudget(id, userId);
+export async function updateBudget(id: string, body: UpdateBudgetBody, actor: Actor) {
+  const existing = await requireBudget(id, actor);
   if (existing.status !== "DRAFT") {
     throw ApiError.conflict("Only DRAFT budgets can be edited directly", [
       { field: "status", message: `Current status is ${existing.status}` },
     ]);
   }
 
+  // actualAsOf lives in the details; merge it so the rest of them are kept.
+  let details = body.details;
+  if (body.actualAsOf !== undefined) {
+    details = { ...(body.details ?? existing.details) };
+    if (body.actualAsOf) details.actualAsOf = body.actualAsOf;
+    else delete details.actualAsOf;
+  }
+
   const updated = await repo.update(id, {
     title: body.title,
     titleBn: body.titleBn === undefined ? undefined : body.titleBn,
     financialYear: body.financialYear,
-    details: body.details,
-    updatedBy: userId,
+    details,
+    updatedBy: actor.sub,
   });
   if (!updated) throw ApiError.notFound("Budget not found");
   return toDto(updated);
@@ -85,7 +106,7 @@ const ALLOWED_TRANSITIONS: Record<string, string[]> = {
   DRAFT: ["SUBMITTED", "ARCHIVED"],
   SUBMITTED: ["APPROVED", "REJECTED"],
   REJECTED: ["DRAFT", "ARCHIVED"],
-  APPROVED: ["ARCHIVED"],
+  APPROVED: [], // approved budgets are final
   ARCHIVED: [],
 };
 
@@ -101,50 +122,64 @@ function assertTransition(from: string, to: string): void {
   }
 }
 
-export async function submitBudget(id: string, userId: string) {
-  const existing = await requireBudget(id, userId);
+export async function submitBudget(id: string, actor: Actor) {
+  const existing = await requireBudget(id, actor);
   assertTransition(existing.status, "SUBMITTED");
-  const updated = await repo.setStatus(id, "SUBMITTED", userId);
+  // A fresh submission starts a new review, so the last rejection no longer applies.
+  if ("rejectedAt" in existing.details || "rejectionReason" in existing.details) {
+    const { rejectedAt: _at, rejectionReason: _reason, ...details } = existing.details;
+    void _at;
+    void _reason;
+    await repo.update(id, { details, updatedBy: actor.sub });
+  }
+  const updated = await repo.setStatus(id, "SUBMITTED", actor.sub);
   return toDto(updated as BudgetRow);
 }
 
-export async function approveBudget(id: string, userId: string) {
-  const existing = await requireBudget(id, userId);
+export async function approveBudget(id: string, actor: Actor) {
+  const existing = await requireBudget(id, actor);
   assertTransition(existing.status, "APPROVED");
-  const updated = await repo.setStatus(id, "APPROVED", userId, {
+  const updated = await repo.setStatus(id, "APPROVED", actor.sub, {
     approvedAt: new Date(),
-    approvedBy: userId,
+    approvedBy: actor.sub,
   });
   return toDto(updated as BudgetRow);
 }
 
-export async function rejectBudget(id: string, userId: string, reason?: string) {
-  const existing = await requireBudget(id, userId);
+export async function rejectBudget(id: string, actor: Actor, reason?: string) {
+  const existing = await requireBudget(id, actor);
   assertTransition(existing.status, "REJECTED");
 
-  const details = reason ? { ...existing.details, rejectionReason: reason } : existing.details;
-  await repo.update(id, { details, updatedBy: userId });
-  const updated = await repo.setStatus(id, "REJECTED", userId);
+  // Keep when it was rejected and why; a rejection without a reason clears an older one.
+  const details: Record<string, unknown> = { ...existing.details, rejectedAt: new Date().toISOString() };
+  if (reason) details.rejectionReason = reason;
+  else delete details.rejectionReason;
+  await repo.update(id, { details, updatedBy: actor.sub });
+  const updated = await repo.setStatus(id, "REJECTED", actor.sub);
   return toDto(updated as BudgetRow);
 }
 
 /** Sends a REJECTED budget back to DRAFT so its line items can be revised. */
-export async function reviseBudget(id: string, userId: string) {
-  const existing = await requireBudget(id, userId);
+export async function reviseBudget(id: string, actor: Actor) {
+  const existing = await requireBudget(id, actor);
   assertTransition(existing.status, "DRAFT");
-  const updated = await repo.setStatus(id, "DRAFT", userId);
+  const updated = await repo.setStatus(id, "DRAFT", actor.sub);
   return toDto(updated as BudgetRow);
 }
 
-export async function archiveBudget(id: string, userId: string) {
-  const existing = await requireBudget(id, userId);
+export async function archiveBudget(id: string, actor: Actor) {
+  const existing = await requireBudget(id, actor);
   assertTransition(existing.status, "ARCHIVED");
-  const updated = await repo.setStatus(id, "ARCHIVED", userId);
+  const updated = await repo.setStatus(id, "ARCHIVED", actor.sub);
   return toDto(updated as BudgetRow);
 }
 
-export async function deleteBudget(id: string, userId: string): Promise<void> {
-  const existing = await requireBudget(id, userId);
+export async function duplicateBudget(id: string, body: DuplicateBudgetBody, actor: Actor) {
+  return toDto(await duplicate.duplicateBudget(id, body, actor));
+}
+
+export async function deleteBudget(id: string, actor: Actor): Promise<void> {
+  const existing = await requireBudget(id, actor);
   if (existing.status !== "DRAFT") {
     const hint =
       existing.status === "ARCHIVED"
@@ -154,11 +189,11 @@ export async function deleteBudget(id: string, userId: string): Promise<void> {
       { field: "status", message: `Current status is ${existing.status}. ${hint}` },
     ]);
   }
-  await repo.softDelete(id, userId);
+  await repo.softDelete(id, actor.sub);
 }
 
-export async function getBudgetSummary(budgetId: string, userId: string) {
-  await requireBudget(budgetId, userId);
+export async function getBudgetSummary(budgetId: string, actor: Actor) {
+  await requireBudget(budgetId, actor);
 
   const [incomeRows, expenseRows] = await Promise.all([
     repo.getIncomeTotalsByPeriod(budgetId),

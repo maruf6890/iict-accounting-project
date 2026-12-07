@@ -68,10 +68,10 @@ export function Modal({
           )}
         </DialogHeader>
 
-        {children && <div className="mt-4">{children}</div>}
+        {children && <div>{children}</div>}
 
         {footer && (
-          <DialogFooter className="mt-6 flex justify-end gap-2">
+          <DialogFooter className="flex flex-row justify-end gap-2 [&_button]:h-7 [&_button]:py-0!">
             {footer}
           </DialogFooter>
         )}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -88,6 +89,7 @@ export function TextInputField({
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
   const tipId = error || tip ? `${inputId}-tip` : undefined;
+  const [showPassword, setShowPassword] = React.useState(false);
   const resolvedPlaceholder = placeholder ?? DEFAULT_PLACEHOLDERS[type];
 
   const handleChange = (
@@ -170,10 +172,11 @@ export function TextInputField({
           className={fieldClassName}
         />
       ) : (
+        <div className="relative">
         <Input
           id={inputId}
           name={name}
-          type={type === "number" ? "text" : type}
+          type={type === "number" ? "text" : type === "password" && showPassword ? "text" : type}
           autoComplete={autoComplete}
           inputMode={type === "number" ? "numeric" : undefined}
           placeholder={resolvedPlaceholder}
@@ -186,8 +189,21 @@ export function TextInputField({
           aria-required={required}
           aria-describedby={tipId}
           aria-invalid={!!error}
-          className={fieldClassName}
+          className={cn(fieldClassName, type === "password" && "pr-10")}
         />
+        {type === "password" && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            disabled={disabled}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-ink disabled:opacity-50"
+          >
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        )}
+        </div>
       )}
 
       {(error || tip) && (

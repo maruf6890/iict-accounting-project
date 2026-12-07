@@ -29,7 +29,7 @@ npm run dev                 # http://localhost:4000, docs at /docs
 ```
 
 Verified locally end-to-end: migrations run clean against Postgres 16, seeds
-are idempotent (safe to re-run), and login / refresh-rotation / permission
+are idempotent (safe to re-run), and login / refresh-rotation / role
 enforcement / validation / conflict handling all behave as designed against
 a live server.
 
@@ -38,7 +38,7 @@ a live server.
 ```
 src/
   config/        env (zod-validated), pg pool + query/transaction helpers, logger
-  middleware/    validate(), requireAuth/requirePermission/requireRole, error handler
+  middleware/    validate(), requireAuth/requireRole, error handler
   utils/         ApiError, asyncHandler, password hashing, JWT signing
   modules/
     auth/        login, refresh, logout, /me, change-password

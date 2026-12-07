@@ -53,12 +53,11 @@ export const authUserSchema = registry.register(
     firstName: z.string(),
     lastName: z.string(),
     email: z.string().email(),
-    role: z.string(),
+    role: z.enum(["director", "accountant", "guest"]),
     jobTitle: z.string(),
     phone: z.string(),
     profilePhotoUrl: z.string().nullable().openapi({ example: "/uploads/profile-photos/3f2c….png" }),
     signatureUrl: z.string().nullable(),
-    permissions: z.array(z.string()),
   }),
 );
 

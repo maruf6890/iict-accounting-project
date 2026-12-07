@@ -21,6 +21,20 @@ export const createBudgetBodySchema = registry.register(
 );
 export type CreateBudgetBody = z.infer<typeof createBudgetBodySchema>;
 
+export const duplicateBudgetBodySchema = registry.register(
+  "DuplicateBudgetRequest",
+  z.object({
+    title: z.string().trim().min(1).max(300).optional().openapi({
+      description: 'Defaults to the original title followed by "(Copy)"',
+    }),
+    titleBn: z.string().trim().min(1).max(300).optional(),
+    financialYear: z.string().trim().min(1).max(20).optional().openapi({
+      description: "Defaults to the original's financial year",
+    }),
+  }),
+);
+export type DuplicateBudgetBody = z.infer<typeof duplicateBudgetBodySchema>;
+
 export const updateBudgetBodySchema = registry.register(
   "UpdateBudgetRequest",
   z.object({
@@ -28,6 +42,12 @@ export const updateBudgetBodySchema = registry.register(
     titleBn: z.string().trim().min(1).max(300).nullable().optional(),
     financialYear: z.string().trim().min(1).max(20).optional(),
     details: z.record(z.unknown()).optional(),
+    actualAsOf: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Use the YYYY-MM-DD format")
+      .nullable()
+      .optional()
+      .openapi({ description: "Date the actual column is up to; null removes it. Merged into details." }),
   }),
 );
 export type UpdateBudgetBody = z.infer<typeof updateBudgetBodySchema>;
@@ -66,6 +86,8 @@ export const budgetResponseSchema = registry.register(
     updatedAt: z.string(),
     deletedAt: z.string().nullable(),
     createdBy: z.string().uuid(),
+    createdByName: z.string().nullable().openapi({ description: "Who created it; filled in on the list and detail only" }),
+    createdByTitle: z.string().nullable().openapi({ description: "The creator's job title" }),
     updatedBy: z.string().uuid(),
     deletedBy: z.string().uuid().nullable(),
     approvedAt: z.string().nullable(),

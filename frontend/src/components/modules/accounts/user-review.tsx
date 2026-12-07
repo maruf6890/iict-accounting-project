@@ -1,6 +1,5 @@
-import { PERMISSION_OPTIONS } from "./permissions";
-import { ROLE_LABEL } from "./roles";
-import { UploadedFile, UserFormValues } from "./types";
+import { ROLE_DESCRIPTION, ROLE_LABEL } from "./roles";
+import { UserFormValues } from "./types";
 
 function Section({ title, onEdit, children }: { title: string; onEdit: () => void; children: React.ReactNode }) {
   return (
@@ -25,20 +24,8 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function ImageValue({ files, label }: { files?: UploadedFile[]; label: string }) {
-  const file = files?.[0];
-  if (!file) return <span className="text-muted-foreground">Not added</span>;
-  return file.previewUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element -- local preview of the chosen file
-    <img src={file.previewUrl} alt={label} className="mt-1 h-14 w-28 rounded border border-base object-contain" />
-  ) : (
-    <span>{file.file.name}</span>
-  );
-}
-
 /** The last step when creating a user: everything entered, before it is saved. */
 export function UserReview({ values, onEdit }: { values: UserFormValues; onEdit: (step: number) => void }) {
-  const permissions = PERMISSION_OPTIONS.filter((p) => values.permissions.includes(p.value)).map((p) => p.label);
   return (
     <div className="space-y-3">
       <Section title="Personal details" onEdit={() => onEdit(0)}>
@@ -49,17 +36,7 @@ export function UserReview({ values, onEdit }: { values: UserFormValues; onEdit:
       </Section>
       <Section title="Access" onEdit={() => onEdit(1)}>
         <Item label="Role">{ROLE_LABEL[values.role]}</Item>
-        <Item label="Permissions">
-          {values.role === "director" ? "Full access" : permissions.length ? permissions.join(", ") : "None"}
-        </Item>
-      </Section>
-      <Section title="Photo and signature" onEdit={() => onEdit(2)}>
-        <Item label="Profile photo">
-          <ImageValue files={values.profilePhoto} label="Chosen profile photo" />
-        </Item>
-        <Item label="Signature">
-          <ImageValue files={values.signature} label="Chosen signature" />
-        </Item>
+        <Item label="Can do">{ROLE_DESCRIPTION[values.role]}</Item>
       </Section>
     </div>
   );

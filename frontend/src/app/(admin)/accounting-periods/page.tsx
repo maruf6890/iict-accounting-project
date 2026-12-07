@@ -7,13 +7,13 @@ import { AccountingPeriodForm } from "@/components/modules/accounting-periods/ac
 import { DeleteDialog } from "@/components/base/delete-dialog";
 import { LoadError } from "@/components/base/load-error";
 import { accountingPeriodApi } from "@/lib/api";
-import { usePermissions } from "@/lib/use-permissions";
+import { useRole } from "@/lib/use-role";
 import type { AccountingPeriod } from "@/lib/types";
 import type { AccountingPeriodFormValues } from "@/lib/schemas";
 import PageWrapper from "@/components/base/PageWrapper";
 
 export default function AccountingPeriodsPage() {
-  const { canEdit } = usePermissions();
+  const { canEdit } = useRole();
   const [rows, setRows] = React.useState<AccountingPeriod[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [loadError, setLoadError] = React.useState<unknown>(null);

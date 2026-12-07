@@ -68,3 +68,12 @@ export function grandTotals(groups: IncomeGroup[]): PeriodTotals {
   });
   return totals;
 }
+/** Adds the opening balance (raw input text per period) on top of the group totals. */
+export function withOpeningBalance(totals: PeriodTotals, opening: Record<PeriodKey, string>): PeriodTotals {
+  const next = {} as PeriodTotals;
+  PERIODS.forEach((p) => {
+    const extra = parseFloat(opening[p.key]);
+    next[p.key] = { ...totals[p.key], amount: totals[p.key].amount + (Number.isNaN(extra) ? 0 : extra) };
+  });
+  return next;
+}

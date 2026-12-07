@@ -33,9 +33,20 @@ const detailLabelsSchema = z.record(z.string().trim().max(120)).nullable().optio
 const periodsOf = <T extends z.ZodTypeAny>(cell: T) =>
   z.object({ approved: cell, actual: cell, revised: cell, proposed: cell }).partial();
 
+/** The surplus brought forward ("উদ্বৃত্ত"), added to the income of each period. */
+const openingBalanceSchema = z
+  .object({ approved: money, actual: money, revised: money, proposed: money })
+  .partial()
+  .nullable()
+  .optional();
+
 export const incomeSectionBodySchema = registry.register(
   "IncomeSectionRequest",
   z.object({
+    openingBalance: openingBalanceSchema.openapi({
+      description: "Surplus brought forward per period; null removes it, omitted leaves it as is",
+    }),
+    openingBalanceLabel: z.string().trim().max(300).nullable().optional(),
     groups: z
       .array(
         z.object({
@@ -117,6 +128,11 @@ export const budgetStructureResponseSchema = registry.register(
     success: z.literal(true),
     data: z.object({
       budget: z.object({ id: z.string(), title: z.string(), financialYear: z.string(), status: z.string() }),
+      openingBalance: z.record(z.number()).nullable(),
+      openingBalanceLabel: z.string().nullable(),
+      rejectionReason: z.string().nullable(),
+      rejectedAt: z.string().nullable(),
+      actualAsOf: z.string().nullable().openapi({ description: "YYYY-MM-DD the actual column is up to" }),
       income: z.array(z.unknown()).openapi({ description: "Income groups › categories › line items › periods" }),
       expense: z.array(z.unknown()).openapi({ description: "Expense groups › categories › line items › periods" }),
     }),

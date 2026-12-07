@@ -30,6 +30,8 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET in .env}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@iict.local}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?set SEED_ADMIN_PASSWORD in .env}
+      SEED_ACCOUNTANT_EMAIL: ${SEED_ACCOUNTANT_EMAIL:-accountant@iict.local}
+      SEED_ACCOUNTANT_PASSWORD: ${SEED_ACCOUNTANT_PASSWORD:?set SEED_ACCOUNTANT_PASSWORD in .env}
     volumes:
       # Profile photos and signatures, kept across rebuilds.
       - uploads-data:/app/uploads

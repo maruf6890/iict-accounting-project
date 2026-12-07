@@ -1,7 +1,8 @@
-
 import { Plus } from "lucide-react";
 import { AppButton } from "../base/AppButton";
+import { PageHeader as BasePageHeader } from "../base/PageHeader";
 
+/** Same header as every other page; this variant just takes a ready-made action button. */
 export function PageHeader({
   title,
   description,
@@ -14,17 +15,17 @@ export function PageHeader({
   onAction?: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 mb-5">
-      <div>
-        <h1 className="text-lg font-medium text-color-base">{title}</h1>
-        {description && <p className="text-sm text-color-muted mt-0.5">{description}</p>}
-      </div>
-      {actionLabel && onAction && (
-        <AppButton onClick={onAction}>
-          <Plus className="h-4 w-4" />
-          {actionLabel}
-        </AppButton>
-      )}
-    </div>
+    <BasePageHeader
+      title={title}
+      description={description}
+      actions={
+        actionLabel && onAction ? (
+          <AppButton onClick={onAction}>
+            <Plus className="h-4 w-4" />
+            {actionLabel}
+          </AppButton>
+        ) : undefined
+      }
+    />
   );
 }

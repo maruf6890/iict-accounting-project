@@ -1,4 +1,5 @@
 import { AccountTreeRow } from "./account-tree-row";
+import type { Labels } from "./head-headings-panel";
 import { AccountTreeNode } from "./types";
 
 interface AccountTreeTableProps {
@@ -10,9 +11,10 @@ interface AccountTreeTableProps {
   onEdit: (node: AccountTreeNode) => void;
   onAddChild: (parent: AccountTreeNode) => void;
   onDelete: (node: AccountTreeNode) => void;
+  onSaveHeadings: (node: AccountTreeNode, labels: Labels | null) => Promise<void>;
 }
 
-export function AccountTreeTable({ tree, loading, readOnly, emptyMessage, onEdit, onAddChild, onDelete }: AccountTreeTableProps) {
+export function AccountTreeTable({ tree, loading, readOnly, emptyMessage, onEdit, onAddChild, onDelete, onSaveHeadings }: AccountTreeTableProps) {
   return (
     <div className="overflow-x-auto rounded-lg border border-base bg-surface">
       <div className="md:min-w-[760px]">
@@ -23,7 +25,7 @@ export function AccountTreeTable({ tree, loading, readOnly, emptyMessage, onEdit
           <span className="hidden w-24 shrink-0 md:block">Kind</span>
           <span className="hidden w-20 shrink-0 md:block">Type</span>
           <span className="hidden w-16 shrink-0 md:block">Status</span>
-          {!readOnly && <span className="sticky right-0 w-8 shrink-0 overflow-hidden bg-section text-right text-transparent sm:w-[92px] sm:text-inherit">Actions</span>}
+          {!readOnly && <span className="sticky right-0 w-8 shrink-0 overflow-hidden bg-section text-right text-transparent sm:w-[128px] sm:text-inherit">Actions</span>}
         </div>
 
         {!loading &&
@@ -36,6 +38,7 @@ export function AccountTreeTable({ tree, loading, readOnly, emptyMessage, onEdit
               onEdit={onEdit}
               onAddChild={onAddChild}
               onDelete={onDelete}
+              onSaveHeadings={onSaveHeadings}
             />
           ))}
 

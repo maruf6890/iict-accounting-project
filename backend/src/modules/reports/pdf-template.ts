@@ -478,12 +478,38 @@ export function renderBudgetReportHtml(data: BudgetReportData): string {
   ${renderExpenseDetail(data, years)}
 
   <table class="signature-block"><tr>
-    <td><div class="signature-line">${esc(lh.preparedByLabelBn)}</div></td>
+    ${renderPreparerSignature(data)}
     <td></td>
     ${renderApproverSignature(data)}
   </tr></table>
 </body>
 </html>`;
+}
+
+/**
+ * The preparer's column: the budget creator's signature and name; without an
+ * uploaded signature, a blank line for signing by hand with the name under it.
+ */
+function renderPreparerSignature(data: BudgetReportData): string {
+  const lh = data.letterhead;
+  const p = data.preparedBy;
+  if (!p) {
+    return `<td><div class="signature-line">${esc(lh.preparedByLabelBn)}</div></td>`;
+  }
+  if (!p.signatureDataUri) {
+    // No uploaded signature: leave the space above the line to sign by hand, but still name the preparer.
+    return `<td>
+      <div class="signature-line">${esc(lh.preparedByLabelBn)}</div>
+      <div>${esc(p.name)}</div>
+      <div>${esc(p.jobTitle)}</div>
+    </td>`;
+  }
+  return `<td class="signed">
+      <img class="signature-img" src="${p.signatureDataUri}" alt="">
+      <div class="signature-line">${esc(lh.preparedByLabelBn)}</div>
+      <div>${esc(p.name)}</div>
+      <div>${esc(p.jobTitle)}</div>
+    </td>`;
 }
 
 /**

@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { registry } from "@/openapi/registry";
 
-export const ROLE_VALUES = ["director", "officer", "accountant", "teacher", "guest"] as const;
+export const ROLE_VALUES = ["director", "accountant", "guest"] as const;
 export const roleSchema = z.enum(ROLE_VALUES);
+/** Roles that can be handed out: the single director account is seeded, never created. */
+export const assignableRoleSchema = z.enum(["accountant", "guest"]);
 
 const passwordSchema = z
   .string()
@@ -21,8 +23,7 @@ export const createUserBodySchema = registry.register(
     email: z.string().trim().toLowerCase().pipe(z.string().email()),
     phone: z.string().min(6).max(30),
     password: passwordSchema,
-    role: roleSchema,
-    permissionCodes: z.array(z.string()).default([]),
+    role: assignableRoleSchema,
   }),
 );
 export type CreateUserBody = z.infer<typeof createUserBodySchema>;
@@ -35,7 +36,7 @@ export const updateUserBodySchema = registry.register(
     jobTitle: z.string().min(1).max(150).optional(),
     email: z.string().trim().toLowerCase().pipe(z.string().email()).optional(),
     phone: z.string().min(6).max(30).optional(),
-    role: roleSchema.optional(),
+    role: assignableRoleSchema.optional(),
     isActive: z.boolean().optional(),
     password: passwordSchema.optional().openapi({
       description: "Sets a new password for the user and signs them out everywhere",
@@ -43,14 +44,6 @@ export const updateUserBodySchema = registry.register(
   }),
 );
 export type UpdateUserBody = z.infer<typeof updateUserBodySchema>;
-
-export const setUserPermissionsBodySchema = registry.register(
-  "SetUserPermissionsRequest",
-  z.object({
-    permissionCodes: z.array(z.string()),
-  }),
-);
-export type SetUserPermissionsBody = z.infer<typeof setUserPermissionsBodySchema>;
 
 export const listUsersQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -77,7 +70,6 @@ export const userResponseSchema = registry.register(
     isActive: z.boolean(),
     profilePhotoUrl: z.string().nullable(),
     signatureUrl: z.string().nullable(),
-    permissions: z.array(z.string()),
     createdAt: z.string(),
     updatedAt: z.string(),
   }),

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Folder, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Columns3, Folder, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ACCOUNT_TYPE_LABEL } from "./account-types";
+import { HeadHeadingsPanel, hasHeadings, type Labels } from "./head-headings-panel";
 import { AccountTreeNode } from "./types";
 
 interface AccountTreeRowProps {
@@ -13,11 +14,17 @@ interface AccountTreeRowProps {
   onEdit: (node: AccountTreeNode) => void;
   onAddChild: (parent: AccountTreeNode) => void;
   onDelete: (node: AccountTreeNode) => void;
+  /** Saves a head's standard column headings (null clears them). */
+  onSaveHeadings: (node: AccountTreeNode, labels: Labels | null) => Promise<void>;
 }
 
-export function AccountTreeRow({ node, depth, readOnly, onEdit, onAddChild, onDelete }: AccountTreeRowProps) {
+export function AccountTreeRow({ node, depth, readOnly, onEdit, onAddChild, onDelete, onSaveHeadings }: AccountTreeRowProps) {
   const [open, setOpen] = useState(true);
+  const [headingsOpen, setHeadingsOpen] = useState(false);
   const hasChildren = node.children.length > 0;
+  // Only income and expense heads appear on the budget's detailed pages.
+  const canSetHeadings = !node.isGroup && (node.accountType === "income" || node.accountType === "expense");
+  const customHeadings = hasHeadings(node.detailLabels);
 
   return (
     <>
@@ -67,7 +74,7 @@ export function AccountTreeRow({ node, depth, readOnly, onEdit, onAddChild, onDe
         </span>
 
         {!readOnly && (
-        <div className="sticky right-0 flex shrink-0 flex-col justify-end gap-1 bg-inherit sm:w-[92px] sm:flex-row">
+        <div className="sticky right-0 flex shrink-0 flex-col justify-end gap-1 bg-inherit sm:w-[128px] sm:flex-row">
           {node.isGroup && (
             <Button
               type="button"
@@ -80,6 +87,21 @@ export function AccountTreeRow({ node, depth, readOnly, onEdit, onAddChild, onDe
               <Plus size={14} />
             </Button>
           )}
+          {canSetHeadings && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              title={customHeadings ? "Column headings (custom set)" : "Column headings"}
+              aria-label={`Column headings for ${node.nameEn}`}
+              aria-expanded={headingsOpen}
+              onClick={() => setHeadingsOpen((v) => !v)}
+              className="relative"
+            >
+              <Columns3 size={14} className={customHeadings ? "text-color-base" : "text-color-muted"} />
+              {customHeadings && <span aria-hidden className="absolute right-1 top-1 size-1.5 rounded-full bg-primary" />}
+            </Button>
+          )}
           <Button type="button" variant="ghost" size="icon" title="Edit" aria-label={`Edit ${node.nameEn}`} onClick={() => onEdit(node)}>
             <Pencil size={14} />
           </Button>
@@ -89,6 +111,17 @@ export function AccountTreeRow({ node, depth, readOnly, onEdit, onAddChild, onDe
         </div>
         )}
       </div>
+
+      {!readOnly && canSetHeadings && headingsOpen && (
+        <HeadHeadingsPanel
+          head={node}
+          onCancel={() => setHeadingsOpen(false)}
+          onSave={async (labels) => {
+            await onSaveHeadings(node, labels);
+            setHeadingsOpen(false);
+          }}
+        />
+      )}
 
       {open &&
         node.children.map((child) => (
@@ -100,6 +133,7 @@ export function AccountTreeRow({ node, depth, readOnly, onEdit, onAddChild, onDe
             onEdit={onEdit}
             onAddChild={onAddChild}
             onDelete={onDelete}
+            onSaveHeadings={onSaveHeadings}
           />
         ))}
     </>

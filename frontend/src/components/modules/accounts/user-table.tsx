@@ -2,7 +2,6 @@
 
 import { Pencil, UserX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PermissionBadges } from "./permission-badges";
 import { RoleBadge } from "./role-badge";
 import { UserAccount } from "./types";
 import { UserAvatar } from "./user-avatar";
@@ -25,7 +24,6 @@ export function UserTable({ users, loading, currentUserId, onEdit, onDeactivate 
             <th className="px-3 py-2 font-medium">User</th>
             <th className="hidden px-3 py-2 font-medium md:table-cell">Contact</th>
             <th className="hidden px-3 py-2 font-medium md:table-cell">Role</th>
-            <th className="hidden px-3 py-2 font-medium md:table-cell">Permissions</th>
             <th className="hidden px-3 py-2 font-medium md:table-cell">Status</th>
             <th className="sticky right-0 bg-section px-3 py-2 text-right font-medium">Actions</th>
           </tr>
@@ -65,13 +63,6 @@ export function UserTable({ users, loading, currentUserId, onEdit, onDeactivate 
                   <RoleBadge role={user.role} />
                 </td>
                 <td className="hidden px-3 py-2 md:table-cell">
-                  {user.role === "director" ? (
-                    <span className="text-xs text-color-muted">Full access</span>
-                  ) : (
-                    <PermissionBadges permissions={user.permissions} />
-                  )}
-                </td>
-                <td className="hidden px-3 py-2 md:table-cell">
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                       user.isActive ? "bg-green-100 text-green-800" : "bg-section text-color-muted"
@@ -82,10 +73,13 @@ export function UserTable({ users, loading, currentUserId, onEdit, onDeactivate 
                 </td>
                 <td className="sticky right-0 bg-inherit px-2 py-2">
                   <div className="flex justify-end gap-1">
-                    <Button type="button" variant="ghost" size="icon" onClick={() => onEdit(user)} title="Edit user">
-                      <Pencil size={14} />
-                    </Button>
-                    {user.isActive && user.id !== currentUserId && (
+                    {/* The director's account can only be edited by the director. */}
+                    {(user.role !== "director" || user.id === currentUserId) && (
+                      <Button type="button" variant="ghost" size="icon" onClick={() => onEdit(user)} title="Edit user">
+                        <Pencil size={14} />
+                      </Button>
+                    )}
+                    {user.isActive && user.id !== currentUserId && user.role !== "director" && (
                       <Button
                         type="button"
                         variant="ghost"
@@ -103,7 +97,7 @@ export function UserTable({ users, loading, currentUserId, onEdit, onDeactivate 
 
           {(loading || users.length === 0) && (
             <tr>
-              <td colSpan={6} className="px-3 py-6 text-center text-color-muted">
+              <td colSpan={5} className="px-3 py-6 text-center text-color-muted">
                 {loading ? "Loading…" : "No users yet."}
               </td>
             </tr>

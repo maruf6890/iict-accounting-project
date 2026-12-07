@@ -12,7 +12,7 @@ import type {
 } from "./income.schema";
 
 function requireBudget(budgetId: string, userId: string) {
-  return requireVisibleBudget(budgetId, userId);
+  return requireVisibleBudget(budgetId, { id: userId });
 }
 
 async function assertBudgetEditableById(budgetId: string, userId: string): Promise<void> {

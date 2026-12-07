@@ -12,13 +12,6 @@ export const bearerAuth = registry.registerComponent("securitySchemes", "bearerA
   bearerFormat: "JWT",
 });
 
-/** Read-only access for external systems (funds, groups, account heads). */
-export const apiKeyAuth = registry.registerComponent("securitySchemes", "apiKeyAuth", {
-  type: "apiKey",
-  in: "header",
-  name: "X-API-Key",
-});
-
 export const ErrorResponseSchema = registry.register(
   "ErrorResponse",
   z.object({

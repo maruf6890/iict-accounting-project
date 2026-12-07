@@ -1,7 +1,6 @@
 import { ApiError } from "@/utils/ApiError";
 import { hashPassword } from "@/utils/password";
 import { deleteStoredFile, saveImage, type UploadKind } from "@/utils/file-storage";
-import { query } from "@/config/db";
 import { revokeAllUserSessions } from "@/modules/auth/auth.repository";
 import type { AccessTokenPayload } from "@/utils/jwt";
 import * as userRepo from "./user.repository";
@@ -10,27 +9,7 @@ import type { CreateUserBody, ListUsersQuery, UpdateUserBody } from "./user.sche
 /** The signed-in user performing an admin action. */
 export type Actor = Pick<AccessTokenPayload, "sub" | "role">;
 
-async function validPermissionCodes(codes: string[]): Promise<string[]> {
-  if (codes.length === 0) return [];
-  const res = await query<{ code: string }>(
-    `SELECT code FROM permissions WHERE code = ANY($1::text[])`,
-    [codes],
-  );
-  return res.rows.map((r) => r.code);
-}
-
-async function assertValidPermissionCodes(codes: string[]): Promise<string[]> {
-  const valid = await validPermissionCodes(codes);
-  const invalid = codes.filter((c) => !valid.includes(c));
-  if (invalid.length > 0) {
-    throw ApiError.badRequest("Unknown permission code(s)", [
-      { field: "permissionCodes", message: `Unknown codes: ${invalid.join(", ")}` },
-    ]);
-  }
-  return valid;
-}
-
-export function toUserDto(user: userRepo.UserRow, permissions: string[]) {
+export function toUserDto(user: userRepo.UserRow) {
   return {
     id: user.id,
     firstName: user.first_name,
@@ -42,7 +21,6 @@ export function toUserDto(user: userRepo.UserRow, permissions: string[]) {
     isActive: user.is_active,
     profilePhotoUrl: user.profile_photo_url,
     signatureUrl: user.signature_url,
-    permissions,
     createdAt: user.created_at.toISOString(),
     updatedAt: user.updated_at.toISOString(),
   };
@@ -63,27 +41,22 @@ async function assertEmailFree(email: string, ownId?: string) {
   }
 }
 
-/** Only directors can hand out or take away the director role. */
-function assertCanAssignRole(actor: Actor, fromRole: string | null, toRole: string) {
-  if ((toRole === "director" || fromRole === "director") && actor.role !== "director") {
-    throw ApiError.forbidden("Only a director can grant or remove the director role");
-  }
+/** The director account is created by the seed; nobody can create, promote or demote one. */
+function assertManageableRole(role: string) {
+  if (role === "director") throw ApiError.forbidden("There is only one director account");
 }
 
-/** Keeps at least one active director, so nobody can lock everyone out. */
-async function assertNotLastDirector(user: userRepo.UserRow) {
-  if (user.role === "director" && user.is_active && (await userRepo.countActiveDirectors()) <= 1) {
-    throw ApiError.conflict("This is the last active director", [
-      { field: "role", message: "Make someone else a director first" },
-    ]);
+/** Only the director can touch the director's account, and only to edit their own profile. */
+function assertCanManage(actor: Actor, target: userRepo.UserRow) {
+  if (target.role === "director" && actor.sub !== target.id) {
+    throw ApiError.forbidden("The director's account can't be changed by anyone else");
   }
 }
 
 export async function listUsers(filters: ListUsersQuery) {
   const { rows, total } = await userRepo.listUsers(filters);
-  const permissions = await userRepo.getPermissionCodesForUsers(rows.map((r) => r.id));
   return {
-    data: rows.map((row) => toUserDto(row, permissions.get(row.id) ?? [])),
+    data: rows.map(toUserDto),
     meta: {
       page: filters.page,
       pageSize: filters.pageSize,
@@ -95,13 +68,12 @@ export async function listUsers(filters: ListUsersQuery) {
 
 export async function getUser(id: string) {
   const user = await requireUser(id);
-  return toUserDto(user, await userRepo.getPermissionCodes(id));
+  return toUserDto(user);
 }
 
 export async function createUser(actor: Actor, body: CreateUserBody) {
   await assertEmailFree(body.email);
-  assertCanAssignRole(actor, null, body.role);
-  const validCodes = await assertValidPermissionCodes(body.permissionCodes);
+  assertManageableRole(body.role);
 
   const user = await userRepo.insertUser({
     firstName: body.firstName,
@@ -111,30 +83,25 @@ export async function createUser(actor: Actor, body: CreateUserBody) {
     phone: body.phone,
     passwordHash: await hashPassword(body.password),
     role: body.role,
-    permissionCodes: validCodes,
   });
 
-  return toUserDto(user, validCodes);
+  return toUserDto(user);
 }
 
 export async function updateUser(actor: Actor, id: string, body: UpdateUserBody) {
   const existing = await requireUser(id);
   const isSelf = actor.sub === id;
+  assertCanManage(actor, existing);
 
   if (body.email && body.email !== existing.email) await assertEmailFree(body.email, id);
 
   if (body.role && body.role !== existing.role) {
     if (isSelf) throw ApiError.forbidden("You can't change your own role");
-    assertCanAssignRole(actor, existing.role, body.role);
-    await assertNotLastDirector(existing);
+    assertManageableRole(body.role);
   }
 
   if (body.isActive === false && existing.is_active) {
     if (isSelf) throw ApiError.forbidden("You can't deactivate your own account");
-    await assertNotLastDirector(existing);
-  }
-  if (existing.role === "director" && actor.role !== "director" && !isSelf) {
-    throw ApiError.forbidden("Only a director can edit another director");
   }
 
   const updated = await userRepo.updateUser(id, {
@@ -152,28 +119,13 @@ export async function updateUser(actor: Actor, id: string, body: UpdateUserBody)
   // A new password or a deactivation ends every existing session.
   if (body.password || body.isActive === false) await revokeAllUserSessions(id);
 
-  return toUserDto(updated, await userRepo.getPermissionCodes(id));
-}
-
-export async function setUserPermissions(actor: Actor, id: string, permissionCodes: string[]) {
-  const existing = await requireUser(id);
-  if (actor.sub === id) throw ApiError.forbidden("You can't change your own permissions");
-  if (existing.role === "director" && actor.role !== "director") {
-    throw ApiError.forbidden("Only a director can edit another director");
-  }
-
-  const validCodes = await assertValidPermissionCodes(permissionCodes);
-  await userRepo.setPermissions(id, validCodes);
-  return toUserDto(existing, validCodes);
+  return toUserDto(updated);
 }
 
 export async function deactivateUser(actor: Actor, id: string): Promise<void> {
   const existing = await requireUser(id);
   if (actor.sub === id) throw ApiError.forbidden("You can't deactivate your own account");
-  if (existing.role === "director" && actor.role !== "director") {
-    throw ApiError.forbidden("Only a director can deactivate another director");
-  }
-  await assertNotLastDirector(existing);
+  assertCanManage(actor, existing);
   await userRepo.softDeactivate(id);
   await revokeAllUserSessions(id);
 }
@@ -201,12 +153,12 @@ export async function setUserImage(id: string, kind: UploadKind, data: Buffer) {
     throw err;
   }
   await deleteStoredFile(currentImage(existing, kind));
-  return toUserDto(updated as userRepo.UserRow, await userRepo.getPermissionCodes(id));
+  return toUserDto(updated as userRepo.UserRow);
 }
 
 export async function removeUserImage(id: string, kind: UploadKind) {
   const existing = await requireUser(id);
   const updated = await userRepo.updateUser(id, { [IMAGE_COLUMN[kind]]: null });
   await deleteStoredFile(currentImage(existing, kind));
-  return toUserDto(updated as userRepo.UserRow, await userRepo.getPermissionCodes(id));
+  return toUserDto(updated as userRepo.UserRow);
 }
