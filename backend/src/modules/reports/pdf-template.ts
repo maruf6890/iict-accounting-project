@@ -18,7 +18,7 @@ import {
   payableOf,
   sectionTotals,
 } from "./report.service";
-import { toBnDate, toBnDigits, BN_STATUS_LABELS } from "@/utils/bn-format";
+import { toBnDate, toBnDigits, toBnJobTitle, BN_STATUS_LABELS } from "@/utils/bn-format";
 
 // ---------------------------------------------------------------------------
 // The printed budget document, laid out like IICT's paper budget:
@@ -505,14 +505,14 @@ function renderPreparerSignature(data: BudgetReportData): string {
     return `<td>
       <div class="signature-line">${esc(lh.preparedByLabelBn)}</div>
       <div>${esc(p.name)}</div>
-      <div>${esc(p.jobTitle)}</div>
+      <div>${esc(toBnJobTitle(p.jobTitle))}</div>
     </td>`;
   }
   return `<td class="signed">
       <img class="signature-img" src="${p.signatureDataUri}" alt="">
       <div class="signature-line">${esc(lh.preparedByLabelBn)}</div>
       <div>${esc(p.name)}</div>
-      <div>${esc(p.jobTitle)}</div>
+      <div>${esc(toBnJobTitle(p.jobTitle))}</div>
     </td>`;
 }
 
@@ -535,7 +535,7 @@ function renderApproverSignature(data: BudgetReportData): string {
   return `<td class="signed">
       ${a.signatureDataUri ? `<img class="signature-img" src="${a.signatureDataUri}" alt="">` : '<div style="height:44px"></div>'}
       <div class="signature-line">${esc(a.name)}</div>
-      <div>${esc(title)}</div>
+      <div>${esc(toBnJobTitle(title))}</div>
       <div>${esc(lh.instituteNameBn)}</div>
       <div>${esc(lh.universityNameBn)}</div>
       <div class="approved-on">অনুমোদনের তারিখ: ${toBnDate(a.approvedAt)}</div>

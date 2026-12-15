@@ -57,3 +57,25 @@ export const BN_STATUS_LABELS: Record<string, string> = {
   REJECTED: "প্রত্যাখ্যাত",
   ARCHIVED: "সংরক্ষণাগারভুক্ত",
 };
+
+/** Bengali for job titles people commonly type in English; matched without regard to case or extra spaces. */
+const BN_JOB_TITLES: Record<string, string> = {
+  accountant: "হিসাবরক্ষক",
+  "assistant accountant": "সহকারী হিসাবরক্ষক",
+  "senior accountant": "সিনিয়র হিসাবরক্ষক",
+  "chief accountant": "প্রধান হিসাবরক্ষক",
+  "accounts officer": "হিসাব কর্মকর্তা",
+  "accounts assistant": "হিসাব সহকারী",
+  "system accountant": "সিস্টেম হিসাবরক্ষক",
+  director: "পরিচালক",
+  "deputy director": "উপ-পরিচালক",
+  "assistant director": "সহকারী পরিচালক",
+  "administrative officer": "প্রশাসনিক কর্মকর্তা",
+  "office assistant": "অফিস সহকারী",
+};
+
+/** A job title in Bengali when it is a common English one; anything else is returned as typed. */
+export function toBnJobTitle(title: string | null | undefined): string {
+  const t = (title ?? "").trim();
+  return BN_JOB_TITLES[t.toLowerCase().replace(/\s+/g, " ")] ?? t;
+}
