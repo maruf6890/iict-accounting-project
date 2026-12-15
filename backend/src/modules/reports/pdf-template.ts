@@ -75,8 +75,12 @@ function getFontFaceCss(): string {
   return cachedFontFaceCss;
 }
 
+/**
+ * Escapes text for the page and prints its digits in Bengali, so codes, names
+ * and notes match the figures: "201-300" -> "২০১-৩০০". Only for text, never attributes.
+ */
 const esc = (input: string | null | undefined): string =>
-  (input ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  toBnDigits((input ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"));
 
 /** Bengali digits with thousands separators, as on the paper budget: 4080000 -> "৪,০৮০,০০০". */
 const bn = (n: number): string => toBnDigits(Math.round(n).toLocaleString("en-US"));
@@ -523,8 +527,8 @@ function renderApproverSignature(data: BudgetReportData): string {
     return `<td>
       <div class="signature-line">${esc(lh.directorNameEn)}</div>
       <div>${esc(lh.directorTitleBn)}</div>
-      <div>${esc(lh.instituteNameEn)}</div>
-      <div>${esc(lh.universityNameEn)}</div>
+      <div>${esc(lh.instituteNameBn)}</div>
+      <div>${esc(lh.universityNameBn)}</div>
     </td>`;
   }
   const title = a.role === "director" ? lh.directorTitleBn : a.jobTitle;
@@ -532,8 +536,8 @@ function renderApproverSignature(data: BudgetReportData): string {
       ${a.signatureDataUri ? `<img class="signature-img" src="${a.signatureDataUri}" alt="">` : '<div style="height:44px"></div>'}
       <div class="signature-line">${esc(a.name)}</div>
       <div>${esc(title)}</div>
-      <div>${esc(lh.instituteNameEn)}</div>
-      <div>${esc(lh.universityNameEn)}</div>
+      <div>${esc(lh.instituteNameBn)}</div>
+      <div>${esc(lh.universityNameBn)}</div>
       <div class="approved-on">অনুমোদনের তারিখ: ${toBnDate(a.approvedAt)}</div>
     </td>`;
 }

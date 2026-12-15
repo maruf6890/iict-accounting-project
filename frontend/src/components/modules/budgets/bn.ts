@@ -1,11 +1,8 @@
 import type { PeriodKey } from "./types";
 
-const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+import { toBnDigits, toEnDigits } from "@/lib/bn";
 
-/** Western digits to Bengali ones, leaving everything else: "2025-26" -> "২০২৫-২৬". */
-export function toBnDigits(input: string | number): string {
-  return String(input).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
-}
+export { toBnDigits, toEnDigits };
 
 /** A figure in Bengali digits with the PDF's grouping: 1299798 -> "১,২৯৯,৭৯৮". */
 export function formatBn(value: number | null | undefined): string {
@@ -22,7 +19,3 @@ export const BN_PERIOD_LABEL: Record<PeriodKey, string> = {
   proposed: "প্রস্তাবিত",
 };
 
-/** Bengali digits back to western ones, for storing what was typed: "১২.৫" -> "12.5". */
-export function toEnDigits(input: string): string {
-  return input.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)));
-}

@@ -1,4 +1,5 @@
 import { buildTree, descendantIds } from "./build-tree";
+import { toBnDigits } from "@/lib/bn";
 import { AccountHead, AccountTreeNode } from "./types";
 
 export interface ParentOption {
@@ -21,7 +22,7 @@ export function parentOptions(nodes: AccountHead[], excludeId?: string): ParentO
     list.forEach((n) => {
       if (!n.isGroup) return;
       if (!excluded.has(n.id)) {
-        const code = n.code ? `${n.code} · ` : "";
+        const code = n.code ? `${toBnDigits(n.code)} · ` : "";
         options.push({ label: `${"— ".repeat(depth)}${code}${n.nameEn}`, value: n.id });
       }
       walk(n.children, depth + 1);

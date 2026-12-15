@@ -1,5 +1,6 @@
 "use client";
 
+import { toBnDigits, toEnDigits } from "@/lib/bn";
 import { FormEvent, useEffect, useState } from "react";
 import { Modal } from "@/components/base/modal";
 import { TextInputField } from "@/components/base/text-input-field";
@@ -146,11 +147,11 @@ export function AccountFormModal({
           <TextInputField
             title="Code"
             required={!values.isGroup}
-            placeholder={values.isGroup ? "EXP" : "3221101"}
-            value={values.code}
+            placeholder={values.isGroup ? "EXP" : "৩২২১১০১"}
+            value={toBnDigits(values.code)}
             error={errors.code}
             onChange={(v) => {
-              setValues((s) => ({ ...s, code: String(v ?? "") }));
+              setValues((s) => ({ ...s, code: toEnDigits(String(v ?? "")) }));
               setErrors((e) => ({ ...e, code: undefined }));
             }}
           />

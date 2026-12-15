@@ -1,5 +1,6 @@
 "use client";
 
+import { toBnDigits } from "@/lib/bn";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Columns3, Folder, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ export function AccountTreeRow({ node, depth, readOnly, onEdit, onAddChild, onDe
         )}
 
         <span className="w-16 shrink-0 truncate text-center font-mono text-xs text-color-muted md:w-24">
-          {node.code ?? "—"}
+          {node.code ? toBnDigits(node.code) : "—"}
         </span>
 
         <span className={`flex min-w-0 flex-1 items-center gap-1.5 text-sm md:truncate ${node.isGroup ? "font-medium" : ""}`}>

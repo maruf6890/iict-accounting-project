@@ -1,5 +1,6 @@
 "use client";
 
+import { toEnDigits } from "@/lib/bn";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -31,12 +32,13 @@ function readLastFund(): string | null {
 
 /** Keeps matching rows plus every ancestor, so search results still show their group. */
 function filterWithAncestors(nodes: AccountHead[], term: string): AccountHead[] {
-  const q = term.trim().toLowerCase();
+  // Codes are stored with western digits; a search typed in Bengali digits still finds them.
+  const q = toEnDigits(term.trim().toLowerCase());
   if (!q) return nodes;
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const keep = new Set<string>();
   for (const n of nodes) {
-    const hit = [n.code, n.nameEn, n.nameBn].some((v) => v?.toLowerCase().includes(q));
+    const hit = [n.code, n.nameEn, n.nameBn].some((v) => v && toEnDigits(v.toLowerCase()).includes(q));
     if (!hit) continue;
     for (let cur: AccountHead | undefined = n; cur && !keep.has(cur.id); cur = cur.parentId ? byId.get(cur.parentId) : undefined) {
       keep.add(cur.id);
