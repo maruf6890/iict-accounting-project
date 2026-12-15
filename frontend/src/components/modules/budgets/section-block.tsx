@@ -5,6 +5,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { PERIODS } from "./periods";
 import { BudgetSection, ExpenseLineItem, IncomeLineItem } from "./types";
 import { LineItemDetail } from "./line-item-detail";
+import { BN_PERIOD_LABEL, toBnDigits } from "./bn";
 
 type SectionBlockProps =
   | { kind: "income"; section: BudgetSection<IncomeLineItem>; defaultOpen?: boolean }
@@ -26,15 +27,15 @@ export function SectionBlock(props: SectionBlockProps) {
         ) : (
           <ChevronRight size={15} className="text-color-muted" />
         )}
-        <span className="font-mono text-xs text-color-muted">{section.code}</span>
+        <span className="font-mono text-xs text-color-muted">{toBnDigits(section.code)}</span>
         <span className="text-sm font-semibold text-color-base">{section.name} </span>
         <span className="ml-auto hidden shrink-0 gap-3 @2xl:flex">
           {PERIODS.map((p) => (
             <span
               key={p.key}
-              className="w-20 text-right text-[10px] uppercase text-color-muted"
+              className="w-20 text-right text-[11px] text-color-muted"
             >
-              {p.label}
+              {BN_PERIOD_LABEL[p.key]}
             </span>
           ))}
         </span>

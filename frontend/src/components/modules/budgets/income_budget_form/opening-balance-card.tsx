@@ -1,5 +1,6 @@
 "use client";
 
+import { BnNumberInput } from "../bn-input";
 import { Input } from "@/components/ui/input";
 import { PERIODS } from "./periods";
 import type { PeriodKey } from "./types";
@@ -69,12 +70,12 @@ export function OpeningBalanceCard({ value, onChange }: OpeningBalanceCardProps)
       />
       <div className="flex flex-wrap gap-2">
         {PERIODS.map((p) => (
-          <Input
+          <BnNumberInput
             key={p.key}
             value={value.values[p.key]}
-            onChange={(e) => setAmount(p.key, e.target.value)}
-            inputMode="decimal"
-            placeholder="0"
+            onChange={(v) => setAmount(p.key, v)}
+            decimals={2}
+            placeholder="০"
             aria-label={`Opening balance, ${p.label}`}
             className="h-8 min-w-[190px] flex-1 text-right text-sm"
           />

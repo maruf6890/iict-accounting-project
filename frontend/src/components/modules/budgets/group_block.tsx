@@ -6,6 +6,7 @@ import { formatNumber } from "./format";
 import { PeriodValues } from "./period-values";
 import { PERIODS } from "./periods";
 import { SectionBlock } from "./section-block";
+import { toBnDigits } from "./bn";
 import { groupTotals } from "./total";
 import { BudgetGroup, ExpenseLineItem, IncomeLineItem } from "./types";
 
@@ -31,7 +32,7 @@ export function GroupBlock(props: GroupBlockProps) {
         ) : (
           <ChevronRight size={17} className="text-color-muted" />
         )}
-        <span className="font-mono text-xs text-color-muted">{group.code}</span>
+        <span className="font-mono text-xs text-color-muted">{toBnDigits(group.code)}</span>
         <span className="text-base font-bold text-color-base">{group.name}</span>
       </button>
 
@@ -48,7 +49,7 @@ export function GroupBlock(props: GroupBlockProps) {
       )}
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-base bg-section px-3 py-2 @2xl:flex-nowrap @2xl:pr-[calc(1.75rem+1px)]">
-        <span className="flex-1 text-sm font-semibold text-color-base">Group total</span>
+        <span className="flex-1 text-sm font-semibold text-color-base">গ্রুপের মোট</span>
         <PeriodValues values={PERIODS.map((p) => formatNumber(totals[p.key]))} />
       </div>
     </div>

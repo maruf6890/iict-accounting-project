@@ -1,8 +1,10 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { computeAmount, computeUniversityPayable, fmt, isComputed } from "./calculations";
+import { computeAmount, computeUniversityPayable, isComputed } from "./calculations";
 import { Field } from "./field";
+import { BnNumberInput } from "../bn-input";
+import { formatBn as fmtBn } from "../bn";
 import { IncomePeriodValue } from "./types";
 
 interface PeriodCellProps {
@@ -22,31 +24,27 @@ export function PeriodCell({ value, onChange, showUniversityPayable }: PeriodCel
   return (
     <div className="min-w-[190px] flex-1 rounded-md border border-base bg-section p-2 [&_input:invalid]:border-destructive">
       <div className="grid grid-cols-2 gap-1.5">
-        <Field label="Batch/Term" className="col-span-2">
+        <Field label="ব্যাচ/টার্ম" className="col-span-2">
           <Input
             value={value.batchLabel}
             onChange={(e) => update("batchLabel", e.target.value)}
             maxLength={200}
-            placeholder="e.g. 8th batch"
+            placeholder="যেমন: ৮ম ব্যাচ"
             className="h-7 text-sm"
           />
         </Field>
-        <Field label="Count">
-          <Input
-            type="number"
-            min={0}
+        <Field label="সংখ্যা">
+          <BnNumberInput
             value={value.studentCount}
-            onChange={(e) => update("studentCount", e.target.value)}
+            onChange={(v) => update("studentCount", v)}
             placeholder="—"
             className="h-7 text-sm"
           />
         </Field>
-        <Field label="Rate/head">
-          <Input
-            type="number"
-            min={0}
+        <Field label="জনপ্রতি হার">
+          <BnNumberInput
             value={value.ratePerHead}
-            onChange={(e) => update("ratePerHead", e.target.value)}
+            onChange={(v) => update("ratePerHead", v)}
             placeholder="—"
             className="h-7 text-sm"
           />
@@ -54,18 +52,16 @@ export function PeriodCell({ value, onChange, showUniversityPayable }: PeriodCel
       </div>
 
       <div className="mt-1.5 border-t border-dashed border-base pt-1.5">
-        <Field label={computed ? "Amount (auto)" : "Amount"}>
+        <Field label={computed ? "টাকার পরিমাণ (স্বয়ংক্রিয়)" : "টাকার পরিমাণ"}>
           {computed ? (
             <div className="rounded bg-subsection px-1.5 py-1 text-sm font-medium text-color-base">
-              {fmt(amount)}
+              {fmtBn(amount)}
             </div>
           ) : (
-            <Input
-              type="number"
-              min={0}
+            <BnNumberInput
               value={value.amount}
-              onChange={(e) => update("amount", e.target.value)}
-              placeholder="0"
+              onChange={(v) => update("amount", v)}
+              placeholder="০"
               className="h-7 text-sm"
             />
           )}
@@ -74,19 +70,17 @@ export function PeriodCell({ value, onChange, showUniversityPayable }: PeriodCel
 
       {showUniversityPayable && (
         <div className="mt-1.5 flex items-end gap-1.5">
-          <Field label="Univ. %" className="w-16">
-            <Input
-              type="number"
-              min={0}
+          <Field label="বিশ্ববিদ্যালয় %" className="w-24">
+            <BnNumberInput
               value={value.universityPayablePercent}
-              onChange={(e) => update("universityPayablePercent", e.target.value)}
+              onChange={(v) => update("universityPayablePercent", v)}
               max={100}
               className="h-7 text-sm"
             />
           </Field>
-          <Field label="Payable to univ." className="flex-1">
+          <Field label="বিশ্ববিদ্যালয়ের প্রাপ্য" className="flex-1">
             <div className="rounded bg-subsection px-1.5 py-1 text-sm text-color-muted">
-              {fmt(payable)}
+              {fmtBn(payable)}
             </div>
           </Field>
         </div>

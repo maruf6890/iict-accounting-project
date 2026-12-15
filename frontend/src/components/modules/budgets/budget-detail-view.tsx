@@ -6,7 +6,6 @@ import { Archive, ArrowLeft, CheckCircle2, Edit, MoreHorizontal, Printer, Rotate
 import { BudgetGroup, ExpenseLineItem, IncomeLineItem, PeriodKey } from "./types";
 import { PERIODS } from "./periods";
 import { BudgetSummaryPanel } from "./budget-summary-panel";
-import { fmt } from "./income_budget_form/calculations";
 import { GroupBlock } from "./group_block";
 import PageHeader from "@/components/base/PageHeader";
 import {
@@ -19,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import PageWrapper from "@/components/base/PageWrapper";
 import { GrandTotalCard, PeriodTotals } from "./income_budget_form";
+import { BN_PERIOD_LABEL, formatBn } from "./bn";
 
 /** Actions the current user may take on this budget; omitted ones aren't shown. */
 export interface BudgetDetailActions {
@@ -132,9 +132,9 @@ export function BudgetDetailView({
       <div className="mb-3 flex gap-1 border-b border-base">
         {(
           [
-            { key: "income", label: "Income" },
-            { key: "expense", label: "Expenditure" },
-            { key: "summary", label: "Summary" },
+            { key: "income", label: "আয়" },
+            { key: "expense", label: "ব্যয়" },
+            { key: "summary", label: "সারসংক্ষেপ" },
           ] as const
         ).map((t) => (
           <button
@@ -157,10 +157,10 @@ export function BudgetDetailView({
       <div className={tab === "summary" ? "hidden" : "space-y-4"}>
         {groups.length === 0 && (
           <div className="rounded-lg border border-dashed border-base p-6 text-center text-sm text-color-muted">
-            No {tab === "income" ? "income" : "expenditure"} entered yet.
+            এখনো কোনো {tab === "income" ? "আয়" : "ব্যয়"} যোগ করা হয়নি।
             {actions.onEdit && (
               <Button variant="link" className="ml-1 h-auto p-0" onClick={() => actions.onEdit?.(tab === "income" ? "income" : "expense")}>
-                Start editing
+                সম্পাদনা শুরু করুন
               </Button>
             )}
           </div>
@@ -171,8 +171,8 @@ export function BudgetDetailView({
               <span className="min-w-0 flex-1 text-sm font-bold text-color-base">{opening.label}</span>
               {PERIODS.map((p) => (
                 <span key={p.key} className="min-w-[190px] flex-1 text-right text-sm">
-                  <span className="text-color-muted">{p.label} </span>
-                  <span className="font-semibold text-color-base">{fmt(opening.amounts[p.key] ?? 0)}</span>
+                  <span className="text-color-muted">{BN_PERIOD_LABEL[p.key]} </span>
+                  <span className="font-semibold text-color-base">{formatBn(opening.amounts[p.key] ?? 0)}</span>
                 </span>
               ))}
             </div>
@@ -185,9 +185,9 @@ export function BudgetDetailView({
 
       <div className={tab === "summary" ? "hidden" : "mt-4"}>
         {tab === "income" ? (
-          <GrandTotalCard totals={incomeTotals} title="Total Income" />
+          <GrandTotalCard totals={incomeTotals} title="মোট আয়" bangla />
         ) : (
-          <GrandTotalCard totals={expenseTotals} title="Total Expenditure" />
+          <GrandTotalCard totals={expenseTotals} title="মোট ব্যয়" bangla />
         )}
       </div>
     </PageWrapper>

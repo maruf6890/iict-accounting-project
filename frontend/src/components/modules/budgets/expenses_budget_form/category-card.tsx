@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { categoryTotals, fmt } from "./calculations";
+import { BnTextInput } from "../bn-input";
+import { formatBn } from "../bn";
+import { categoryTotals } from "./calculations";
 import { emptyLineItem } from "./factories";
 import { nextId } from "./id";
 import { LineItemRow } from "./line-item-row";
@@ -57,9 +58,9 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
         >
           {category.collapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
         </button>
-        <Input
+        <BnTextInput
           value={category.code}
-          onChange={(e) => onChange({ ...category, code: e.target.value })}
+          onChange={(code) => onChange({ ...category, code })}
           placeholder="Code"
           aria-label="Category code"
           maxLength={20}
@@ -125,8 +126,8 @@ export function CategoryCard({ category, onChange, onRemove }: CategoryCardProps
       <div className="flex flex-wrap gap-2 border-t border-base bg-section px-3 py-2">
         {PERIODS.map((p) => (
           <div key={p.key} className="min-w-[190px] flex-1 text-right text-sm">
-            <span className="text-color-muted">Subtotal </span>
-            <span className="font-semibold text-color-base">{fmt(totals[p.key])}</span>
+            <span className="text-color-muted">উপমোট </span>
+            <span className="font-semibold text-color-base">{formatBn(totals[p.key])}</span>
           </div>
         ))}
       </div>

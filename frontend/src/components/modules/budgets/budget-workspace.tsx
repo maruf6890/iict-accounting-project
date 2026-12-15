@@ -21,6 +21,7 @@ import { isMissingBudget } from "./missing";
 import { BUDGET_STATUS_CLASS, BUDGET_STATUS_LABEL } from "../budget/status";
 import { expenseTotals, incomeTotals, toExpenseDisplay, toIncomeDisplay } from "./api-mapping";
 import { BudgetDetailActions, BudgetDetailView } from "./budget-detail-view";
+import { toBnDigits } from "./bn";
 import { CONFIRM_COPY, allowedActions, confirmCopyFor, type Confirmable } from "./budget-actions";
 
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
@@ -166,7 +167,7 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
       <BudgetDetailView
         backHref="/budget"
         title={data.budget.title}
-        subtitle={[data.budget.titleBn, `Financial year ${data.budget.financialYear}`].filter(Boolean).join(" · ")}
+        subtitle={[data.budget.titleBn, `অর্থ বছর ${toBnDigits(data.budget.financialYear)}`].filter(Boolean).join(" · ")}
         badge={
           <Badge variant="outline" className={`border-transparent ${BUDGET_STATUS_CLASS[status]}`}>
             {BUDGET_STATUS_LABEL[status]}

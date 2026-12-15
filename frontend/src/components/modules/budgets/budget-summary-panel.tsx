@@ -1,6 +1,7 @@
 "use client";
 
-import { fmt, type PeriodTotals } from "./income_budget_form/calculations";
+import type { PeriodTotals } from "./income_budget_form/calculations";
+import { BN_PERIOD_LABEL, formatBn as fmt, toBnDigits } from "./bn";
 import { PERIODS } from "./periods";
 import { usePeriodSubs } from "./period-years";
 import type { PeriodKey } from "./types";
@@ -30,23 +31,23 @@ export function BudgetSummaryPanel({ incomeTotals, expenseTotals, opening }: Bud
   const allocation = by((k) => expense[k] + surplus[k]);
 
   const rows: Row[] = [
-    ...(opening ? [{ label: `${opening.label} (included in income)`, values: by((k) => opening.amounts[k] ?? 0) }] : []),
-    { label: "Total income", values: income, strong: true },
-    { label: "Total expenditure", values: expense, strong: true },
-    { label: "Surplus (+) / deficit (−)", values: surplus, strong: true, signed: true },
-    { label: "Total expenditure allocation", values: allocation, strong: true },
+    ...(opening ? [{ label: `${opening.label} (আয়ের অন্তর্ভুক্ত)`, values: by((k) => opening.amounts[k] ?? 0) }] : []),
+    { label: "মোট আয়", values: income, strong: true },
+    { label: "মোট ব্যয়", values: expense, strong: true },
+    { label: "(+) উদ্বৃত্ত / (−) ঘাটতি", values: surplus, strong: true, signed: true },
+    { label: "মোট ব্যয় বরাদ্দ", values: allocation, strong: true },
   ];
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-base bg-background">
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
-          <tr className="bg-section text-left text-xs uppercase tracking-wide text-color-muted">
+          <tr className="bg-section text-left text-xs text-color-muted">
             <th className="px-4 py-2 font-medium" />
             {PERIODS.map((p) => (
               <th key={p.key} className="px-3 py-2 text-right font-medium">
-                {p.label}
-                <div className="text-[10px] normal-case opacity-70">{subs?.[p.key] ?? p.sub}</div>
+                {BN_PERIOD_LABEL[p.key]}
+                <div className="text-[10px] normal-case opacity-70">{toBnDigits(subs?.[p.key] ?? p.sub)}</div>
               </th>
             ))}
           </tr>

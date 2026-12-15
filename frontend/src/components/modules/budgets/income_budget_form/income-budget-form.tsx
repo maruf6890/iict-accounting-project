@@ -84,7 +84,7 @@ export function IncomeBudgetForm({
       </div>
 
       <div className="mt-4">
-        <GrandTotalCard totals={totals} />
+        <GrandTotalCard totals={totals} title="মোট আয়" bangla />
       </div>
     </PageWrapper>
   );

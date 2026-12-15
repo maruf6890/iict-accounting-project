@@ -2,12 +2,13 @@
 
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { BnTextInput } from "../bn-input";
+import { formatBn } from "../bn";
 import { AccountHeadPicker, headDisplayName } from "../account-head-picker";
 import { CategoryCard } from "./category-card";
 import { RemoveButton } from "../remove-button";
 import { isBlankCategory, plural } from "../describe-removal";
-import { fmt, groupTotals } from "./calculations";
+import { groupTotals } from "./calculations";
 import { emptyCategory } from "./factories";
 import { PERIODS } from "./periods";
 import { ExpenseCategory, ExpenseGroup } from "./types";
@@ -45,9 +46,9 @@ export function GroupCard({ group, onChange, onRemove }: GroupCardProps) {
         >
           {group.collapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
         </button>
-        <Input
+        <BnTextInput
           value={group.code}
-          onChange={(e) => onChange({ ...group, code: e.target.value })}
+          onChange={(code) => onChange({ ...group, code })}
           placeholder="Code"
           aria-label="Group code"
           maxLength={20}
@@ -96,8 +97,8 @@ export function GroupCard({ group, onChange, onRemove }: GroupCardProps) {
       <div className="flex flex-wrap gap-2 border-t border-base bg-section px-4 py-2">
         {PERIODS.map((p) => (
           <div key={p.key} className="min-w-[190px] flex-1 text-right text-sm">
-            <span className="text-color-muted">Group total </span>
-            <span className="font-semibold text-color-base">{fmt(totals[p.key])}</span>
+            <span className="text-color-muted">গ্রুপের মোট </span>
+            <span className="font-semibold text-color-base">{formatBn(totals[p.key])}</span>
           </div>
         ))}
       </div>

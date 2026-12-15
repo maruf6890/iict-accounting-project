@@ -1,4 +1,6 @@
+import { formatBn } from "./bn";
+
+/** Figures on the budget view, in Bengali digits. */
 export function formatNumber(value: number | null | undefined): string {
-  if (value === null || value === undefined) return "—";
-  return value.toLocaleString();
+  return formatBn(value);
 }
