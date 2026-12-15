@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Archive, CheckCircle2, Edit, MoreHorizontal, Printer, RotateCcw, Send, Trash2, XCircle } from "lucide-react";
+import Link from "next/link";
+import { Archive, ArrowLeft, CheckCircle2, Edit, MoreHorizontal, Printer, RotateCcw, Send, Trash2, XCircle } from "lucide-react";
 import { BudgetGroup, ExpenseLineItem, IncomeLineItem, PeriodKey } from "./types";
 import { PERIODS } from "./periods";
 import { BudgetSummaryPanel } from "./budget-summary-panel";
@@ -46,6 +47,8 @@ export interface BudgetDetailViewProps {
   /** Shown under the page header, e.g. why the budget was rejected. */
   notice?: React.ReactNode;
   actions?: BudgetDetailActions;
+  /** Where the Back link goes; omit to hide it. */
+  backHref?: string;
 }
 
 export function BudgetDetailView({
@@ -59,6 +62,7 @@ export function BudgetDetailView({
   badge,
   notice,
   actions = {},
+  backHref,
 }: BudgetDetailViewProps) {
   const [tab, setTab] = useState<"income" | "expense" | "summary">("income");
 
@@ -78,6 +82,15 @@ export function BudgetDetailView({
 
   return (
     <PageWrapper>
+      {backHref && (
+        <div>
+          <Button asChild variant="ghost" size="sm" className="-ml-2">
+            <Link href={backHref}>
+              <ArrowLeft className="h-4 w-4" /> Back
+            </Link>
+          </Button>
+        </div>
+      )}
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-2">

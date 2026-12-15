@@ -18,8 +18,26 @@ import {
 } from "@/components/ui/tooltip";
 import { formatDate } from "@/lib/budget/format";
 import type { BudgetListItem } from "@/lib/types/budget";
-import { Copy, Download, Eye, Info, Loader2, Trash2 } from "lucide-react";
-import { BUDGET_STATUS_CLASS, BUDGET_STATUS_LABEL, isEditable } from "../status";
+import {
+  Archive,
+  CheckCircle2,
+  Copy,
+  Download,
+  Edit,
+  Eye,
+  Info,
+  Loader2,
+  RotateCcw,
+  Send,
+  Trash2,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
+import { BUDGET_STATUS_CLASS, BUDGET_STATUS_LABEL } from "../status";
+import { allowedActions, type Confirmable } from "../../budgets/budget-actions";
+
+/** Workflow actions run from a row; the list view confirms them first. */
+export type BudgetRowAction = Confirmable | "reject";
 
 interface BudgetListTableProps {
   items: BudgetListItem[];
@@ -28,8 +46,10 @@ interface BudgetListTableProps {
   onDuplicate?: (item: BudgetListItem) => void;
   /** Id of the budget being copied. */
   duplicatingId?: string | null;
-  /** Omit when the user may not delete budgets. */
-  onDelete?: (item: BudgetListItem) => void;
+  /** Runs a workflow action; only offered when the user's role allows it for the budget's status. */
+  onAction: (item: BudgetListItem, action: BudgetRowAction) => void;
+  canEdit: boolean;
+  canApprove: boolean;
   /** Id of the budget whose PDF is being generated. */
   downloadingId?: string | null;
 }
@@ -62,7 +82,39 @@ function StatusBadge({ item }: { item: BudgetListItem }) {
   );
 }
 
-export function BudgetListTable({ items, onDownload, onDuplicate, duplicatingId, onDelete, downloadingId }: BudgetListTableProps) {
+function IconAction({
+  label,
+  icon: Icon,
+  onClick,
+  destructive,
+}: {
+  label: string;
+  icon: LucideIcon;
+  onClick: () => void;
+  destructive?: boolean;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="secondary" size="icon" onClick={onClick} aria-label={label}>
+          <Icon className={`h-4 w-4 ${destructive ? "text-destructive" : ""}`} />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function BudgetListTable({
+  items,
+  onDownload,
+  onDuplicate,
+  duplicatingId,
+  onAction,
+  canEdit,
+  canApprove,
+  downloadingId,
+}: BudgetListTableProps) {
   return (
     <div className="rounded-lg border">
       <Table>
@@ -79,6 +131,7 @@ export function BudgetListTable({ items, onDownload, onDuplicate, duplicatingId,
         <TableBody>
           {items.map((item) => {
             const workspaceHref = `/budget/${item.id}`;
+            const allowed = allowedActions(item.status, { canEdit, canApprove });
 
             return (
               <TableRow key={item.id} className="[&_td]:px-3 [&_td]:py-2">
@@ -117,63 +170,72 @@ export function BudgetListTable({ items, onDownload, onDuplicate, duplicatingId,
                 </TableCell>
 
                 <TableCell className="text-right">
-                 <div className="flex flex-col items-end justify-end gap-1 sm:flex-row">
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <Button
-        variant="secondary"
-        size="icon"
-        onClick={() => onDownload(item)}
-        disabled={downloadingId === item.id}
-        aria-label="Download PDF"
-      >
-        {downloadingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-      </Button>
-    </TooltipTrigger>
-    <TooltipContent>Download PDF</TooltipContent>
-  </Tooltip>
+                  <div className="flex flex-wrap items-center justify-end gap-1">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="secondary" size="icon" asChild>
+                          <Link href={workspaceHref} aria-label="View">
+                            <Eye className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>View</TooltipContent>
+                    </Tooltip>
 
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <Button variant="secondary" size="icon" asChild>
-        <Link href={workspaceHref} aria-label="View">
-          <Eye className="h-4 w-4" />
-        </Link>
-      </Button>
-    </TooltipTrigger>
-    <TooltipContent>View</TooltipContent>
-  </Tooltip>
+                    {allowed.edit && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="secondary" size="icon" asChild>
+                            <Link href={`${workspaceHref}/edit?tab=details`} aria-label="Edit budget">
+                              <Edit className="h-4 w-4" />
+                            </Link>
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Edit budget</TooltipContent>
+                      </Tooltip>
+                    )}
 
-  {onDuplicate && (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="secondary"
-          size="icon"
-          onClick={() => onDuplicate(item)}
-          disabled={duplicatingId === item.id}
-          aria-label="Duplicate"
-        >
-          {duplicatingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>Duplicate as a new draft</TooltipContent>
-    </Tooltip>
-  )}
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="secondary"
+                          size="icon"
+                          onClick={() => onDownload(item)}
+                          disabled={downloadingId === item.id}
+                          aria-label="Download PDF"
+                        >
+                          {downloadingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Download PDF</TooltipContent>
+                    </Tooltip>
 
-  {onDelete && isEditable(item.status) && (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button variant="secondary" size="icon" onClick={() => onDelete(item)} aria-label="Delete">
-          <Trash2 className="h-4 w-4 text-destructive" />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>Delete draft</TooltipContent>
-    </Tooltip>
-  )}
+                    {onDuplicate && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="secondary"
+                            size="icon"
+                            onClick={() => onDuplicate(item)}
+                            disabled={duplicatingId === item.id}
+                            aria-label="Duplicate"
+                          >
+                            {duplicatingId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Duplicate as a new draft</TooltipContent>
+                      </Tooltip>
+                    )}
 
-
-</div>
+                    {allowed.submit && <IconAction label="Submit for approval" icon={Send} onClick={() => onAction(item, "submit")} />}
+                    {allowed.approve && <IconAction label="Approve budget" icon={CheckCircle2} onClick={() => onAction(item, "approve")} />}
+                    {allowed.reject && <IconAction label="Reject budget" icon={XCircle} onClick={() => onAction(item, "reject")} />}
+                    {allowed.revise && <IconAction label="Back to draft" icon={RotateCcw} onClick={() => onAction(item, "revise")} />}
+                    {allowed.archive && <IconAction label="Archive budget" icon={Archive} onClick={() => onAction(item, "archive")} />}
+                    {allowed.delete && (
+                      <IconAction label="Delete budget" icon={Trash2} destructive onClick={() => onAction(item, "delete")} />
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             );

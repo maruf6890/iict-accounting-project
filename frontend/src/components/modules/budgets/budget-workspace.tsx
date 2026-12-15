@@ -21,28 +21,9 @@ import { isMissingBudget } from "./missing";
 import { BUDGET_STATUS_CLASS, BUDGET_STATUS_LABEL } from "../budget/status";
 import { expenseTotals, incomeTotals, toExpenseDisplay, toIncomeDisplay } from "./api-mapping";
 import { BudgetDetailActions, BudgetDetailView } from "./budget-detail-view";
+import { CONFIRM_COPY, allowedActions, confirmCopyFor, type Confirmable } from "./budget-actions";
 
 const errorMessage = (err: unknown) => (err instanceof Error ? err.message : "Something went wrong");
-
-type Confirmable = "submit" | "approve" | "archive" | "delete" | "revise";
-
-const CONFIRM_COPY: Record<Confirmable, { title: string; description: string; label: string; done: string }> = {
-  submit: {
-    title: "Submit for approval",
-    description: "The budget will be locked for editing until it's approved or sent back.",
-    label: "Submit",
-    done: "Budget submitted for approval",
-  },
-  approve: {
-    title: "Approve budget",
-    description: "The budget becomes final and can't be edited. Your signature is added to the PDF.",
-    label: "Approve",
-    done: "Budget approved",
-  },
-  archive: { title: "Archive budget", description: "Archived budgets are read-only and can't be changed again.", label: "Archive", done: "Budget archived" },
-  revise: { title: "Back to draft", description: "The budget becomes editable again so it can be corrected and resubmitted.", label: "Back to draft", done: "Budget is a draft again" },
-  delete: { title: "Delete budget", description: "This draft budget and everything in it will be removed.", label: "Delete", done: "Budget deleted" },
-};
 
 /** Income totals with the surplus brought forward added to each period. */
 function withOpening(totals: ReturnType<typeof incomeTotals>, opening: Partial<Record<keyof typeof totals, number>> | null) {
@@ -165,45 +146,25 @@ export function BudgetWorkspace({ budgetId }: { budgetId: string }) {
 
   const { status } = data.budget;
   const { canEdit, canAudit } = perms;
+  const allowed = allowedActions(status, { canEdit, canApprove: canAudit });
   const actions: BudgetDetailActions = {
     onPrint: print,
-    ...(status === "DRAFT" && canEdit
-      ? {
-          onEdit: (tab) => router.push(`/budget/${budgetId}/edit?tab=${tab ?? "details"}`),
-          // Drafts are only visible to their creator, so this is the creator submitting.
-          onSubmit: () => setConfirming("submit"),
-          onDelete: () => setConfirming("delete"),
-        }
-      : {}),
-    ...(status === "SUBMITTED" && canAudit
-      ? { onApprove: () => setConfirming("approve"), onReject: () => setRejecting(true) }
-      : {}),
-    ...(status === "REJECTED" && canEdit ? { onRevise: () => setConfirming("revise") } : {}),
-    ...(status !== "ARCHIVED" && status !== "APPROVED" && canEdit ? { onArchive: () => setConfirming("archive") } : {}),
+    ...(allowed.edit ? { onEdit: (tab?: "details" | "income" | "expense") => router.push(`/budget/${budgetId}/edit?tab=${tab ?? "details"}`) } : {}),
+    ...(allowed.submit ? { onSubmit: () => setConfirming("submit") } : {}),
+    ...(allowed.delete ? { onDelete: () => setConfirming("delete") } : {}),
+    ...(allowed.approve ? { onApprove: () => setConfirming("approve") } : {}),
+    ...(allowed.reject ? { onReject: () => setRejecting(true) } : {}),
+    ...(allowed.revise ? { onRevise: () => setConfirming("revise") } : {}),
+    ...(allowed.archive ? { onArchive: () => setConfirming("archive") } : {}),
   };
 
-  const baseCopy = confirming ? CONFIRM_COPY[confirming] : null;
-  // Submitting or approving without an uploaded signature still works; the PDF then shows the name only.
-  const missingSignature = !authApi.currentUser()?.signatureUrl;
-  const copy =
-    confirming === "approve" && baseCopy && missingSignature
-      ? {
-          ...baseCopy,
-          description:
-            "The budget becomes final and can't be edited. You haven't uploaded a signature, so the PDF will show your name only. You can upload one on your Profile page first.",
-        }
-      : confirming === "submit" && baseCopy && missingSignature
-        ? {
-            ...baseCopy,
-            description:
-              "The budget will be locked for editing until it's approved or sent back. You haven't uploaded a signature, so the PDF will show your name only under \"Prepared by\". You can upload one on your Profile page first.",
-          }
-        : baseCopy;
+  const copy = confirming ? confirmCopyFor(confirming, !authApi.currentUser()?.signatureUrl) : null;
 
   return (
     <>
       <PeriodYearsProvider years={periodYearsOf(data.budget.financialYear)}>
       <BudgetDetailView
+        backHref="/budget"
         title={data.budget.title}
         subtitle={[data.budget.titleBn, `Financial year ${data.budget.financialYear}`].filter(Boolean).join(" · ")}
         badge={
