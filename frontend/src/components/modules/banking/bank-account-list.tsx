@@ -1,4 +1,5 @@
 "use client";
+import { toBnDigits } from "@/lib/bn";
 import { DataTable } from "@/components/base/data-table";
 import type { BankAccount } from "@/lib/types";
 
@@ -26,12 +27,12 @@ export function BankAccountList({
         { header: "Account Number", accessor: (r) => <span className="font-mono text-xs">{r.accountNumber}</span> },
         {
           header: "Fund",
-          accessor: (r) => (r.fund ? `${r.fund.code} · ${r.fund.name}` : "—"),
+          accessor: (r) => (r.fund ? `${toBnDigits(r.fund.code)} · ${r.fund.name}` : "—"),
         },
         {
           header: "Account Head",
           accessor: (r) =>
-            r.accountHead ? `${r.accountHead.code ? `${r.accountHead.code} · ` : ""}${r.accountHead.name}` : "—",
+            r.accountHead ? `${r.accountHead.code ? `${toBnDigits(r.accountHead.code)} · ` : ""}${r.accountHead.name}` : "—",
         },
       ]}
     />

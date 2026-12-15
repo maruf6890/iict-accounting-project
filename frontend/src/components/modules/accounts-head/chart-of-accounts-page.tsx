@@ -1,6 +1,6 @@
 "use client";
 
-import { toEnDigits } from "@/lib/bn";
+import { toBnDigits, toEnDigits } from "@/lib/bn";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -221,7 +221,7 @@ export function ChartOfAccountsPage() {
           title="Fund control"
           searchable
           options={funds.map((f) => ({
-            label: `${f.code} · ${f.nameEn}${f.isActive ? "" : " (inactive)"}`,
+            label: `${toBnDigits(f.code)} · ${f.nameEn}${f.isActive ? "" : " (inactive)"}`,
             value: f.code,
           }))}
           value={fundCode ?? undefined}
@@ -267,7 +267,7 @@ export function ChartOfAccountsPage() {
         open={modalOpen}
         onOpenChange={setModalOpen}
         mode={mode}
-        fundName={fund ? `${fund.code} · ${fund.nameEn}` : ""}
+        fundName={fund ? `${toBnDigits(fund.code)} · ${fund.nameEn}` : ""}
         allNodes={accounts}
         editingNode={editingNode}
         initialParentId={initialParentId}

@@ -1,4 +1,5 @@
 "use client";
+import { toBnDigits } from "@/lib/bn";
 import { DataTable } from "@/components/base/data-table";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -34,7 +35,7 @@ export function BankList({
             </Link>
           ),
         },
-        { header: "Bank Code", accessor: (r) => r.bankCode },
+        { header: "Bank Code", accessor: (r) => toBnDigits(r.bankCode) },
         {
           header: "Status",
           accessor: (r) =>

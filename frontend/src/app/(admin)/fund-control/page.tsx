@@ -1,5 +1,6 @@
 "use client";
 
+import { toBnDigits } from "@/lib/bn";
 import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -108,7 +109,7 @@ export default function FundControlPage() {
         }
         onDelete={canEdit ? (row) => setDeleting(row) : undefined}
         columns={[
-          { header: "Code", accessor: (r) => <span className="font-mono text-xs">{r.code}</span> },
+          { header: "Code", accessor: (r) => <span className="font-mono text-xs">{toBnDigits(r.code)}</span> },
           {
             header: "Fund name",
             accessor: (r) => (
@@ -118,12 +119,12 @@ export default function FundControlPage() {
               </div>
             ),
           },
-          { header: "Groups", accessor: (r) => r.groupCount },
+          { header: "Groups", accessor: (r) => toBnDigits(r.groupCount) },
           {
             header: "Account heads",
             accessor: (r) => (
               <Link href={`/chart-of-accounts?fund=${encodeURIComponent(r.code)}`} className="text-primary hover:underline">
-                {r.headCount}
+                {toBnDigits(r.headCount)}
               </Link>
             ),
           },
@@ -156,7 +157,7 @@ export default function FundControlPage() {
           open
           onOpenChange={(o) => !o && setDeleting(undefined)}
           title="Can't delete this fund"
-          description={`"${deleting!.nameEn}" still has ${deleting!.groupCount} groups and ${deleting!.headCount} account heads. Edit the fund and switch it to inactive instead.`}
+          description={`"${deleting!.nameEn}" still has ${toBnDigits(deleting!.groupCount)} groups and ${toBnDigits(deleting!.headCount)} account heads. Edit the fund and switch it to inactive instead.`}
           width="420px"
           footer={
             <AppButton type="button" onClick={() => setDeleting(undefined)}>

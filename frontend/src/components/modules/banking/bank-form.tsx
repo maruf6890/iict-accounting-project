@@ -1,4 +1,5 @@
 "use client";
+import { toBnDigits, toEnDigits } from "@/lib/bn";
 import * as React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -58,7 +59,7 @@ export function BankForm({
         <Controller
           name="bankCode"
           control={control}
-          render={({ field }) => <TextInputField title="Bank Code" required value={field.value} onChange={field.onChange} error={errors.bankCode?.message} />}
+          render={({ field }) => <TextInputField title="Bank Code" required value={toBnDigits(field.value ?? "")} onChange={(v) => field.onChange(toEnDigits(String(v ?? "")))} error={errors.bankCode?.message} />}
         />
         <Controller
           name="status"

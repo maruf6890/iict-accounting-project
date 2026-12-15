@@ -1,4 +1,5 @@
 "use client";
+import { toBnDigits } from "@/lib/bn";
 import * as React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -81,12 +82,12 @@ export function BankAccountForm({
 
   const fundOptions = funds
     .filter((f) => f.isActive || f.id === initial?.fundId)
-    .map((f) => ({ label: `${f.code} · ${f.nameEn}`, value: String(f.id) }));
+    .map((f) => ({ label: `${toBnDigits(f.code)} · ${f.nameEn}`, value: String(f.id) }));
 
   const headOptions = heads
     .filter((h) => h.isActive || h.id === initial?.accountHeadId)
     .map((h) => ({
-      label: `${h.code ? `${h.code} · ` : ""}${h.nameEn}${h.group ? ` (${h.group.nameEn})` : ""}`,
+      label: `${h.code ? `${toBnDigits(h.code)} · ` : ""}${h.nameEn}${h.group ? ` (${h.group.nameEn})` : ""}`,
       value: h.id,
     }));
 

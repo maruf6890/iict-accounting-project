@@ -1,4 +1,5 @@
 "use client";
+import { toEnDigits } from "@/lib/bn";
 import * as React from "react";
 import { toast } from "sonner";
 import { Search } from "lucide-react";
@@ -42,7 +43,8 @@ export default function BankingPage() {
   }, []);
 
   const filteredBanks = React.useMemo(() => {
-    const query = bankSearch.trim().toLowerCase();
+    // Codes are stored with western digits; a search typed in Bengali digits still finds them.
+    const query = toEnDigits(bankSearch.trim().toLowerCase());
     return banks.filter((bank) => {
       const matchesSearch =
         query.length === 0 ||

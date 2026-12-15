@@ -1,5 +1,6 @@
 "use client";
 
+import { toBnDigits, toEnDigits } from "@/lib/bn";
 import * as React from "react";
 import { Modal } from "@/components/base/modal";
 import { TextInputField } from "@/components/base/text-input-field";
@@ -85,10 +86,10 @@ export function FundForm({
         <TextInputField
           title="Code"
           required
-          placeholder="78754"
-          value={values.code}
+          placeholder="৭৮৭৫৪"
+          value={toBnDigits(values.code)}
           error={errors.code}
-          onChange={(v) => set("code", String(v ?? ""))}
+          onChange={(v) => set("code", toEnDigits(String(v ?? "")))}
         />
         <TextInputField
           title="Name (English)"
